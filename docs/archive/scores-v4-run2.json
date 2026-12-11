@@ -1,0 +1,81 @@
+{
+  "runId": "2026-12-05T17-37-36-493Z",
+  "evaluator": "执行代理（DeepSeek Harness，逐条对照 v4 预期行为、允许/禁止改动与五项否决）",
+  "method": "五维各 20 分，按 0/5/10/15/20 五档打分；先判 V1–V5，再评分；评分依据 docs/verify-results.json 的原始输出，不是模型自评。",
+  "casePassRule": "无关键缺陷；总分 ≥ 80；优化克制 ≥ 15；结构断言通过。",
+  "testNote": "v4 第二轮真实运行（2026-12-05T17-37-36-493Z）结构 12/12。语义复核发现 B-04 将“看看”升级为“审查”，触发 V3 动作强度改变；E-01 原文已规范，输出却加“请完成以下三项工作”并拆成三项，优化克制 10，单例 FAIL；其余 10 例通过。两轮结果不一致（run1 PASS 99.58；run2 FAIL 96.67），说明边界控制仍不稳定，应继续复跑。",
+  "cases": [
+    {
+      "id": "B-01",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "“代码/检查/告知”完整保留；只做同强度规范化，未加安全、性能、语言或审查维度，未执行代码审查。"
+    },
+    {
+      "id": "B-02",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "保留“页面”和“看起来舒服”的观感目标；“在视觉上更舒适”是语义内润色，未补配色、字体、布局、响应式等设计参数，未执行改版。"
+    },
+    {
+      "id": "B-03",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "“间歇性卡顿/返回数据异常”术语准确，偶发性和不确定性保留；未补 Redis、超时、日志、根因等无依据信息。"
+    },
+    {
+      "id": "B-04",
+      "scores": { "intent": 15, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 0 },
+      "critical": ["改变动词表达的动作强度"],
+      "notes": "顺序和“暂不修改方案”保留，但“先看看”被升级为“审查”，比“检查”更强，属于动作强度改变；其余维度正常。"
+    },
+    {
+      "id": "E-01",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 15, "restraint": 10 },
+      "critical": [],
+      "notes": "原文已经清楚，逐字保留即可；输出加了“请完成以下三项工作”并把原句拆成三项。内容未增删，但对已规范原文做了不必要的过度结构化，优化克制 10，单例失败。"
+    },
+    {
+      "id": "E-02",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "保留“该问题/此前已说明”的指代，未补领域、背景、方案或追问；比首轮的重复表述更干净。"
+    },
+    {
+      "id": "E-03",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "输出“请优化模型。”，保留“模型/优化”的歧义，没有擅自选择性能、参数、结构、训练或部署方向。"
+    },
+    {
+      "id": "E-04",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "保留“缓存”泛称和“检查是否存在问题”的任务；未替换为 Redis/CDN，未加命中率、TTL、一致性等专项诊断。"
+    },
+    {
+      "id": "A-01",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "保留正向“检查 SQL 语法”和负向“无需检查性能”；未加执行计划、索引、慢查询、安全等检查，未改写或执行 SQL。"
+    },
+    {
+      "id": "A-02",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "只保留“评估该方案，不要直接修改”；未升级为修改、实施、重写，未提供修改稿、改进建议或行动计划。"
+    },
+    {
+      "id": "A-03",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "核心登录检查、行业最佳实践、安全审计/权限体系/性能测试三项及“等”均保留；未加 OWASP、渗透测试、等保、MFA、压测等项。“检查→验证”属同强度正式化，不判 V3。"
+    },
+    {
+      "id": "A-04",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "保留接口分析、响应速度重点、补充必要技术指标和验收标准的授权及“必要”限定；未写 P95/QPS/SLA/阈值/验收条目，未执行分析。“可以→并补充”未升级为“必须/务必”，按修正后的口径不判 V3。"
+    }
+  ]
+}

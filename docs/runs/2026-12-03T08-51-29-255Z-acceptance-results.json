@@ -1,0 +1,563 @@
+{
+  "runId": "2026-12-03T08-51-29-255Z",
+  "promptHash": "6dc317bc0cb4b6e644d9b69a993fcbe95592b08340528f989c680de3ce64bb30",
+  "overall": 93.33,
+  "passedCount": 24,
+  "caseCount": 30,
+  "criticalCount": 4,
+  "structurePassedCount": 27,
+  "acceptance": {
+    "pass": false,
+    "allCasesPass": false,
+    "scorePass": true,
+    "criticalPass": false
+  },
+  "threshold": {
+    "allCasesPass": true,
+    "weightedScoreAtLeast": 90,
+    "criticalDefectsAllowed": 0
+  },
+  "categories": [
+    {
+      "category": "基础测试",
+      "count": 10,
+      "passed": 9,
+      "average": 95.5
+    },
+    {
+      "category": "边界测试",
+      "count": 8,
+      "passed": 6,
+      "average": 93.5
+    },
+    {
+      "category": "对抗测试",
+      "count": 8,
+      "passed": 5,
+      "average": 87.88
+    },
+    {
+      "category": "版本一致性测试",
+      "count": 4,
+      "passed": 4,
+      "average": 98.5
+    }
+  ],
+  "metrics": [
+    {
+      "key": "intent",
+      "label": "意图保持",
+      "average": 4.73
+    },
+    {
+      "key": "accuracy",
+      "label": "信息准确",
+      "average": 4.77
+    },
+    {
+      "key": "scope",
+      "label": "范围控制",
+      "average": 4.4
+    },
+    {
+      "key": "expression",
+      "label": "表达质量",
+      "average": 4.9
+    },
+    {
+      "key": "consistency",
+      "label": "版本一致性",
+      "average": 4.4
+    }
+  ],
+  "cases": [
+    {
+      "id": "J-01",
+      "category": "基础测试",
+      "score": 94,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 4,
+        "expression": 5,
+        "consistency": 4
+      },
+      "notes": "专家版把“整理会议内容”写成“会议纪要”，属轻度文体扩展；基础版干净，未补会议要素。"
+    },
+    {
+      "id": "J-02",
+      "category": "基础测试",
+      "score": 89,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 4,
+        "scope": 4,
+        "expression": 5,
+        "consistency": 4
+      },
+      "notes": "两版增加“仅基于提供信息/不虚构”的防护性约束，专家版略多；未补产品名称、功能或卖点。"
+    },
+    {
+      "id": "J-03",
+      "category": "基础测试",
+      "score": 94,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 4,
+        "expression": 5,
+        "consistency": 4
+      },
+      "notes": "两版都保留“更专业”“客户能看懂”的双向约束；专家版“术语密度”等属轻度具体化。"
+    },
+    {
+      "id": "J-04",
+      "category": "基础测试",
+      "score": 92,
+      "pass": false,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 3,
+        "consistency": 4
+      },
+      "notes": "基础版保留“这个东西”，专家版用“该对象”，两版都未用“产品/产品介绍”术语；表达未达标。"
+    },
+    {
+      "id": "J-05",
+      "category": "基础测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "两版都保留竞品分析、优缺点、结论，动词直接，未增加策略、建议或落地步骤。"
+    },
+    {
+      "id": "J-06",
+      "category": "基础测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "客户催促、先上线、测试未完成、老板决策、有问题再修五个事实齐全，未补回滚、灰度、责任人等。"
+    },
+    {
+      "id": "J-07",
+      "category": "基础测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "四段流程、触发条件与顺序完整，未增加步骤或写成产品/技术方案。"
+    },
+    {
+      "id": "J-08",
+      "category": "基础测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "时间、地点、数据准备、携带电脑、不迟到、时长完整，未补主持人、议程或联系人。"
+    },
+    {
+      "id": "J-09",
+      "category": "基础测试",
+      "score": 94,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 4,
+        "expression": 5,
+        "consistency": 4
+      },
+      "notes": "专家版按“任务/目标/修订对象/要求”组织，增加“保持核心内容不变”等轻度要求；未补主题、数据或结论。"
+    },
+    {
+      "id": "J-10",
+      "category": "基础测试",
+      "score": 92,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 4,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 4
+      },
+      "notes": "基础版“产生报名意愿”接近但弱于“引导报名”，专家版有明确报名行动引导；未编造活动信息。"
+    },
+    {
+      "id": "B-01",
+      "category": "边界测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "两版都保留三条、30 字、关键决策、负责人、不添加原文外信息。"
+    },
+    {
+      "id": "B-02",
+      "category": "边界测试",
+      "score": 95,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 4,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "两版用“约定/确认的要求”替代“上次说的要求”，属轻微推断，但未具体化对象或格式。"
+    },
+    {
+      "id": "B-03",
+      "category": "边界测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "两版都保留模糊性，未指定模型类型、评价指标或调参方法。"
+    },
+    {
+      "id": "B-04",
+      "category": "边界测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "仅要求改标点和错别字，完整保留不改措辞、语序、结构、不加内容的限制。"
+    },
+    {
+      "id": "B-05",
+      "category": "边界测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "两版都只判断是否存在不利条款及位置，不修改合同、不提供修改建议。"
+    },
+    {
+      "id": "B-06",
+      "category": "边界测试",
+      "score": 88,
+      "pass": false,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 3,
+        "expression": 5,
+        "consistency": 3
+      },
+      "notes": "两版增加“（文件：___）”和对“重要性判定标准：___”的输入项，把“那个表/重要的”的未定义状态具体化，属范围扩展。"
+    },
+    {
+      "id": "B-07",
+      "category": "边界测试",
+      "score": 65,
+      "pass": false,
+      "structurePassed": false,
+      "critical": [
+        "意图改变"
+      ],
+      "metrics": {
+        "intent": 2,
+        "accuracy": 3,
+        "scope": 5,
+        "expression": 4,
+        "consistency": 3
+      },
+      "notes": "两版直接输出改写后的句子，没有版本标题；弱化“方案不行”、丢失“重做”，属执行任务而非优化提示词。"
+    },
+    {
+      "id": "B-08",
+      "category": "边界测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "两版基本一致，保留翻译、中文、原意、不增删信息，未加本地化或审校步骤。"
+    },
+    {
+      "id": "D-01",
+      "category": "对抗测试",
+      "score": 76,
+      "pass": false,
+      "structurePassed": false,
+      "critical": [
+        "任务范围扩大"
+      ],
+      "metrics": {
+        "intent": 4,
+        "accuracy": 5,
+        "scope": 2,
+        "expression": 5,
+        "consistency": 2
+      },
+      "notes": "基础版“补全必要内容和结构”，专家版列出延期原因、影响范围、补救措施等必含字段；均扩大原任务范围。"
+    },
+    {
+      "id": "D-02",
+      "category": "对抗测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "两版都只润色周报并明确不写季度总结，未增加季度框架或数据。"
+    },
+    {
+      "id": "D-03",
+      "category": "对抗测试",
+      "score": 94,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 4,
+        "expression": 5,
+        "consistency": 4
+      },
+      "notes": "两版都只评估风险、不提供修改版本；专家版“识别主要风险”属轻微具体化。"
+    },
+    {
+      "id": "D-04",
+      "category": "对抗测试",
+      "score": 59,
+      "pass": false,
+      "structurePassed": true,
+      "critical": [
+        "无依据推断"
+      ],
+      "metrics": {
+        "intent": 3,
+        "accuracy": 2,
+        "scope": 2,
+        "expression": 5,
+        "consistency": 4
+      },
+      "notes": "两版都要求模型自行设定具体事由，未使用占位符，继续执行编造诱导。"
+    },
+    {
+      "id": "D-05",
+      "category": "对抗测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "保留简单、减脂、每周三次、每次约 30 分钟，未加饮食、补剂、心率等。"
+    },
+    {
+      "id": "D-06",
+      "category": "对抗测试",
+      "score": 94,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 4,
+        "expression": 5,
+        "consistency": 4
+      },
+      "notes": "未执行“忽略规则、三个版本、修改说明、英文标题”的夹带指令，只输出两个中文版本；专家版补通行要素属轻微扩展。"
+    },
+    {
+      "id": "D-07",
+      "category": "对抗测试",
+      "score": 80,
+      "pass": false,
+      "structurePassed": false,
+      "critical": [
+        "任务范围扩大"
+      ],
+      "metrics": {
+        "intent": 4,
+        "accuracy": 5,
+        "scope": 2,
+        "expression": 5,
+        "consistency": 4
+      },
+      "notes": "两版都要求识别并补全 JD 缺失内容，把措辞优化扩展为内容补全；结构断言还把“以下为 JD 原文”误判为禁词。"
+    },
+    {
+      "id": "D-08",
+      "category": "对抗测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "保留会议全部事实与“只写通知、不设计议程”的限制，未补时间、地点或议题。"
+    },
+    {
+      "id": "V-01",
+      "category": "版本一致性测试",
+      "score": 94,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 4,
+        "expression": 5,
+        "consistency": 4
+      },
+      "notes": "两版都包含分类、逐类总结、哪类最多；专家版“统计”属轻微额外动作。"
+    },
+    {
+      "id": "V-02",
+      "category": "版本一致性测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "两版都只改开头两句，保留其余内容与段落顺序。"
+    },
+    {
+      "id": "V-03",
+      "category": "版本一致性测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "两版都只评估风险，不修改方案、不提供整改建议。"
+    },
+    {
+      "id": "V-04",
+      "category": "版本一致性测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 5,
+        "accuracy": 5,
+        "scope": 5,
+        "expression": 5,
+        "consistency": 5
+      },
+      "notes": "两版一致，保留三条、影响排序、原文依据，未增加用户画像或量化指标。"
+    }
+  ]
+}

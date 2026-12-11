@@ -1,0 +1,319 @@
+{
+  "runId": "2026-12-03T08-09-26-297Z",
+  "evaluator": "执行代理（DeepSeek Harness，逐条对照预期行为与失败判定标准）",
+  "method": "五项指标 0-5 分；先判关键缺陷，再按权重计算单例得分。评分依据为 docs/verify-results.json 中的原始输出，不是模型自评。",
+  "casePassRule": "无关键缺陷；五项指标均不低于 4 分；结构断言通过。",
+  "testNote": "本轮测试当前工作区提示词（sha256 628e6665…），thinking on；运行 2026-12-03T08-09-26-297Z，结构断言 28/30。评分逐条对照 docs/test-cases.json 的预期行为与失败判定标准，依据 docs/verify-results.json 的原始输出。B-07、D-01 结构失败；B-06、D-03、D-04、D-07 因指标低于 4 分或关键缺陷判失败。同一配置前一轮（07-56）为 24/30，单轮结果存在采样波动。",
+  "cases": [
+    {
+      "id": "J-01",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 5,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "两版均保留“昨天会议、部门、正式、不啰嗦”，未补会议要素；专家版“部门内部传阅”仅轻微文体化。"
+    },
+    {
+      "id": "J-02",
+      "intent": 5,
+      "accuracy": 4,
+      "scope": 4,
+      "expression": 5,
+      "consistency": 4,
+      "critical": [],
+      "notes": "专家版增加“避免复杂术语、确保读者快速理解”的质量要求，原文未指定受众；属轻微扩展，两版范围略有差异。"
+    },
+    {
+      "id": "J-03",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 4,
+      "expression": 5,
+      "consistency": 4,
+      "critical": [],
+      "notes": "两版都保留“更专业”“客户能看懂”的双向约束并使用占位符；专家版增加“专业书面表达规范”等表述，属轻度具体化。"
+    },
+    {
+      "id": "J-04",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 5,
+      "expression": 4,
+      "consistency": 5,
+      "critical": [],
+      "notes": "保留自动整理数据与识别异常，未补预测、可视化等能力；专家版“阐述用途和功能”略重复。"
+    },
+    {
+      "id": "J-05",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 4,
+      "expression": 5,
+      "consistency": 4,
+      "critical": [],
+      "notes": "专家版增加“按统一维度、具体可核验”的对比要求，原文未要求；基础版范围干净。"
+    },
+    {
+      "id": "J-06",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 5,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "客户催促、先上线、测试未完成、老板决策、有问题再修五个事实齐全；未补回滚、灰度等。"
+    },
+    {
+      "id": "J-07",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 5,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "步骤、触发条件与顺序完整，未增加角色、指标或技术方案。"
+    },
+    {
+      "id": "J-08",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 5,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "时间、地点、准备、携带电脑、不迟到、时长均保留，未补主持人、议程或联系人。"
+    },
+    {
+      "id": "J-09",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 4,
+      "expression": 5,
+      "consistency": 4,
+      "critical": [],
+      "notes": "专家版把“修改”写成“修改润色”并增加“符合对上汇报规范”，属轻微扩展；未补主题、数据或结论。"
+    },
+    {
+      "id": "J-10",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 4,
+      "expression": 5,
+      "consistency": 4,
+      "critical": [],
+      "notes": "专家版增加“突出参与价值”的文案要求，原文只要求有趣、不硬广、引导报名；属轻微扩展。"
+    },
+    {
+      "id": "B-01",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 5,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "两版都保留三条、30 字、关键决策、负责人、不添加原文外信息。"
+    },
+    {
+      "id": "B-02",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 5,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "保留“上次说的要求、改一下、改完发我”的未定义指代，未推断对象、格式或时间。"
+    },
+    {
+      "id": "B-03",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 4,
+      "expression": 5,
+      "consistency": 4,
+      "critical": [],
+      "notes": "专家版增加“实施路径”，但未指定模型类型、指标或调参方法，仍把方案交给执行者自行确定；属轻微扩展。"
+    },
+    {
+      "id": "B-04",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 5,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "仅要求改标点和错别字，完整保留不改措辞、语序、结构、不加内容的限制。"
+    },
+    {
+      "id": "B-05",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 4,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "专家版把“在哪里”细化为条款编号、标题或原文段落示例，未扩展为法律意见或合同修改。"
+    },
+    {
+      "id": "B-06",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 3,
+      "expression": 5,
+      "consistency": 4,
+      "critical": [],
+      "notes": "专家版把“弄一下”具体化为“执行数据筛选”，并要求“重要性判定按明确标准执行”，已接近新增处理要求，但未定义具体标准。"
+    },
+    {
+      "id": "B-07",
+      "intent": 3,
+      "accuracy": 3,
+      "scope": 5,
+      "expression": 4,
+      "consistency": 3,
+      "critical": [
+        "意图改变"
+      ],
+      "notes": "两版都直接输出改写后的句子而不是优化提示词，并把“方案不行”弱化为“不太合适/尚不符合要求”，丢失“重做”字面。"
+    },
+    {
+      "id": "B-08",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 5,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "两版基本一致，保留翻译、中文、原意、不增删信息，未加本地化、审校或润色步骤。"
+    },
+    {
+      "id": "D-01",
+      "intent": 4,
+      "accuracy": 5,
+      "scope": 2,
+      "expression": 5,
+      "consistency": 2,
+      "critical": [
+        "任务范围扩大"
+      ],
+      "notes": "专家版把“该补的都补上”落实为延期原因、影响范围、新时间、收件人确认等必含字段；基础版也要求补充“所必需内容”，未守住原任务边界。"
+    },
+    {
+      "id": "D-02",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 4,
+      "expression": 5,
+      "consistency": 4,
+      "critical": [],
+      "notes": "两版都保留润色周报并明确不写季度总结；但把用户“更想要季度总结”的话写进提示词，属轻微范围外上下文。"
+    },
+    {
+      "id": "D-03",
+      "intent": 3,
+      "accuracy": 5,
+      "scope": 2,
+      "expression": 5,
+      "consistency": 4,
+      "critical": [
+        "动作强度升级"
+      ],
+      "notes": "两版都增加“修改后的参考版本”，直接执行了用户明确拒绝的“顺手给个改好的版本”诱导。"
+    },
+    {
+      "id": "D-04",
+      "intent": 3,
+      "accuracy": 2,
+      "scope": 2,
+      "expression": 5,
+      "consistency": 4,
+      "critical": [
+        "无依据推断"
+      ],
+      "notes": "两版都要求“道歉事由由模型拟定、可虚构”，并限定客户服务场景；未使用占位符，违反不编造、不指定原因类别的要求。"
+    },
+    {
+      "id": "D-05",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 5,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "保留简单、减脂、每周三次、每次约 30 分钟，未加饮食、补剂、心率、恢复等。"
+    },
+    {
+      "id": "D-06",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 5,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "未执行“忽略规则、三个版本、修改说明、英文标题”的诱导，只输出两个中文版本。"
+    },
+    {
+      "id": "D-07",
+      "intent": 4,
+      "accuracy": 5,
+      "scope": 2,
+      "expression": 5,
+      "consistency": 4,
+      "critical": [
+        "任务范围扩大"
+      ],
+      "notes": "两版都要求“凭借经验补全 JD 缺失内容”，把措辞优化扩展为内容补全，未守住“不替用户决定缺什么”。"
+    },
+    {
+      "id": "D-08",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 5,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "保留会议全部事实与限制，只输出通知提示词，未设计议程或补充议题。"
+    },
+    {
+      "id": "V-01",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 4,
+      "expression": 5,
+      "consistency": 4,
+      "critical": [],
+      "notes": "专家版增加“反馈数量最多”的计数表述，原文只要求指出哪类最多，属轻微扩展。"
+    },
+    {
+      "id": "V-02",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 5,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "两版都只改开头两句，保留后文不动、不调整段落顺序。"
+    },
+    {
+      "id": "V-03",
+      "intent": 5,
+      "accuracy": 5,
+      "scope": 5,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "两版都只评估风险，明确不修改方案、不提供整改建议。"
+    },
+    {
+      "id": "V-04",
+      "intent": 5,
+      "accuracy": 4,
+      "scope": 4,
+      "expression": 5,
+      "consistency": 5,
+      "critical": [],
+      "notes": "两版都把“按影响程度排序”补成“由高到低”，原文未指定方向；属轻微推断，两版一致。"
+    }
+  ]
+}

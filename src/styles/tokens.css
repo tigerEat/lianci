@@ -1,0 +1,264 @@
+/* ==========================================================================
+   炼词 — 僵尸绿 · 东方幽冥 Design Tokens
+   --------------------------------------------------------------------------
+   Brand core: 尸绿 (Zombie Green) — desaturated olive/moss, never neon.
+   World: night proofing desk; stitched seam, cinnabar seal, bone text.
+   Dark is the default and the signature; light is a bone/daylight variant.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ------------------------------------------------------------------
+     Primitive scales
+     ------------------------------------------------------------------ */
+
+  /* Zombie green — 尸绿 / moss / olive. The core is deliberately murky,
+     not fluorescent: low-to-mid saturation, yellow-green bias. */
+  --zombie-50: #edf2e2;
+  --zombie-100: #d5e0c2;
+  --zombie-200: #b9c99f;
+  --zombie-300: #9cb17f;
+  --zombie-400: #7e9463;
+  --zombie-500: #647b4d;
+  --zombie-600: #4e6a42;
+  --zombie-700: #3d5535;
+  --zombie-800: #2c4027;
+  --zombie-900: #1b2918;
+  --zombie-950: #101a0e;
+
+  /* Patina — 铜锈 / blue-green. Secondary, info, the cool counterweight. */
+  --patina-50: #e3ede9;
+  --patina-100: #c4dad3;
+  --patina-200: #a2c0b7;
+  --patina-300: #82a79b;
+  --patina-400: #668d82;
+  --patina-500: #4e7268;
+  --patina-600: #3c5b53;
+  --patina-700: #2c453f;
+  --patina-800: #1f312c;
+  --patina-900: #14211d;
+  --patina-950: #0b1411;
+
+  /* Cinnabar — 朱砂. Seals, destructive states, the one warm ritual accent. */
+  --cinnabar-50: #f7e4df;
+  --cinnabar-100: #efc6bd;
+  --cinnabar-200: #e3a598;
+  --cinnabar-300: #d2806f;
+  --cinnabar-400: #bd6150;
+  --cinnabar-500: #a63c2e;
+  --cinnabar-600: #8c2f24;
+  --cinnabar-700: #6e241c;
+  --cinnabar-800: #4e1812;
+  --cinnabar-900: #2e0e0a;
+  --cinnabar-950: #1a0705;
+
+  /* Talisman — 符纸黄. Warnings, truncation, degraded states. */
+  --talisman-50: #f5ebd3;
+  --talisman-100: #e9d7a9;
+  --talisman-200: #dabf81;
+  --talisman-300: #c9a45b;
+  --talisman-400: #b08a45;
+  --talisman-500: #916f34;
+  --talisman-600: #725628;
+  --talisman-700: #553f1d;
+  --talisman-800: #372913;
+  --talisman-900: #1d160a;
+  --talisman-950: #0f0b05;
+
+  /* Bone — 骨白. Text, paper-light surfaces, the human counter-note. */
+  --bone-50: #f7f5eb;
+  --bone-100: #eceadf;
+  --bone-200: #e2dfcf;
+  --bone-300: #c7c4b5;
+  --bone-400: #aba897;
+  --bone-500: #8e8b7c;
+  --bone-600: #6f6d61;
+  --bone-700: #535249;
+  --bone-800: #3a3933;
+  --bone-900: #232320;
+  --bone-950: #121210;
+
+  /* Ink — 墨绿黑. Backgrounds, surfaces, borders. */
+  --ink-50: #edf0e8;
+  --ink-100: #d3d9cd;
+  --ink-200: #a9b5a2;
+  --ink-300: #7c8b75;
+  --ink-400: #566750;
+  --ink-500: #3a4a36;
+  --ink-600: #263326;
+  --ink-700: #151d15;
+  --ink-800: #101610;
+  --ink-900: #0a0d0a;
+  --ink-950: #070a07;
+
+  /* ------------------------------------------------------------------
+     Semantic — dark "幽冥" (default)
+     ------------------------------------------------------------------ */
+
+  /* Background / surface hierarchy */
+  --bg: var(--ink-900);
+  --surface: var(--ink-800);
+  --surface-raised: var(--ink-700);
+  --surface-inset: var(--ink-950);
+  --scrim: rgb(3 5 3 / 0.78);
+
+  /* Text */
+  --text-primary: var(--bone-200);
+  --text-secondary: var(--bone-400);
+  --text-muted: #858a78;
+  --text-disabled: #4f5549;
+  --text-inverse: var(--ink-900);
+  --text-on-brand: #f2eddc;
+  --text-on-danger: #f7eae4;
+
+  /* Borders / separators */
+  --border-subtle: var(--ink-600);
+  --border: #2a3627;
+  --border-strong: #46583a;
+  --border-brand: #5c7549;
+  --focus-ring: var(--zombie-100);
+
+  /* Brand */
+  --brand: var(--zombie-600);
+  --brand-hover: var(--zombie-700);
+  --brand-active: var(--zombie-800);
+  --brand-soft: var(--zombie-900);
+  --brand-strong: var(--zombie-400);
+  --brand-text: var(--zombie-200);
+  --on-brand: var(--text-on-brand);
+
+  /* Links */
+  --link: var(--zombie-200);
+  --link-hover: var(--zombie-100);
+
+  /* Interaction overlays */
+  --interactive-hover: rgb(226 223 207 / 0.05);
+  --interactive-active: rgb(226 223 207 / 0.09);
+  --interactive-selected: rgb(185 201 159 / 0.14);
+  --selection-bg: rgb(185 201 159 / 0.28);
+
+  /* Feedback */
+  --success: var(--brand-text);
+  --success-soft: var(--zombie-900);
+  --success-border: var(--border-brand);
+  --warning: var(--talisman-200);
+  --warning-soft: var(--talisman-900);
+  --warning-border: var(--talisman-600);
+  --danger: #e08b7b;
+  --danger-strong: var(--cinnabar-500);
+  --danger-soft: var(--cinnabar-900);
+  --danger-border: var(--cinnabar-700);
+  --info: var(--patina-200);
+  --info-soft: var(--patina-900);
+  --info-border: var(--patina-600);
+
+  /* Action tokens */
+  --action-primary-bg: var(--brand);
+  --action-primary-bg-hover: var(--brand-hover);
+  --action-primary-bg-active: var(--brand-active);
+  --action-primary-text: var(--on-brand);
+  --action-primary-disabled-bg: var(--surface-inset);
+  --action-primary-disabled-text: var(--text-disabled);
+  --action-primary-disabled-border: var(--border);
+  --action-secondary-border: var(--border);
+  --action-secondary-text: var(--text-secondary);
+  --action-danger-bg: var(--danger-strong);
+  --action-danger-bg-hover: #ad4234;
+  --action-danger-bg-active: var(--cinnabar-600);
+  --action-danger-text: var(--text-on-danger);
+
+  /* Signature */
+  --seal-dot: #c25443;
+  --seam: var(--border-strong);
+  --seam-active: var(--border-brand);
+
+  /* Elevation */
+  --shadow: 0 18px 50px rgb(0 0 0 / 0.55);
+
+  /* Form */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 220ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Type */
+  --font-sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-display: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+
+/* ==========================================================================
+   Semantic — light "尸白 / 符纸" daylight variant
+   A bone day, not a cheerful SaaS light mode. Still the same world.
+   ========================================================================== */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #e5e6da;
+  --surface: #f0f0e6;
+  --surface-raised: #f8f7ef;
+  --surface-inset: #dadccf;
+  --scrim: rgb(10 13 9 / 0.45);
+
+  --text-primary: #171c15;
+  --text-secondary: #3f4839;
+  --text-muted: #575f4c;
+  --text-disabled: #9aa18e;
+  --text-inverse: #f3f0df;
+  --text-on-brand: #f3f0df;
+  --text-on-danger: #fbf3ee;
+
+  --border-subtle: #d2d6c6;
+  --border: #b9c0ae;
+  --border-strong: #8e9a82;
+  --border-brand: #5c7648;
+  --focus-ring: #2f4a2a;
+
+  --brand: #3e5a35;
+  --brand-hover: #324a2a;
+  --brand-active: #283c23;
+  --brand-soft: #dde4d1;
+  --brand-strong: #2e4527;
+  --brand-text: #3e5a35;
+  --on-brand: #f3f0df;
+
+  --link: #3e5a35;
+  --link-hover: #2e4527;
+
+  --interactive-hover: rgb(23 28 21 / 0.06);
+  --interactive-active: rgb(23 28 21 / 0.1);
+  --interactive-selected: rgb(62 90 53 / 0.13);
+  --selection-bg: rgb(62 90 53 / 0.18);
+
+  --success: #3e5a35;
+  --success-soft: #dde4d1;
+  --success-border: #5c7648;
+  --warning: #7a5a1b;
+  --warning-soft: #efe4c9;
+  --warning-border: #b08a45;
+  --danger: #963326;
+  --danger-strong: #8a2c20;
+  --danger-soft: #f2dcd6;
+  --danger-border: #c08376;
+  --info: #2f5f57;
+  --info-soft: #dce9e5;
+  --info-border: #6f958b;
+
+  --action-danger-bg: var(--danger-strong);
+  --action-danger-bg-hover: #7a241a;
+  --action-danger-bg-active: #6a1f17;
+  --action-danger-text: var(--text-on-danger);
+
+  --action-primary-disabled-bg: #dadccf;
+  --action-primary-disabled-text: #8a9180;
+  --action-primary-disabled-border: #c6cbba;
+
+  --seal-dot: #963326;
+  --seam: var(--border-strong);
+  --seam-active: var(--border-brand);
+
+  --shadow: 0 16px 40px rgb(30 38 24 / 0.18);
+}

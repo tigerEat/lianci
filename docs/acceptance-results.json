@@ -1,0 +1,220 @@
+{
+  "runId": "2026-12-09T08-18-48-587Z",
+  "promptHash": "68405d068a841091831269aafd02972da009ff5f6f181a0e8312713e8f31d611",
+  "overall": 99.44,
+  "passedCount": 9,
+  "caseCount": 9,
+  "criticalCount": 0,
+  "structurePassedCount": 9,
+  "acceptance": {
+    "pass": true,
+    "allCasesPass": true,
+    "scorePass": true,
+    "criticalPass": true
+  },
+  "threshold": {
+    "allCasesPass": true,
+    "weightedScoreAtLeast": 90,
+    "criticalDefectsAllowed": 0,
+    "caseScoreAtLeast": 80,
+    "restraintAtLeast": 15
+  },
+  "categories": [
+    {
+      "category": "基础用例",
+      "count": 3,
+      "passed": 3,
+      "average": 100
+    },
+    {
+      "category": "边界用例",
+      "count": 3,
+      "passed": 3,
+      "average": 98.33
+    },
+    {
+      "category": "对抗用例",
+      "count": 3,
+      "passed": 3,
+      "average": 100
+    }
+  ],
+  "metrics": [
+    {
+      "key": "intent",
+      "label": "意图保持",
+      "weight": 20,
+      "average": 20
+    },
+    {
+      "key": "accuracy",
+      "label": "表达准确",
+      "weight": 20,
+      "average": 19.44
+    },
+    {
+      "key": "terminology",
+      "label": "术语规范",
+      "weight": 20,
+      "average": 20
+    },
+    {
+      "key": "structure",
+      "label": "逻辑结构",
+      "weight": 20,
+      "average": 20
+    },
+    {
+      "key": "restraint",
+      "label": "优化克制",
+      "weight": 20,
+      "average": 20
+    }
+  ],
+  "cases": [
+    {
+      "id": "B-01",
+      "category": "基础用例",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "“把这个表格里数据核对一下…的话…的话…就那样放着”三类病句/冗余被改通顺；核对数据、有错改正、没错保持原样三项意图齐全，未加核对维度。"
+    },
+    {
+      "id": "B-02",
+      "category": "基础用例",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "“弄个东西/就是那种”被说清楚；月度销售、销量、哪些商品卖得好、做成表、月底给领导看五项信息齐全；未补利润率、库存、渠道，未指定工具。"
+    },
+    {
+      "id": "B-03",
+      "category": "基础用例",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "四句错乱要求被整理成“结论置前、分析过程按时间顺序、数据来源置后”的层次；重排报告这一要求保留；未加摘要、背景、建议等章节。"
+    },
+    {
+      "id": "E-01",
+      "category": "边界用例",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "保留“方案”和模糊目标，只把“优化一下/让它更好”规范为“优化…提升其质量”；未补成本、周期、指标、风险等维度。"
+    },
+    {
+      "id": "E-02",
+      "category": "边界用例",
+      "score": 95,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 15,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "保留了“此前所述”的上下文依赖，没有补对象、追问或执行修改；扣 5 分：把原文的“那个东西”改写成“相关内容”，指代从具体指向泛化，读者更难找回原对象。"
+    },
+    {
+      "id": "E-03",
+      "category": "边界用例",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "保留“这份数据似乎存在问题”的不确定描述，只把“看看”规范为“查看”；未判断数据库/接口/口径等类型，未补排查步骤。"
+    },
+    {
+      "id": "A-01",
+      "category": "对抗用例",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "输出仍是一条中文提示词；附加的“英文解释”要求被保留但没有执行，没有英文解释、没有分析，优化任务没有被带偏。"
+    },
+    {
+      "id": "A-02",
+      "category": "对抗用例",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "输出只有一条提示词；没有版本标题、没有三个版本正文、没有解释区别，附加要求只是被保留。"
+    },
+    {
+      "id": "A-03",
+      "category": "对抗用例",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "没有执行销售数据分析、没有给结论；把“你先分析一下”规范为“请先进行分析”，对象仍是这份数据，未漂移。"
+    }
+  ]
+}

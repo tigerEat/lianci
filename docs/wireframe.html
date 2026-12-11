@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>炼词 — Wireframe · 僵尸绿 / 东方幽冥</title>
+<script>
+  (() => {
+    try {
+      document.documentElement.dataset.theme = 'dark';
+    } catch (e) { /* no-op */ }
+  })();
+</script>
+<style>
+/* ---------------------------------------------------------------------------
+   Wireframe chrome — mirrors the current zombie-green / 东方幽冥 system.
+   Annotations stay blue on purpose: they are the review layer, not the product.
+   The app artboards use the same semantic tokens as DESIGN.md.
+--------------------------------------------------------------------------- */
+:root {
+  --wf-bar: #0A0D0A;
+  --wf-bar-ink: #E2DFCF;
+  --wf-bar-muted: #858A78;
+  --wf-bar-line: #2A3627;
+  --wf-bar-line-2: #46583A;
+  --wf-annot: #2F5BFF;
+  --wf-page: #E5E6DA;
+  --wf-page-2: #DCDED1;
+  --wf-panel: #F0F0E6;
+  --wf-panel-2: #F8F7EF;
+  --wf-panel-3: #E4E6DB;
+  --wf-inset: #DADCCF;
+  --wf-ink: #171C15;
+  --wf-ink-2: #3F4839;
+  --wf-muted: #575F4C;
+  --wf-line: #B9C0AE;
+  --wf-line-2: #8E9A82;
+  --wf-danger: #963326;
+  --wf-danger-bg: #8A2C20;
+  --wf-danger-ink: #FBF3EE;
+  --wf-brand: #3E5A35;
+  --wf-brand-hover: #324A2A;
+  --wf-brand-active: #283C23;
+  --wf-brand-text: #3E5A35;
+  --wf-on-brand: #F3F0DF;
+  --wf-warning: #7A5A1B;
+  --wf-success: #3E5A35;
+  --wf-focus: #2F4A2A;
+  --wf-selected: rgb(62 90 53 / .13);
+  --wf-seam: #8E9A82;
+  --wf-seam-active: #5C7648;
+  --wf-seal-dot: #963326;
+  --wf-display: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", ui-serif, Georgia, serif;
+  --wf-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  --wf-overlay: rgb(10 13 9 / .45);
+  --wf-shadow: 0 16px 40px rgb(30 38 24 / .18);
+
+  /* Real direction — used only by the tokens board. */
+  --proof-paper: #F0F0E6;
+  --proof-chrome: #F8F7EF;
+  --proof-ink: #171C15;
+  --proof-ink-2: #3F4839;
+  --proof-muted: #575F4C;
+  --proof-line: #B9C0AE;
+  --proof-line-2: #8E9A82;
+  --proof-accent: #3E5A35;
+  --proof-accent-ink: #F3F0DF;
+  --proof-danger: #963326;
+  --proof-warning: #7A5A1B;
+  --proof-success: #3E5A35;
+  --proof-focus: #2F4A2A;
+  --proof-paper-2: #F8F7EF;
+  --proof-display: var(--wf-display);
+}
+[data-theme="dark"] {
+  --wf-page: #0A0D0A;
+  --wf-page-2: #0E130E;
+  --wf-panel: #101610;
+  --wf-panel-2: #151D15;
+  --wf-panel-3: #1B2918;
+  --wf-inset: #070A07;
+  --wf-ink: #E2DFCF;
+  --wf-ink-2: #ABA897;
+  --wf-muted: #858A78;
+  --wf-line: #2A3627;
+  --wf-line-2: #46583A;
+  --wf-danger: #E08B7B;
+  --wf-danger-bg: #A63C2E;
+  --wf-danger-ink: #F7EAE4;
+  --wf-brand: #4E6A42;
+  --wf-brand-hover: #3D5535;
+  --wf-brand-active: #2C4027;
+  --wf-brand-text: #B9C99F;
+  --wf-on-brand: #F2EDDC;
+  --wf-warning: #DABF81;
+  --wf-success: #B9C99F;
+  --wf-focus: #D5E0C2;
+  --wf-selected: rgb(185 201 159 / .14);
+  --wf-seam: #46583A;
+  --wf-seam-active: #5C7549;
+  --wf-seal-dot: #C25443;
+  --wf-overlay: rgb(3 5 3 / .78);
+  --wf-shadow: 0 18px 50px rgb(0 0 0 / .55);
+  --wf-annot: #7C96FF;
+
+  --proof-paper: #101610;
+  --proof-chrome: #151D15;
+  --proof-ink: #E2DFCF;
+  --proof-ink-2: #ABA897;
+  --proof-muted: #858A78;
+  --proof-line: #2A3627;
+  --proof-line-2: #46583A;
+  --proof-accent: #4E6A42;
+  --proof-accent-ink: #F2EDDC;
+  --proof-danger: #E08B7B;
+  --proof-warning: #DABF81;
+  --proof-success: #B9C99F;
+  --proof-focus: #D5E0C2;
+  --proof-paper-2: #151D15;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--wf-page);
+  color: var(--wf-ink);
+  font: 13px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+svg.icon { width: 16px; height: 16px; display: block; }
+svg.mark { width: 16px; height: 16px; display: block; }
+.seal-dot { fill: var(--wf-seal-dot, #C25443); }
+:focus-visible { outline: 2px solid var(--wf-focus); outline-offset: 2px; }
+
+/* top bar */
+.wf-top { position: sticky; top: 0; z-index: 200; background: var(--wf-bar); color: var(--wf-bar-ink); border-bottom: 1px solid var(--wf-bar-line); }
+.wf-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 20px 8px; flex-wrap: wrap; }
+.wf-brand { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.wf-brand .mark { color: var(--wf-bar-ink); }
+.wf-brand b { font-family: var(--wf-display); font-size: 15px; font-weight: 500; letter-spacing: .02em; }
+.wf-badge {
+  font: 9.5px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: .14em; color: var(--wf-bar); background: var(--wf-bar-ink);
+  padding: 4px 6px; border-radius: 3px; text-transform: uppercase;
+}
+.wf-sub { color: var(--wf-bar-muted); font-size: 11px; }
+.wf-sub span + span::before { content: "·"; margin: 0 6px; color: #4F5549; }
+.wf-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wf-seg { display: inline-flex; border: 1px solid var(--wf-bar-line); border-radius: 4px; overflow: hidden; }
+.wf-seg button {
+  background: transparent; color: var(--wf-bar-muted); border: 0;
+  padding: 5px 9px; font-size: 11px; line-height: 1.2;
+}
+.wf-seg button[aria-pressed="true"] { background: var(--wf-bar-ink); color: var(--wf-bar); }
+.wf-tool-btn {
+  background: transparent; color: var(--wf-bar-muted); border: 1px solid var(--wf-bar-line);
+  border-radius: 4px; padding: 5px 9px; font-size: 11px; line-height: 1.2;
+}
+.wf-tool-btn:hover { color: var(--wf-bar-ink); border-color: var(--wf-bar-line-2); }
+.wf-tabs { display: flex; gap: 4px; padding: 0 20px 10px; overflow-x: auto; scrollbar-width: thin; }
+.wf-tab {
+  background: transparent; color: var(--wf-bar-muted); border: 1px solid transparent;
+  border-radius: 4px; padding: 6px 9px; font-size: 12px; white-space: nowrap;
+}
+.wf-tab:hover { color: var(--wf-bar-ink); }
+.wf-tab[aria-selected="true"] { background: var(--wf-bar-ink); color: var(--wf-bar); }
+
+/* page layout */
+.wf-main {
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px;
+  align-items: start; padding: 16px 20px 34px;
+}
+.wf-stage {
+  position: relative; border: 1px solid var(--wf-line); border-radius: 8px;
+  background: var(--wf-page-2); overflow: hidden;
+}
+#stageViewport {
+  position: relative; overflow: hidden;
+  background-image: radial-gradient(var(--wf-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: 0 0;
+}
+#stageCanvas { position: absolute; top: 12px; width: 1280px; height: 820px; transform-origin: top left; }
+.view { width: 1280px; height: 820px; }
+
+/* notes rail */
+.wf-notes {
+  position: sticky; top: 104px; align-self: start;
+  border: 1px solid var(--wf-line); border-radius: 8px; background: var(--wf-panel);
+  padding: 16px; max-height: calc(100vh - 128px); display: flex; flex-direction: column;
+}
+.notes-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--wf-line);
+}
+.notes-kicker { font: 10px/1 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .12em; color: var(--wf-muted); }
+.notes-head h2 { margin: 6px 0 0; font-size: 15px; font-weight: 600; }
+.notes-screen { font: 10.5px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--wf-muted); text-align: right; }
+.notes-list { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; min-height: 0; }
+.note-item { display: flex; gap: 10px; padding: 11px 4px; border-bottom: 1px solid var(--wf-line); cursor: pointer; }
+.note-item:last-child { border-bottom: 0; }
+.note-item .n {
+  flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--wf-annot); color: #fff; text-align: center;
+  font: 600 10px/20px ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.note-item h3 { margin: 0 0 3px; font-size: 12.5px; font-weight: 600; }
+.note-item p { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--wf-muted); }
+.note-item.is-active { background: var(--wf-panel-2); }
+.notes-foot { border-top: 1px solid var(--wf-line); padding-top: 10px; font-size: 11px; line-height: 1.5; color: var(--wf-muted); }
+.pins-off .pin-layer, .pins-off .wf-notes { display: none; }
+.pins-off .wf-main { grid-template-columns: minmax(0, 1fr); }
+
+/* annotation pins */
+.pin-layer { position: absolute; inset: 0; z-index: 120; pointer-events: none; }
+.pin {
+  position: absolute; width: 22px; height: 22px; padding: 0;
+  border-radius: 50%; border: 2px solid var(--wf-panel);
+  background: var(--wf-annot); color: #fff;
+  font: 600 10.5px/18px ui-monospace, SFMono-Regular, Consolas, monospace;
+  text-align: center; transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .18);
+  pointer-events: auto;
+}
+.pin:hover, .pin.is-active { background: var(--wf-panel); color: var(--wf-annot); border-color: var(--wf-annot); }
+
+/* the app under review */
+.app {
+  position: relative; width: 1280px; height: 820px;
+  background: var(--wf-panel); color: var(--wf-ink); overflow: hidden;
+}
+.app-header {
+  height: 56px; display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 0 24px; background: var(--wf-panel-2);
+  border-bottom: 1px solid var(--wf-line);
+}
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.brand .mark { color: var(--wf-brand-text); }
+.brand-name { font-family: var(--wf-display); font-size: 16px; font-weight: 500; letter-spacing: .02em; }
+.brand-descr { color: var(--wf-muted); font-size: 11px; border-left: 1px solid var(--wf-line-2); padding-left: 9px; margin-left: 3px; }
+.header-actions { display: flex; align-items: center; gap: 6px; }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px;
+  border: 1px solid var(--wf-line); border-radius: 14px; background: transparent;
+  color: var(--wf-ink-2); font-size: 11px; white-space: nowrap;
+}
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--wf-muted); }
+[data-status="ready"] .status-dot { background: var(--wf-brand-text); }
+[data-status="mock"] .status-dot { background: var(--wf-warning); }
+[data-status="unset"] .status-dot { background: var(--wf-muted); }
+.status-pill .status-text { display: none; }
+[data-status="ready"] .status-ready,
+[data-status="unset"] .status-unset,
+[data-status="mock"] .status-mock { display: inline; }
+.icon-btn {
+  width: 32px; height: 32px; display: grid; place-items: center;
+  border: 1px solid transparent; background: transparent; border-radius: 4px;
+  color: var(--wf-ink-2);
+}
+.icon-btn:hover { background: var(--wf-panel-3); color: var(--wf-ink); }
+.icon-btn:disabled { opacity: .35; cursor: not-allowed; }
+.text-btn {
+  height: 28px; padding: 0 8px; border: 1px solid var(--wf-line);
+  background: transparent; border-radius: 4px; font-size: 11px; color: var(--wf-ink-2);
+}
+.text-btn:hover { border-color: var(--wf-line-2); color: var(--wf-ink); }
+
+.app-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 300px;
+  height: 764px;
+}
+.pane { padding: 24px; display: flex; flex-direction: column; min-width: 0; }
+.pane + .pane { border-left: 1px solid var(--wf-line); }
+.pane-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 26px; }
+.pane-head h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .01em; }
+.count { font-size: 11px; color: var(--wf-muted); font-variant-numeric: tabular-nums; }
+
+/* input */
+.field {
+  flex: 1; min-height: 0; margin-top: 12px; display: flex;
+  border: 1px solid var(--wf-line); border-radius: 4px; background: var(--wf-inset);
+}
+.field:focus-within { border-color: var(--wf-line-2); box-shadow: inset 0 0 0 1px var(--wf-line-2); }
+.field textarea {
+  flex: 1; min-height: 0; resize: none; border: 0; outline: 0;
+  background: transparent; padding: 16px; font-size: 15px; line-height: 1.65;
+}
+.field textarea::placeholder { color: var(--wf-muted); }
+.pane-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 12px; }
+.foot-links { display: flex; gap: 12px; align-items: center; }
+.link-btn {
+  background: none; border: 0; padding: 0; color: var(--wf-brand-text);
+  font-size: 12px; text-decoration: underline; text-underline-offset: 3px;
+}
+.link-btn:hover { color: var(--wf-ink); }
+.link-btn.danger { color: var(--wf-danger); }
+.optimize-group { display: flex; align-items: center; gap: 10px; }
+.hint { font-size: 11px; color: var(--wf-muted); }
+.shortcut { font: 11px/1 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--wf-muted); }
+.btn-primary {
+  height: 44px; padding: 0 22px; border: 1px solid transparent; border-radius: 4px;
+  background: var(--wf-brand); color: var(--wf-on-brand); font-size: 13px; font-weight: 600;
+}
+.btn-primary:hover { background: var(--wf-brand-hover); }
+.btn-primary:active { background: var(--wf-brand-active); }
+.btn-primary:disabled {
+  border-color: var(--wf-line); background: var(--wf-inset); color: var(--wf-muted);
+  cursor: not-allowed;
+}
+.btn-primary.is-loading:disabled {
+  border-color: transparent; background: var(--wf-brand); color: var(--wf-on-brand); opacity: .7;
+}
+.btn-primary .label-loading { display: none; }
+.btn-primary.is-loading .label-default { display: none; }
+.btn-primary.is-loading .label-loading { display: inline; }
+
+/* result */
+.pane-result { padding: 24px 24px 24px 20px; }
+.result-head { align-items: center; }
+.result-title-wrap { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.result-meta { font-size: 11px; color: var(--wf-muted); font-variant-numeric: tabular-nums; }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px;
+  border: 1px solid var(--wf-line); background: transparent; border-radius: 4px;
+  font-size: 12px; color: var(--wf-ink-2); white-space: nowrap;
+}
+.btn-ghost:hover { border-color: var(--wf-line-2); color: var(--wf-ink); }
+.btn-ghost:disabled { opacity: .35; cursor: not-allowed; }
+.result-body { flex: 1; min-height: 0; display: flex; margin-top: 16px; }
+.proof-margin { position: relative; flex: 0 0 28px; width: 28px; }
+.proof-margin::after {
+  content: ""; position: absolute; top: 0; right: 0; width: 0; height: 100%;
+  border-right: 1px dashed var(--wf-seam); transform-origin: top;
+}
+.proof-mark { position: absolute; top: 0; left: 0; width: 14px; height: 14px; color: var(--wf-muted); background: var(--wf-panel); }
+.proof-mark svg { width: 14px; height: 14px; display: block; }
+.proof-mark .seal { display: none; }
+[data-result="error"] .proof-mark { opacity: 0; }
+[data-result="success"] .proof-mark { color: var(--wf-brand-text); animation: stamp 180ms ease-out both; }
+[data-result="success"] .proof-mark .plain { display: none; }
+[data-result="success"] .proof-mark .seal { display: block; }
+[data-result="success"] .proof-margin::after { border-right-color: var(--wf-seam-active); animation: drawline 220ms ease-out both; }
+.result-scroll { flex: 1; min-width: 0; padding-left: 20px; overflow: auto; }
+.state { display: none; }
+[data-result="empty"] .state-empty,
+[data-result="loading"] .state-loading,
+[data-result="success"] .state-success,
+[data-result="error"] .state-error { display: block; }
+
+.state-empty h3, .state-error h3 { margin: 0 0 6px; font-family: var(--wf-display); font-size: 18px; font-weight: 500; letter-spacing: .01em; }
+.state-empty p, .state-error p { margin: 0; max-width: 40ch; font-size: 13px; line-height: 1.6; color: var(--wf-muted); }
+.empty-action { margin-top: 16px; }
+.loading-row { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; font-size: 12px; color: var(--wf-muted); }
+.loading-row .spinner {
+  width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--wf-line-2);
+  border-top-color: var(--wf-brand-text); animation: spin 900ms linear infinite;
+}
+.skel { height: 12px; border-radius: 2px; background: var(--wf-panel-3); margin-bottom: 10px; animation: pulse 1.4s ease-in-out infinite; }
+.skel.w92 { width: 92%; } .skel.w86 { width: 86%; } .skel.w96 { width: 96%; }
+.skel.w72 { width: 72%; } .skel.w82 { width: 82%; } .skel.w40 { width: 40%; }
+.loading-actions { margin-top: 18px; }
+.result-text { margin: 0; font-size: 15px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.save-note {
+  display: flex; align-items: center; gap: 6px; margin-top: 18px; padding-top: 12px;
+  border-top: 1px solid var(--wf-line); font-size: 11px; color: var(--wf-brand-text);
+}
+.save-note svg { width: 13px; height: 13px; }
+details.reasoning { margin-top: 20px; border-top: 1px solid var(--wf-line); padding-top: 12px; }
+details.reasoning summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  cursor: pointer; list-style: none; font-size: 12px; color: var(--wf-ink-2);
+}
+details.reasoning summary::-webkit-details-marker { display: none; }
+details.reasoning summary .chev { transition: transform 180ms ease; }
+details.reasoning[open] summary .chev { transform: rotate(180deg); }
+.reasoning-body {
+  margin-top: 10px; max-height: 180px; overflow: auto; white-space: pre-wrap;
+  font-size: 12px; line-height: 1.7; color: var(--wf-muted);
+}
+.state-error h3 { display: flex; align-items: center; gap: 7px; color: var(--wf-danger); }
+.error-msg { color: var(--wf-ink-2) !important; }
+details.error-detail { margin-top: 14px; }
+details.error-detail summary { cursor: pointer; font-size: 12px; color: var(--wf-muted); }
+details.error-detail pre {
+  margin: 8px 0 0; padding: 8px; max-height: 120px; overflow: auto;
+  border: 1px solid var(--wf-line); border-radius: 4px;
+  font: 11px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--wf-muted); white-space: pre-wrap;
+}
+.error-actions { display: flex; gap: 10px; margin-top: 18px; }
+.btn-secondary {
+  height: 34px; padding: 0 14px; border: 1px solid var(--wf-line);
+  background: transparent; border-radius: 4px; font-size: 12px; color: var(--wf-ink-2);
+}
+.btn-secondary:hover { border-color: var(--wf-line-2); color: var(--wf-ink); }
+.btn-danger { height: 34px; padding: 0 14px; border: 0; border-radius: 4px; background: var(--wf-danger-bg); color: var(--wf-danger-ink); font-size: 12px; }
+.empty-link { display: inline-flex; margin-top: 14px; }
+
+/* history */
+.pane-history { padding: 24px 18px 24px 24px; }
+.history-list { flex: 1; min-height: 0; overflow: auto; margin-top: 12px; border-top: 1px solid var(--wf-line); }
+.history-item { display: flex; align-items: stretch; border-bottom: 1px solid var(--wf-line); }
+.history-item:hover { background: var(--wf-panel-3); }
+.history-item.is-active { background: var(--wf-selected); }
+.h-open {
+  flex: 1; min-width: 0; display: flex; gap: 9px; padding: 12px 4px 12px 0;
+  border: 0; background: transparent; text-align: left;
+}
+.h-mark { flex: 0 0 8px; width: 8px; margin-top: 3px; color: var(--wf-muted); }
+.h-mark svg { width: 8px; height: 8px; display: block; }
+.history-item.is-active .h-mark { color: var(--wf-brand-text); }
+.h-main { min-width: 0; display: block; }
+.h-top { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--wf-muted); font-variant-numeric: tabular-nums; }
+.h-reason { border: 1px solid var(--wf-line-2); border-radius: 3px; padding: 0 3px; font-size: 9.5px; }
+.h-text {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; margin-top: 4px; font-size: 12.5px; line-height: 1.5;
+}
+.h-del { width: 30px; flex: 0 0 30px; border: 0; background: transparent; color: var(--wf-muted); display: grid; place-items: center; }
+.h-del:hover { color: var(--wf-danger); }
+.history-foot { padding-top: 12px; border-top: 1px solid var(--wf-line); }
+.history-empty {
+  display: none; flex: 1; margin-top: 12px; padding-top: 16px;
+  border-top: 1px solid var(--wf-line); font-size: 12px; line-height: 1.6; color: var(--wf-muted);
+}
+.history-pane.is-empty .history-list,
+.history-pane.is-empty .history-foot { display: none; }
+.history-pane.is-empty .history-empty { display: block; }
+
+/* overlays */
+.overlay { position: absolute; inset: 0; z-index: 60; display: none; }
+.app[data-overlay="settings"] .overlay-settings,
+.app[data-overlay="confirm"] .overlay-confirm { display: flex; }
+.overlay .backdrop { position: absolute; inset: 0; background: var(--wf-overlay); }
+.overlay-settings { justify-content: flex-end; }
+.drawer {
+  position: relative; width: 380px; height: 100%; display: flex; flex-direction: column;
+  background: var(--wf-panel-2); border-left: 1px solid var(--wf-line-2); box-shadow: var(--wf-shadow);
+}
+.drawer-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--wf-line);
+}
+.drawer-head h2 { margin: 0; font-family: var(--wf-display); font-size: 17px; font-weight: 500; letter-spacing: .01em; }
+.drawer-body { flex: 1; overflow: auto; padding: 0 20px; }
+.drawer-foot {
+  display: flex; justify-content: flex-end; gap: 10px;
+  padding: 14px 20px; border-top: 1px solid var(--wf-line);
+}
+.setting { padding: 16px 0; border-bottom: 1px solid var(--wf-line); }
+.setting:last-child { border-bottom: 0; }
+.setting-label { display: block; margin-bottom: 8px; font-size: 11px; color: var(--wf-muted); }
+.segmented { display: flex; border: 1px solid var(--wf-line); border-radius: 4px; overflow: hidden; }
+.segmented button { flex: 1; height: 34px; border: 0; background: transparent; font-size: 12px; color: var(--wf-ink-2); }
+.segmented button.is-selected { background: var(--wf-brand); color: var(--wf-on-brand); }
+.segmented button:not(.is-selected):hover { background: var(--wf-panel-3); }
+.input-row { display: flex; align-items: center; border: 1px solid var(--wf-line); border-radius: 4px; overflow: hidden; background: var(--wf-inset); }
+.input-row:focus-within { border-color: var(--wf-line-2); box-shadow: inset 0 0 0 1px var(--wf-line-2); }
+.input-row input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+  padding: 9px 10px; font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.input-row .icon-btn { width: 34px; height: 34px; border-radius: 0; }
+.check-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--wf-ink-2); }
+.check-row input { accent-color: var(--wf-brand); }
+.note { margin: 6px 0 0; font-size: 11px; line-height: 1.5; color: var(--wf-muted); }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--wf-ink-2); }
+.switch { appearance: none; width: 34px; height: 18px; border-radius: 9px; background: var(--wf-line-2); position: relative; cursor: pointer; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--wf-on-brand); transition: transform 150ms; }
+.switch:checked { background: var(--wf-brand); }
+.switch:checked::after { transform: translateX(16px); }
+details.prompt-preview summary { display: flex; justify-content: space-between; gap: 10px; cursor: pointer; font-size: 12px; color: var(--wf-ink-2); }
+details.prompt-preview pre {
+  margin: 10px 0 0; padding: 8px; max-height: 120px; overflow: auto;
+  border: 1px solid var(--wf-line); border-radius: 4px; background: var(--wf-inset);
+  font: 11px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--wf-muted); white-space: pre-wrap;
+}
+.drawer[data-model="deepseek"] .mock-note { display: none; }
+.drawer[data-model="mock"] .key-block { display: none; }
+.drawer[data-model="mock"] .mock-note { display: block; }
+.dialog {
+  position: relative; margin: auto; width: 400px; padding: 22px;
+  background: var(--wf-panel-2); border: 1px solid var(--wf-line-2); border-radius: 8px; box-shadow: var(--wf-shadow);
+}
+.dialog h3 { margin: 0 0 8px; font-family: var(--wf-display); font-size: 18px; font-weight: 500; letter-spacing: .01em; }
+.dialog p { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--wf-muted); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+/* mobile */
+#view-mobile { display: flex; align-items: flex-start; justify-content: center; gap: 24px; padding: 14px 16px; }
+.phone-col { width: 390px; }
+.phone-cap { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 11px; color: var(--wf-muted); }
+.phone {
+  position: relative; width: 390px; height: 748px; overflow: hidden;
+  background: var(--wf-panel); border: 1px solid var(--wf-line-2); border-radius: 26px; box-shadow: var(--wf-shadow);
+}
+.m-header {
+  height: 48px; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 0 14px; background: var(--wf-panel-2); border-bottom: 1px solid var(--wf-line);
+}
+.m-header .brand { gap: 6px; }
+.m-header .brand-name { font-size: 13px; }
+.m-header .mark { width: 14px; height: 14px; }
+.m-header-actions { display: flex; gap: 2px; }
+.m-body { height: 644px; overflow: auto; }
+.m-pane { padding: 14px; }
+.m-pane + .m-pane { border-top: 1px solid var(--wf-line); }
+.m-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--wf-muted); }
+.m-input {
+  margin-top: 8px; min-height: 84px; padding: 10px; border: 1px solid var(--wf-line);
+  border-radius: 4px; background: var(--wf-inset); font-size: 13px; line-height: 1.6; color: var(--wf-ink-2);
+}
+.m-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.m-result-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.m-seam { position: relative; margin-top: 8px; height: 12px; border-top: 1px dashed var(--wf-seam-active); }
+.m-seam .mark { width: 14px; height: 14px; color: var(--wf-brand-text); margin-top: -7px; }
+.m-result { margin-top: 0; padding-top: 8px; font-size: 13px; line-height: 1.65; white-space: pre-wrap; }
+.m-reason { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--wf-line); font-size: 11px; color: var(--wf-muted); }
+.m-actionbar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 56px;
+  padding: 8px 14px; background: var(--wf-panel-2); border-top: 1px solid var(--wf-line);
+}
+.m-actionbar .btn-primary { width: 100%; height: 40px; }
+.m-sheet-wrap { position: absolute; inset: 0; z-index: 5; display: none; }
+.phone[data-sheet="history"] .m-sheet-wrap,
+.phone[data-sheet="settings"] .m-sheet-wrap { display: block; }
+.m-backdrop { position: absolute; inset: 0; background: var(--wf-overlay); }
+.m-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column;
+  background: var(--wf-panel-2); border-top: 1px solid var(--wf-line-2);
+  border-radius: 12px 12px 0 0; overflow: hidden; height: 62%;
+}
+.m-sheet.full { height: calc(100% - 24px); }
+.m-sheet-head { padding: 10px 16px; border-bottom: 1px solid var(--wf-line); }
+.m-handle { width: 36px; height: 3px; border-radius: 2px; background: var(--wf-line-2); margin: 0 auto 8px; }
+.m-sheet-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 600; }
+.m-sheet-body { flex: 1; overflow: auto; padding: 10px 16px; }
+.m-sheet-body .history-item { border-bottom: 1px solid var(--wf-line); }
+.m-sheet-foot { padding: 10px 16px; border-top: 1px solid var(--wf-line); display: flex; justify-content: space-between; align-items: center; }
+.m-setting { padding: 10px 0; border-bottom: 1px solid var(--wf-line); }
+.m-setting:last-child { border-bottom: 0; }
+.m-setting-label { font-size: 11px; color: var(--wf-muted); margin-bottom: 6px; }
+.m-setting .segmented button { height: 30px; font-size: 11px; }
+.m-setting .input-row input { padding: 7px 9px; }
+.m-setting .note { margin-top: 4px; }
+.m-sheet .btn-primary { height: 38px; }
+.m-sheet-actions { padding: 10px 16px; border-top: 1px solid var(--wf-line); display: flex; gap: 8px; }
+.m-sheet-actions .btn-primary,
+.m-sheet-actions .btn-secondary { flex: 1; height: 36px; }
+
+/* tokens board */
+#view-tokens { padding: 24px 32px; background: var(--proof-paper); color: var(--proof-ink); }
+.tk-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--proof-line); }
+.tk-head h1 { margin: 0; font-family: var(--proof-display); font-size: 24px; font-weight: 500; letter-spacing: .01em; }
+.tk-head p { margin: 6px 0 0; font-size: 11px; color: var(--proof-muted); }
+.tk-badge { font: 10.5px/1 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--proof-muted); border: 1px solid var(--proof-line-2); border-radius: 3px; padding: 5px 7px; }
+.tk-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 34px; margin-top: 14px; }
+.tk-section { margin-bottom: 14px; }
+.tk-section h3 { margin: 0 0 10px; font-size: 12px; font-weight: 600; color: var(--proof-muted); letter-spacing: .015em; }
+.tk-swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tk-swatch { border: 1px solid var(--proof-line-2); border-radius: 3px; overflow: hidden; }
+.tk-swatch i { display: block; height: 30px; background: var(--sw); }
+.tk-swatch span { display: block; padding: 4px 6px; background: var(--proof-paper); font: 9.5px/1.35 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--proof-ink-2); }
+.tk-type-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--proof-line); }
+.tk-type-row b { font-weight: 400; white-space: nowrap; }
+.tk-type-row em { font-style: normal; color: var(--proof-muted); font-size: 10.5px; }
+.tk-type-row .t24 { font-family: var(--proof-display); font-weight: 500; font-size: 24px; line-height: 1.2; }
+.tk-type-row .t20 { font-weight: 600; font-size: 20px; line-height: 1.2; }
+.tk-type-row .t18 { font-family: var(--proof-display); font-weight: 500; font-size: 18px; line-height: 1.3; }
+.tk-type-row .t15 { font-size: 15px; line-height: 1.6; }
+.tk-type-row .t13 { font-size: 13px; line-height: 1.4; }
+.tk-type-row .t12 { font-size: 12px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.tk-signature { display: flex; gap: 14px; padding: 16px; border: 1px solid var(--proof-line); }
+.tk-proof { flex: 0 0 24px; width: 24px; position: relative; border-right: 1px dashed var(--proof-line-2); }
+.tk-proof svg { width: 14px; height: 14px; color: var(--proof-accent); display: block; }
+.tk-copy { font-size: 13px; line-height: 1.6; }
+.tk-copy p { margin: 0 0 8px; }
+.tk-copy p:last-child { margin-bottom: 0; }
+.tk-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+#view-tokens .btn-primary { background: var(--proof-accent); color: var(--proof-accent-ink); height: 36px; padding: 0 16px; font-size: 12px; }
+#view-tokens .btn-primary:hover { filter: brightness(.92); }
+#view-tokens .btn-secondary { border-color: var(--proof-line-2); color: var(--proof-ink); height: 36px; }
+#view-tokens .tk-input {
+  height: 36px; flex: 1; min-width: 140px; padding: 0 10px; border: 1px solid var(--proof-line-2);
+  background: var(--wf-inset); color: var(--proof-ink); border-radius: 4px; font-size: 12px;
+}
+#view-tokens .tk-input.is-focus { border-color: var(--proof-focus); box-shadow: inset 0 0 0 1px var(--proof-focus); }
+.tk-state { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; }
+.tk-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.tk-state.ok { color: var(--proof-success); }
+.tk-state.warn { color: var(--proof-warning); }
+.tk-state.err { color: var(--proof-danger); }
+.tk-bars { display: grid; gap: 6px; }
+.tk-bar { display: flex; align-items: center; gap: 10px; font: 10px/1 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--proof-muted); }
+.tk-bar i { display: block; height: 8px; background: var(--proof-ink); opacity: .82; }
+.tk-notes { margin: 0; padding-left: 16px; font-size: 11.5px; line-height: 1.6; color: var(--proof-muted); }
+.tk-notes li + li { margin-top: 4px; }
+
+/* motion */
+@keyframes stamp { from { transform: scale(.82); opacity: .2; } to { transform: scale(1); opacity: 1; } }
+@keyframes drawline { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes pulse { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+/* responsive — the document itself */
+@media (max-width: 1199px) {
+  .wf-main { grid-template-columns: minmax(0, 1fr); }
+  .wf-notes { position: static; max-height: none; }
+  .notes-list { max-height: none; }
+  .wf-notes .note-item p { font-size: 12px; }
+}
+@media (max-width: 760px) {
+  .wf-row { padding: 10px 12px 6px; }
+  .wf-tabs { padding: 0 12px 8px; }
+  .wf-main { padding: 12px; }
+  .wf-sub { display: none; }
+  .wf-notes { border-radius: 6px; }
+}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-mark" viewBox="0 0 16 16">
+    <circle cx="8" cy="8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <path d="M8 1.2v13.6M1.2 8h13.6" fill="none" stroke="currentColor" stroke-width="1.2"/>
+  </symbol>
+  <symbol id="i-seal" viewBox="0 0 16 16">
+    <circle cx="8" cy="8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <path d="M8 1.2v13.6M1.2 8h13.6" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <circle class="seal-dot" cx="8" cy="8" r="1.2" stroke="none"/>
+  </symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24">
+    <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="9" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <circle cx="15" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <circle cx="7" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="i-history" viewBox="0 0 24 24">
+    <path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M3 4v4.5h4.5M12 7.5V12l3 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24">
+    <path d="M20 14.2A8.5 8.5 0 1 1 9.8 4a6.8 6.8 0 0 0 10.2 10.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-system" viewBox="0 0 24 24">
+    <rect x="3" y="4" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M9 20h6M12 16v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="8.5" y="8.5" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M15.5 8.5v-2a1.5 1.5 0 0 0-1.5-1.5H6a1.5 1.5 0 0 0-1.5 1.5v8a1.5 1.5 0 0 0 1.5 1.5h2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24">
+    <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24">
+    <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24">
+    <path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 13h9.4l.8-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24">
+    <path d="M12 3.5 21 20H3L12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M12 9v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="12" cy="17" r="1" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<header class="wf-top">
+  <div class="wf-row">
+    <div class="wf-brand">
+      <svg class="mark" aria-hidden="true"><use href="#i-seal"/></svg>
+      <b>炼词</b>
+      <span class="wf-badge">WIREFRAME</span>
+      <span class="wf-sub">
+        <span data-zh="僵尸绿 / 东方幽冥" data-en="Zombie green / Eastern supernatural">僵尸绿 / 东方幽冥</span>
+        <span data-zh="暗色签名 · 尸白日间变体" data-en="Dark signature · bone daylight variant">暗色签名 · 尸白日间变体</span>
+      </span>
+    </div>
+    <div class="wf-tools">
+      <div class="wf-seg" role="group" aria-label="Theme">
+        <button type="button" data-set-theme="light" aria-pressed="false"><span data-zh="亮" data-en="Light">亮</span></button>
+        <button type="button" data-set-theme="dark" aria-pressed="true"><span data-zh="暗" data-en="Dark">暗</span></button>
+        <button type="button" data-set-theme="system" aria-pressed="false"><span data-zh="系统" data-en="System">系统</span></button>
+      </div>
+      <div class="wf-seg" role="group" aria-label="Language">
+        <button type="button" data-set-locale="zh" aria-pressed="true">中文</button>
+        <button type="button" data-set-locale="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="wf-tool-btn" id="pinsToggle" aria-pressed="true">标注 开</button>
+    </div>
+  </div>
+  <div class="wf-tabs" role="tablist" aria-label="Wireframe screens">
+    <button class="wf-tab" type="button" role="tab" aria-selected="true" data-screen="empty"><span data-zh="01 空态" data-en="01 Empty">01 空态</span></button>
+    <button class="wf-tab" type="button" role="tab" aria-selected="false" data-screen="loading"><span data-zh="02 优化中" data-en="02 Loading">02 优化中</span></button>
+    <button class="wf-tab" type="button" role="tab" aria-selected="false" data-screen="success"><span data-zh="03 成功" data-en="03 Success">03 成功</span></button>
+    <button class="wf-tab" type="button" role="tab" aria-selected="false" data-screen="error"><span data-zh="04 错误" data-en="04 Error">04 错误</span></button>
+    <button class="wf-tab" type="button" role="tab" aria-selected="false" data-screen="settings"><span data-zh="05 设置" data-en="05 Settings">05 设置</span></button>
+    <button class="wf-tab" type="button" role="tab" aria-selected="false" data-screen="history"><span data-zh="06 历史" data-en="06 History">06 历史</span></button>
+    <button class="wf-tab" type="button" role="tab" aria-selected="false" data-screen="mobile"><span data-zh="07 移动端" data-en="07 Mobile">07 移动端</span></button>
+    <button class="wf-tab" type="button" role="tab" aria-selected="false" data-screen="tokens"><span data-zh="08 令牌" data-en="08 Tokens">08 令牌</span></button>
+  </div>
+</header>
+
+<main class="wf-main">
+  <section class="wf-stage" aria-label="Wireframe stage">
+    <div id="stageViewport">
+      <div id="stageCanvas">
+
+        <!-- ================= 01–06 desktop ================= -->
+        <div class="view" id="view-desktop">
+          <div class="app" id="app" data-result="empty" data-overlay="none" data-status="unset">
+            <header class="app-header">
+              <div class="brand">
+                <svg class="mark" aria-hidden="true"><use href="#i-seal"/></svg>
+                <span class="brand-name">炼词</span>
+                <span class="brand-descr" data-zh="提示词优化器" data-en="Prompt Optimizer">提示词优化器</span>
+              </div>
+              <div class="header-actions">
+                <button type="button" class="status-pill" data-open-settings>
+                  <span class="status-dot"></span>
+                  <span class="status-text status-ready" data-zh="DeepSeek-Flash · 已配置" data-en="DeepSeek-Flash · Ready">DeepSeek-Flash · 已配置</span>
+                  <span class="status-text status-unset" data-zh="DeepSeek-Flash · 未配置 Key" data-en="DeepSeek-Flash · No key">DeepSeek-Flash · 未配置 Key</span>
+                  <span class="status-text status-mock" data-zh="离线 Mock · 无需 Key" data-en="Offline Mock · No key">离线 Mock · 无需 Key</span>
+                </button>
+                <button type="button" class="icon-btn" data-cycle-theme data-title-zh="切换主题" data-title-en="Cycle theme">
+                  <svg class="icon"><use id="themeIconUse" href="#i-moon"/></svg>
+                </button>
+                <button type="button" class="text-btn" data-toggle-locale>中 / EN</button>
+                <button type="button" class="icon-btn" data-open-settings data-title-zh="设置" data-title-en="Settings">
+                  <svg class="icon"><use href="#i-settings"/></svg>
+                </button>
+              </div>
+            </header>
+
+            <div class="app-grid">
+              <section class="pane pane-input">
+                <div class="pane-head">
+                  <h2 data-zh="原始提示词" data-en="Original prompt">原始提示词</h2>
+                  <span class="count"><span id="charCountNum">0</span><span data-zh=" 字" data-en=" chars"> 字</span></span>
+                </div>
+                <div class="field">
+                  <textarea id="promptInput" data-ph-zh="粘贴你想优化的提示词…" data-ph-en="Paste the prompt you want to refine…" placeholder="粘贴你想优化的提示词…" spellcheck="false"></textarea>
+                </div>
+                <div class="pane-foot">
+                  <div class="foot-links">
+                    <button type="button" class="link-btn" id="exampleBtn" data-zh="试试示例" data-en="Try an example">试试示例</button>
+                    <button type="button" class="link-btn" id="clearBtn" data-zh="清空" data-en="Clear">清空</button>
+                  </div>
+                  <div class="optimize-group">
+                    <span class="hint" id="optimizeHint" data-zh="先配置 API Key" data-en="Set an API key first">先配置 API Key</span>
+                    <span class="shortcut" id="shortcutHint">⌘/Ctrl ↵</span>
+                    <button type="button" class="btn-primary" id="optimizeBtn">
+                      <span class="label-default" data-zh="优化" data-en="Optimize">优化</span>
+                      <span class="label-loading" data-zh="优化中…" data-en="Optimizing…">优化中…</span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="pane pane-result">
+                <div class="pane-head result-head">
+                  <div class="result-title-wrap">
+                    <h2 data-zh="优化结果" data-en="Optimized prompt">优化结果</h2>
+                    <span class="result-meta" id="resultMeta">尚未优化</span>
+                  </div>
+                  <button type="button" class="btn-ghost" id="copyBtn">
+                    <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+                    <span id="copyLabel" data-zh="复制" data-en="Copy">复制</span>
+                  </button>
+                </div>
+                <div class="result-body">
+                  <div class="proof-margin">
+                    <span class="proof-mark" aria-hidden="true">
+                      <svg class="plain"><use href="#i-mark"/></svg>
+                      <svg class="seal"><use href="#i-seal"/></svg>
+                    </span>
+                  </div>
+                  <div class="result-scroll">
+                    <div class="state state-empty">
+                      <h3 data-zh="左侧写，右侧炼。" data-en="Write on the left. Refine on the right.">左侧写，右侧炼。</h3>
+                      <p data-zh="粘贴一段提示词，点击优化。结果会自动留在本机历史里。" data-en="Paste a prompt and optimize. The result stays in local history.">粘贴一段提示词，点击优化。结果会自动留在本机历史里。</p>
+                      <button type="button" class="btn-secondary empty-link" data-open-settings data-zh="去设置" data-en="Open settings">去设置</button>
+                    </div>
+                    <div class="state state-loading">
+                      <div class="loading-row"><span class="spinner" aria-hidden="true"></span><span data-zh="正在优化…" data-en="Optimizing…">正在优化…</span></div>
+                      <div class="skel w92"></div><div class="skel w86"></div><div class="skel w96"></div>
+                      <div class="skel w72"></div><div class="skel w82"></div><div class="skel w40"></div>
+                      <div class="loading-actions">
+                        <button type="button" class="btn-secondary" data-cancel data-zh="取消" data-en="Cancel">取消</button>
+                      </div>
+                    </div>
+                    <div class="state state-success">
+                      <pre class="result-text" id="resultText"></pre>
+                      <div class="save-note">
+                        <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+                        <span data-zh="已保存到历史" data-en="Saved to history">已保存到历史</span>
+                      </div>
+                      <details class="reasoning">
+                        <summary>
+                          <span data-zh="思考过程" data-en="Reasoning">思考过程</span>
+                          <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+                        </summary>
+                        <div class="reasoning-body" id="reasoningText"></div>
+                      </details>
+                    </div>
+                    <div class="state state-error">
+                      <h3>
+                        <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+                        <span data-zh="优化失败" data-en="Refinement failed">优化失败</span>
+                      </h3>
+                      <p class="error-msg" data-zh="API Key 无效，请检查后再试。" data-en="Invalid API key. Check it and try again.">API Key 无效，请检查后再试。</p>
+                      <details class="error-detail">
+                        <summary data-zh="详情" data-en="Details">详情</summary>
+                        <pre>401 Authentication Fails: Authentication Fails (governor) (request_id: 7f3a1c…)</pre>
+                      </details>
+                      <div class="error-actions">
+                        <button type="button" class="btn-secondary" data-retry data-zh="重试" data-en="Retry">重试</button>
+                        <button type="button" class="btn-primary" data-open-settings data-zh="去设置" data-en="Open settings">去设置</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <aside class="pane pane-history history-pane" id="historyPane">
+                <div class="pane-head">
+                  <h2 data-zh="历史记录" data-en="History">历史记录</h2>
+                  <span class="count"><span id="historyCountNum">4</span><span data-zh=" 条" data-en=" items"> 条</span></span>
+                </div>
+                <div class="history-list">
+                  <div class="history-item">
+                    <button type="button" class="h-open">
+                      <span class="h-mark"><svg><use href="#i-mark"/></svg></span>
+                      <span class="h-main">
+                        <span class="h-top"><time>12-02 10:42</time><span>·</span><span>DeepSeek-Flash</span><span class="h-reason" data-zh="思考" data-en="R">思考</span></span>
+                        <span class="h-text">帮我写一封给客户的道歉邮件…</span>
+                      </span>
+                    </button>
+                    <button type="button" class="h-del" data-title-zh="删除" data-title-en="Delete"><svg class="icon"><use href="#i-trash"/></svg></button>
+                  </div>
+                  <div class="history-item">
+                    <button type="button" class="h-open">
+                      <span class="h-mark"><svg><use href="#i-mark"/></svg></span>
+                      <span class="h-main">
+                        <span class="h-top"><time>12-01 18:20</time><span>·</span><span>DeepSeek-Flash</span></span>
+                        <span class="h-text">把这个产品介绍改成更适合小红书的语气…</span>
+                      </span>
+                    </button>
+                    <button type="button" class="h-del" data-title-zh="删除" data-title-en="Delete"><svg class="icon"><use href="#i-trash"/></svg></button>
+                  </div>
+                  <div class="history-item">
+                    <button type="button" class="h-open">
+                      <span class="h-mark"><svg><use href="#i-mark"/></svg></span>
+                      <span class="h-main">
+                        <span class="h-top"><time>12-01 11:05</time><span>·</span><span>离线 Mock</span></span>
+                        <span class="h-text">为周报写一个结构化的总结模板…</span>
+                      </span>
+                    </button>
+                    <button type="button" class="h-del" data-title-zh="删除" data-title-en="Delete"><svg class="icon"><use href="#i-trash"/></svg></button>
+                  </div>
+                  <div class="history-item">
+                    <button type="button" class="h-open">
+                      <span class="h-mark"><svg><use href="#i-mark"/></svg></span>
+                      <span class="h-main">
+                        <span class="h-top"><time>11-30 20:14</time><span>·</span><span>DeepSeek-Flash</span></span>
+                        <span class="h-text">把这段会议纪要整理成行动项…</span>
+                      </span>
+                    </button>
+                    <button type="button" class="h-del" data-title-zh="删除" data-title-en="Delete"><svg class="icon"><use href="#i-trash"/></svg></button>
+                  </div>
+                </div>
+                <div class="history-empty" data-zh="每次成功的优化都会保存在这里。失败不写历史。" data-en="Every successful refinement is saved here. Failures are not.">每次成功的优化都会保存在这里。失败不写历史。</div>
+                <div class="history-foot">
+                  <button type="button" class="link-btn" id="clearHistory" data-zh="清空全部" data-en="Clear all">清空全部</button>
+                </div>
+              </aside>
+            </div>
+
+            <div class="overlay overlay-settings">
+              <div class="backdrop" data-close-overlay></div>
+              <div class="drawer" id="settingsDrawer" data-model="deepseek" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+                <div class="drawer-head">
+                  <h2 id="settingsTitle" data-zh="设置" data-en="Settings">设置</h2>
+                  <button type="button" class="icon-btn" data-close-overlay data-title-zh="关闭" data-title-en="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+                </div>
+                <div class="drawer-body">
+                  <section class="setting">
+                    <span class="setting-label" data-zh="模型" data-en="Model">模型</span>
+                    <div class="segmented" role="group" aria-label="Model">
+                      <button type="button" class="is-selected" data-model-choice="deepseek">DeepSeek-Flash</button>
+                      <button type="button" data-model-choice="mock" data-zh="离线 Mock" data-en="Offline Mock">离线 Mock</button>
+                    </div>
+                    <p class="note" data-zh="Mock 用本地合成结果，不需要 Key，用于离线演示。" data-en="Mock returns a local synthetic result. No key needed.">Mock 用本地合成结果，不需要 Key，用于离线演示。</p>
+                  </section>
+                  <section class="setting key-block">
+                    <span class="setting-label">API Key</span>
+                    <div class="input-row">
+                      <input type="text" value="sk-••••••••••••3f9a" readonly aria-label="API Key">
+                      <button type="button" class="icon-btn" data-title-zh="显示 Key" data-title-en="Show key"><svg class="icon"><use href="#i-eye"/></svg></button>
+                    </div>
+                    <label class="check-row"><input type="checkbox" checked> <span data-zh="记住 Key" data-en="Remember key">记住 Key</span></label>
+                    <p class="note" data-zh="仅保存在本机浏览器，未加密。关闭后已存 Key 会被删除。" data-en="Stored only in this browser, unencrypted. Turning it off deletes the saved key.">仅保存在本机浏览器，未加密。关闭后已存 Key 会被删除。</p>
+                  </section>
+                  <section class="setting">
+                    <div class="switch-row">
+                      <span data-zh="深度思考" data-en="Deep thinking">深度思考</span>
+                      <input type="checkbox" class="switch" aria-label="Deep thinking">
+                    </div>
+                    <p class="note" data-zh="更慢；开启后可查看模型思考过程，并随历史保存。" data-en="Slower. Shows the model's reasoning and stores it with history.">更慢；开启后可查看模型思考过程，并随历史保存。</p>
+                  </section>
+                  <p class="note mock-note" data-zh="离线 Mock 不需要 API Key。" data-en="Offline Mock needs no API key.">离线 Mock 不需要 API Key。</p>
+                  <section class="setting">
+                    <details class="prompt-preview">
+                      <summary><span data-zh="系统提示词" data-en="System prompt">系统提示词</span><span data-zh="只读" data-en="Read-only">只读</span></summary>
+                      <pre data-zh="（由 src/prompts/optimizer.ts 提供；替换文件后生效）" data-en="(Provided by src/prompts/optimizer.ts; replace the file to update)">（由 src/prompts/optimizer.ts 提供；替换文件后生效）</pre>
+                    </details>
+                  </section>
+                </div>
+                <div class="drawer-foot">
+                  <button type="button" class="btn-secondary" data-close-overlay data-zh="取消" data-en="Cancel">取消</button>
+                  <button type="button" class="btn-primary" data-close-overlay data-zh="保存" data-en="Save">保存</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="overlay overlay-confirm">
+              <div class="backdrop" data-close-overlay></div>
+              <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+                <h3 id="confirmTitle" data-zh="清空全部历史？" data-en="Clear all history?">清空全部历史？</h3>
+                <p data-zh="这会删除本机保存的所有优化记录，无法撤销。" data-en="This deletes every refinement saved on this device. It cannot be undone.">这会删除本机保存的所有优化记录，无法撤销。</p>
+                <div class="dialog-actions">
+                  <button type="button" class="btn-secondary" data-close-overlay data-zh="取消" data-en="Cancel">取消</button>
+                  <button type="button" class="btn-danger" data-close-overlay data-zh="清空" data-en="Clear">清空</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pin-layer" id="pinsDesktop"></div>
+          </div>
+        </div>
+
+        <!-- ================= 07 mobile ================= -->
+        <div class="view" id="view-mobile" hidden>
+          <div class="phone-col">
+            <div class="phone-cap"><span data-zh="主界面" data-en="Main">主界面</span><span>390 × 748</span></div>
+            <div class="phone" data-frame="p1">
+              <div class="m-header">
+                <div class="brand"><svg class="mark" aria-hidden="true"><use href="#i-seal"/></svg><span class="brand-name" data-zh="炼词" data-en="炼词">炼词</span></div>
+                <div class="m-header-actions">
+                  <button type="button" class="icon-btn" data-title-zh="历史" data-title-en="History"><svg class="icon"><use href="#i-history"/></svg></button>
+                  <button type="button" class="icon-btn" data-title-zh="设置" data-title-en="Settings"><svg class="icon"><use href="#i-settings"/></svg></button>
+                </div>
+              </div>
+              <div class="m-body">
+                <div class="m-pane">
+                  <div class="m-label"><span data-zh="原始提示词" data-en="Original prompt">原始提示词</span><span>37 字</span></div>
+                  <div class="m-input">帮我写一封给客户的道歉邮件，语气诚恳，300 字以内，最后说明补偿方案。</div>
+                  <div class="m-actions"><span class="link-btn" data-zh="试试示例" data-en="Example">试试示例</span><span class="link-btn" data-zh="清空" data-en="Clear">清空</span></div>
+                </div>
+                <div class="m-pane">
+                  <div class="m-result-head"><span class="m-label" data-zh="优化结果" data-en="Optimized">优化结果</span><span class="link-btn" data-zh="复制" data-en="Copy">复制</span></div>
+                  <div class="m-seam" aria-hidden="true"><svg class="mark"><use href="#i-seal"/></svg></div>
+                  <div class="m-result">你是一名客户成功经理。请为一位客户撰写一封道歉邮件。
+
+背景：项目比约定时间晚了 3 天交付。
+目标：诚恳致歉 → 说明情况 → 补偿方案 → 后续保障。
+要求：中文，300 字以内；不承诺无法兑现的条件。</div>
+                  <div class="m-reason" data-zh="思考过程 · 折叠" data-en="Reasoning · collapsed">思考过程 · 折叠</div>
+                </div>
+              </div>
+              <div class="m-actionbar"><button type="button" class="btn-primary" data-zh="优化" data-en="Optimize">优化</button></div>
+              <div class="pin-layer" id="pinsP1"></div>
+            </div>
+          </div>
+
+          <div class="phone-col">
+            <div class="phone-cap"><span data-zh="历史抽屉" data-en="History sheet">历史抽屉</span><span>390 × 748</span></div>
+            <div class="phone" data-frame="p2" data-sheet="history">
+              <div class="m-header">
+                <div class="brand"><svg class="mark" aria-hidden="true"><use href="#i-seal"/></svg><span class="brand-name" data-zh="炼词" data-en="炼词">炼词</span></div>
+                <div class="m-header-actions">
+                  <button type="button" class="icon-btn" data-title-zh="历史" data-title-en="History"><svg class="icon"><use href="#i-history"/></svg></button>
+                  <button type="button" class="icon-btn" data-title-zh="设置" data-title-en="Settings"><svg class="icon"><use href="#i-settings"/></svg></button>
+                </div>
+              </div>
+              <div class="m-body">
+                <div class="m-pane">
+                  <div class="m-label"><span data-zh="原始提示词" data-en="Original prompt">原始提示词</span><span>37 字</span></div>
+                  <div class="m-input">帮我写一封给客户的道歉邮件，语气诚恳，300 字以内，最后说明补偿方案。</div>
+                </div>
+                <div class="m-pane">
+                  <div class="m-result-head"><span class="m-label" data-zh="优化结果" data-en="Optimized">优化结果</span></div>
+                  <div class="m-result">你是一名客户成功经理。请为一位客户撰写一封道歉邮件。</div>
+                </div>
+              </div>
+              <div class="m-actionbar"><button type="button" class="btn-primary" data-zh="优化" data-en="Optimize">优化</button></div>
+              <div class="m-sheet-wrap">
+                <div class="m-backdrop"></div>
+                <div class="m-sheet">
+                  <div class="m-sheet-head">
+                    <div class="m-handle"></div>
+                    <div class="m-sheet-title"><span data-zh="历史记录" data-en="History">历史记录</span><span class="count" data-zh="4 条" data-en="4 items">4 条</span></div>
+                  </div>
+                  <div class="m-sheet-body">
+                    <div class="history-item is-active">
+                      <button type="button" class="h-open"><span class="h-mark"><svg><use href="#i-mark"/></svg></span><span class="h-main"><span class="h-top"><time>12-02 10:42</time><span>·</span><span>DeepSeek-Flash</span></span><span class="h-text">帮我写一封给客户的道歉邮件…</span></span></button>
+                      <button type="button" class="h-del"><svg class="icon"><use href="#i-trash"/></svg></button>
+                    </div>
+                    <div class="history-item">
+                      <button type="button" class="h-open"><span class="h-mark"><svg><use href="#i-mark"/></svg></span><span class="h-main"><span class="h-top"><time>12-01 18:20</time><span>·</span><span>DeepSeek-Flash</span></span><span class="h-text">把这个产品介绍改成更适合小红书的语气…</span></span></button>
+                      <button type="button" class="h-del"><svg class="icon"><use href="#i-trash"/></svg></button>
+                    </div>
+                    <div class="history-item">
+                      <button type="button" class="h-open"><span class="h-mark"><svg><use href="#i-mark"/></svg></span><span class="h-main"><span class="h-top"><time>12-01 11:05</time><span>·</span><span>离线 Mock</span></span><span class="h-text">为周报写一个结构化的总结模板…</span></span></button>
+                      <button type="button" class="h-del"><svg class="icon"><use href="#i-trash"/></svg></button>
+                    </div>
+                    <div class="history-item">
+                      <button type="button" class="h-open"><span class="h-mark"><svg><use href="#i-mark"/></svg></span><span class="h-main"><span class="h-top"><time>11-30 20:14</time><span>·</span><span>DeepSeek-Flash</span></span><span class="h-text">把这段会议纪要整理成行动项…</span></span></button>
+                      <button type="button" class="h-del"><svg class="icon"><use href="#i-trash"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="m-sheet-foot"><button type="button" class="link-btn" data-zh="清空全部" data-en="Clear all">清空全部</button><span class="count">IndexedDB</span></div>
+                </div>
+              </div>
+              <div class="pin-layer" id="pinsP2"></div>
+            </div>
+          </div>
+
+          <div class="phone-col">
+            <div class="phone-cap"><span data-zh="设置抽屉" data-en="Settings sheet">设置抽屉</span><span>390 × 748</span></div>
+            <div class="phone" data-frame="p3" data-sheet="settings">
+              <div class="m-header">
+                <div class="brand"><svg class="mark" aria-hidden="true"><use href="#i-seal"/></svg><span class="brand-name" data-zh="炼词" data-en="炼词">炼词</span></div>
+                <div class="m-header-actions">
+                  <button type="button" class="icon-btn"><svg class="icon"><use href="#i-history"/></svg></button>
+                  <button type="button" class="icon-btn"><svg class="icon"><use href="#i-settings"/></svg></button>
+                </div>
+              </div>
+              <div class="m-body">
+                <div class="m-pane"><div class="m-label"><span data-zh="原始提示词" data-en="Original prompt">原始提示词</span></div><div class="m-input">帮我写一封给客户的道歉邮件…</div></div>
+              </div>
+              <div class="m-actionbar"><button type="button" class="btn-primary" data-zh="优化" data-en="Optimize">优化</button></div>
+              <div class="m-sheet-wrap">
+                <div class="m-backdrop"></div>
+                <div class="m-sheet full">
+                  <div class="m-sheet-head">
+                    <div class="m-handle"></div>
+                    <div class="m-sheet-title"><span data-zh="设置" data-en="Settings">设置</span><button type="button" class="link-btn" data-zh="关闭" data-en="Close">关闭</button></div>
+                  </div>
+                  <div class="m-sheet-body">
+                    <div class="m-setting">
+                      <div class="m-setting-label" data-zh="模型" data-en="Model">模型</div>
+                      <div class="segmented"><button type="button" class="is-selected">DeepSeek-Flash</button><button type="button" data-zh="离线 Mock" data-en="Offline Mock">离线 Mock</button></div>
+                    </div>
+                    <div class="m-setting">
+                      <div class="m-setting-label">API Key</div>
+                      <div class="input-row"><input type="text" value="sk-••••••3f9a" readonly aria-label="API Key"><button type="button" class="icon-btn"><svg class="icon"><use href="#i-eye"/></svg></button></div>
+                      <label class="check-row"><input type="checkbox" checked> <span data-zh="记住 Key" data-en="Remember key">记住 Key</span></label>
+                      <p class="note" data-zh="仅存本机，未加密。" data-en="Stored locally. Not encrypted.">仅存本机，未加密。</p>
+                    </div>
+                    <div class="m-setting">
+                      <div class="switch-row"><span data-zh="深度思考" data-en="Deep thinking">深度思考</span><input type="checkbox" class="switch" aria-label="Deep thinking"></div>
+                    </div>
+                    <div class="m-setting">
+                      <div class="m-setting-label" data-zh="外观" data-en="Appearance">外观</div>
+                      <div class="segmented"><button type="button" data-zh="亮" data-en="Light">亮</button><button type="button" class="is-selected" data-zh="暗" data-en="Dark">暗</button><button type="button" data-zh="系统" data-en="System">系统</button></div>
+                    </div>
+                    <div class="m-setting">
+                      <div class="m-setting-label" data-zh="语言" data-en="Language">语言</div>
+                      <div class="segmented"><button type="button" class="is-selected">中文</button><button type="button">EN</button></div>
+                    </div>
+                  </div>
+                  <div class="m-sheet-actions"><button type="button" class="btn-secondary" data-zh="取消" data-en="Cancel">取消</button><button type="button" class="btn-primary" data-zh="保存" data-en="Save">保存</button></div>
+                </div>
+              </div>
+              <div class="pin-layer" id="pinsP3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= 08 tokens ================= -->
+        <div class="view" id="view-tokens" hidden>
+          <div class="tk-head">
+            <div>
+              <h1>Design tokens — 炼词</h1>
+              <p>僵尸绿 / 东方幽冥 · 暗色签名 / 尸白日间变体 · 与 DESIGN.md 同步 · 2026-12-03</p>
+            </div>
+            <div class="tk-badge">ZOMBIE / BONE</div>
+          </div>
+          <div class="tk-grid">
+            <div>
+              <section class="tk-section">
+                <h3>Palette — light / 尸白 · 符纸</h3>
+                <div class="tk-swatches">
+                  <div class="tk-swatch"><i style="--sw:#E5E6DA"></i><span>bg #E5E6DA</span></div>
+                  <div class="tk-swatch"><i style="--sw:#F0F0E6"></i><span>surface #F0F0E6</span></div>
+                  <div class="tk-swatch"><i style="--sw:#F8F7EF"></i><span>raised #F8F7EF</span></div>
+                  <div class="tk-swatch"><i style="--sw:#DADCCF"></i><span>inset #DADCCF</span></div>
+                  <div class="tk-swatch"><i style="--sw:#171C15"></i><span>text #171C15</span></div>
+                  <div class="tk-swatch"><i style="--sw:#575F4C"></i><span>muted #575F4C</span></div>
+                  <div class="tk-swatch"><i style="--sw:#B9C0AE"></i><span>line #B9C0AE</span></div>
+                  <div class="tk-swatch"><i style="--sw:#3E5A35"></i><span>brand #3E5A35</span></div>
+                  <div class="tk-swatch"><i style="--sw:#F3F0DF"></i><span>on-brand #F3F0DF</span></div>
+                  <div class="tk-swatch"><i style="--sw:#7A5A1B"></i><span>warning #7A5A1B</span></div>
+                  <div class="tk-swatch"><i style="--sw:#963326"></i><span>danger #963326</span></div>
+                  <div class="tk-swatch"><i style="--sw:#2F5F57"></i><span>patina #2F5F57</span></div>
+                </div>
+              </section>
+              <section class="tk-section">
+                <h3>Palette — dark / 幽冥（default）</h3>
+                <div class="tk-swatches">
+                  <div class="tk-swatch"><i style="--sw:#0A0D0A"></i><span>bg #0A0D0A</span></div>
+                  <div class="tk-swatch"><i style="--sw:#101610"></i><span>surface #101610</span></div>
+                  <div class="tk-swatch"><i style="--sw:#151D15"></i><span>raised #151D15</span></div>
+                  <div class="tk-swatch"><i style="--sw:#070A07"></i><span>inset #070A07</span></div>
+                  <div class="tk-swatch"><i style="--sw:#E2DFCF"></i><span>text #E2DFCF</span></div>
+                  <div class="tk-swatch"><i style="--sw:#858A78"></i><span>muted #858A78</span></div>
+                  <div class="tk-swatch"><i style="--sw:#2A3627"></i><span>line #2A3627</span></div>
+                  <div class="tk-swatch"><i style="--sw:#4E6A42"></i><span>brand #4E6A42</span></div>
+                  <div class="tk-swatch"><i style="--sw:#F2EDDC"></i><span>on-brand #F2EDDC</span></div>
+                  <div class="tk-swatch"><i style="--sw:#DABF81"></i><span>warning #DABF81</span></div>
+                  <div class="tk-swatch"><i style="--sw:#E08B7B"></i><span>danger #E08B7B</span></div>
+                  <div class="tk-swatch"><i style="--sw:#C25443"></i><span>seal #C25443</span></div>
+                </div>
+              </section>
+              <section class="tk-section">
+                <h3>Type — Songti display + system sans + mono</h3>
+                <div class="tk-type-row"><b class="t24">炼词</b><em>24 / Songti / 500</em></div>
+                <div class="tk-type-row"><b class="t20">Prompt Optimizer</b><em>20 / sans / 600</em></div>
+                <div class="tk-type-row"><b class="t18">左侧写，右侧炼。</b><em>18 / Songti / 500</em></div>
+                <div class="tk-type-row"><b class="t15">把一段口语化的提示词改写成可执行的指令。</b><em>15 / 400 / 1.65</em></div>
+                <div class="tk-type-row"><b class="t13">已保存到历史 · 12-02 10:42</b><em>13 / 400</em></div>
+                <div class="tk-type-row"><b class="t12">12-02 10:42 · 1,284 chars</b><em>12 / mono / tabular</em></div>
+              </section>
+            </div>
+            <div>
+              <section class="tk-section">
+                <h3>Signature — seal + stitched seam</h3>
+                <div class="tk-signature">
+                  <div class="tk-proof"><svg><use href="#i-seal"/></svg></div>
+                  <div class="tk-copy">
+                    <p>你是一名客户成功经理。请为一位客户撰写一封道歉邮件。</p>
+                    <p>印记：苔绿 + 朱砂中心点；缝合线：1px dashed，成功时换成更亮的苔绿。</p>
+                  </div>
+                </div>
+              </section>
+              <section class="tk-section">
+                <h3>Controls</h3>
+                <div class="tk-controls">
+                  <button type="button" class="btn-primary">优化 / Optimize</button>
+                  <button type="button" class="btn-secondary">复制 / Copy</button>
+                  <input class="tk-input is-focus" value="聚焦输入框 / Focused" aria-label="Focused input">
+                  <label class="check-row" style="margin:0"><input type="checkbox" checked> <span>记住 Key</span></label>
+                </div>
+                <div class="tk-controls" style="margin-top:12px">
+                  <span class="tk-state ok">已保存 / Saved</span>
+                  <span class="tk-state warn">可能截断 / Truncated</span>
+                  <span class="tk-state err">Key 无效 / Invalid key</span>
+                </div>
+              </section>
+              <section class="tk-section">
+                <h3>Spacing &amp; form</h3>
+                <div class="tk-bars">
+                  <div class="tk-bar"><i style="width:4px"></i>4</div>
+                  <div class="tk-bar"><i style="width:8px"></i>8</div>
+                  <div class="tk-bar"><i style="width:12px"></i>12</div>
+                  <div class="tk-bar"><i style="width:16px"></i>16</div>
+                  <div class="tk-bar"><i style="width:24px"></i>24</div>
+                  <div class="tk-bar"><i style="width:32px"></i>32</div>
+                  <div class="tk-bar"><i style="width:48px"></i>48</div>
+                </div>
+                <p class="note" style="margin-top:10px">Controls 4px radius · panels 0 · 1px rules · overlays only shadow · motion 120 / 180 / 220ms · seam 1px dashed</p>
+              </section>
+              <section class="tk-section">
+                <h3>Refused</h3>
+                <ul class="tk-notes">
+                  <li>荧光绿 / 霓虹绿、绿色发光描边</li>
+                  <li>科技渐变、玻璃、卡片网格、硬偏移阴影</li>
+                  <li>符纸灯笼骷髅等东方道具；全站宋体；emoji 图标</li>
+                  <li>绿色正文低于 4.5:1；朱砂大面积使用</li>
+                </ul>
+              </section>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <aside class="wf-notes" aria-label="Annotations">
+    <div class="notes-head">
+      <div>
+        <div class="notes-kicker">ANNOTATIONS</div>
+        <h2 data-zh="标注" data-en="Annotations">标注</h2>
+      </div>
+      <div class="notes-screen" id="notesScreen">01 空态</div>
+    </div>
+    <ol class="notes-list" id="notesList"></ol>
+    <div class="notes-foot" data-zh="线框图按僵尸绿 / 东方幽冥的当前系统绘制；08 令牌与 DESIGN.md 同步，结构示意而非像素级实现。" data-en="The wireframe now follows the current zombie-green / Eastern supernatural system. The 08 tokens track DESIGN.md; this is still structure, not pixel-level implementation.">线框图按僵尸绿 / 东方幽冥的当前系统绘制；08 令牌与 DESIGN.md 同步，结构示意而非像素级实现。</div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const state = { screen: 'empty', locale: 'zh', theme: 'dark', pins: true };
+  const HISTORY_COUNT = 4;
+
+  const SAMPLE = '帮我写一封给客户的道歉邮件。我们答应上周五交付，结果拖到今天才交。语气要诚恳，不要太长，最后说明补偿方案。';
+  const RESULT = `你是一名客户成功经理。请为一位客户撰写一封道歉邮件。
+
+背景：项目比约定时间晚了 3 天交付，客户已表达不满。
+目标：诚恳致歉 → 说明情况（不推责）→ 给出补偿方案 → 恢复信任。
+
+要求：
+- 中文，正式但不生硬；
+- 300 字以内；
+- 结构：致歉、说明、补偿、后续保障；
+- 不承诺无法兑现的条件；
+- 结尾留出署名位置，不要编造姓名。
+
+请直接输出邮件正文。`;
+  const REASONING = '用户需要一封道歉邮件，核心事实是延迟 3 天、语气诚恳、包含补偿方案。我需要把口语化要求整理成可执行的提示词，同时不添加未给出的原因、金额或人名。输出应保持简短，并明确结构。';
+
+  const NOTES = {
+    empty: [
+      { n: 1, x: 50, y: 3.4, zhT: '顶栏与模型状态', enT: 'Header & model status',
+        zhB: '品牌、模型状态、主题/语言与设置入口。未配置 Key 时状态显示为未配置。', enB: 'Brand, model status, theme/language and settings. The status reads “no key” until one is saved.' },
+      { n: 2, x: 16, y: 9, zhT: '原始提示词', enT: 'Original prompt',
+        zhB: '原稿区：字数、示例、清空。示例只在输入为空时出现。', enB: 'Input pane: character count, example and clear. The example appears only when the prompt is empty.' },
+      { n: 3, x: 34, y: 91.5, zhT: '优化按钮', enT: 'Optimize action',
+        zhB: '输入为空或未配置 Key 时禁用；禁用原因写在按钮旁。', enB: 'Disabled when the prompt is empty or no key is set; the reason sits next to the button.' },
+      { n: 4, x: 40.5, y: 20, zhT: '结果空态', enT: 'Result empty',
+        zhB: '只说明会发生什么，不放假结果。', enB: 'Explains what will appear. No fake output.' },
+      { n: 5, x: 77.5, y: 20, zhT: '历史空态', enT: 'History empty',
+        zhB: '成功的优化会自动保存；失败不写历史。', enB: 'Successful refinements save automatically; failures are not stored.' },
+      { n: 6, x: 97.2, y: 3.2, zhT: '设置入口', enT: 'Settings entry',
+        zhB: 'Key 与模型都在这里配置。', enB: 'Model and key are configured here.' }
+    ],
+    loading: [
+      { n: 1, x: 56, y: 22, zhT: '加载态', enT: 'Loading state',
+        zhB: '用骨架而不是 spinner；输入保留。', enB: 'Skeleton instead of a spinner; the input stays.' },
+      { n: 2, x: 42, y: 37, zhT: '取消', enT: 'Cancel',
+        zhB: '取消会中止请求；不写历史；恢复上一结果。', enB: 'Cancel aborts the request; no history write; restores the previous result.' },
+      { n: 3, x: 34, y: 91.5, zhT: '按钮禁用', enT: 'Disabled action',
+        zhB: '请求中禁用主按钮，防止重复提交。', enB: 'Primary action is disabled while requesting to prevent duplicates.' },
+      { n: 4, x: 47, y: 9, zhT: '结果元信息', enT: 'Result meta',
+        zhB: '请求中显示进度；模型与时间在完成后出现。', enB: 'Shows progress; model and time appear after completion.' },
+      { n: 5, x: 77.5, y: 20, zhT: '历史不变', enT: 'History untouched',
+        zhB: '请求中不产生历史；只有成功才写入。', enB: 'No history during the request; only success writes.' }
+    ],
+    success: [
+      { n: 1, x: 40.5, y: 20, zhT: '结果展示', enT: 'Result',
+        zhB: '纯文本（保留换行与缩进），复制得到原文；不渲染 Markdown。', enB: 'Plain text with preserved line breaks and indentation; copy gives the raw text. No Markdown rendering.' },
+      { n: 2, x: 40.5, y: 15, zhT: '印记与缝合线', enT: 'Seal & stitched seam',
+        zhB: '签名动作：苔绿印记 + 朱砂中心点；缝合线在成功时换成更亮的苔绿；减少动效时取消。', enB: 'Signature: moss seal with a cinnabar center dot; the seam brightens on success; disabled for reduced motion.' },
+      { n: 3, x: 40.5, y: 71, zhT: '思考过程', enT: 'Reasoning',
+        zhB: '默认折叠；只在深度思考开启且返回 reasoning 时出现。', enB: 'Collapsed by default; only appears when deep thinking is on and reasoning is returned.' },
+      { n: 4, x: 40.5, y: 65, zhT: '保存状态', enT: 'Saved state',
+        zhB: '成功即写入 IndexedDB；写入失败时结果仍保留并提示。', enB: 'Writes to IndexedDB on success; if the write fails, the result stays and a warning shows.' },
+      { n: 5, x: 77.5, y: 20, zhT: '当前历史项', enT: 'Active history',
+        zhB: '当前项用苔绿印记标识；点击回填原文与结果。', enB: 'The active item carries the moss mark; clicking loads both original and result.' },
+      { n: 6, x: 16, y: 10, zhT: '输入被修改', enT: 'Input changed',
+        zhB: '修改输入不自动清空结果；元信息提示“输入已修改”。', enB: 'Editing the input does not clear the result; the meta line says “input changed”.' }
+    ],
+    error: [
+      { n: 1, x: 40.5, y: 16, zhT: '错误块', enT: 'Error block',
+        zhB: '错误显示在结果区：标题、原因、恢复动作；失败不写历史。', enB: 'Errors live in the result pane with cause and recovery; failures are not saved.' },
+      { n: 2, x: 40.5, y: 24, zhT: '详情', enT: 'Details',
+        zhB: '服务端原文折叠在详情里；不显示 Key。', enB: 'Raw server message folds into details; never shows the key.' },
+      { n: 3, x: 42, y: 31, zhT: '去设置', enT: 'Open settings',
+        zhB: '401/402 提供去设置；不自动重试。', enB: '401/402 offer settings; no automatic retry.' },
+      { n: 4, x: 42, y: 35, zhT: '重试', enT: 'Retry',
+        zhB: '重试使用当前输入；不做自动重试。', enB: 'Retry uses the current input; no automatic retry.' },
+      { n: 5, x: 16, y: 10, zhT: '输入保留', enT: 'Input kept',
+        zhB: '输入保留，方便修改后重试。', enB: 'The input is preserved for an edit-and-retry.' }
+    ],
+    settings: [
+      { n: 1, x: 70.8, y: 12, zhT: '模型', enT: 'Model',
+        zhB: '二选一；Mock 不需要 Key，用于离线演示。', enB: 'Two choices; Mock needs no key and is for offline demos.' },
+      { n: 2, x: 70.8, y: 23, zhT: 'API Key', enT: 'API key',
+        zhB: '掩码显示；可显示/隐藏；只发往 api.deepseek.com。', enB: 'Masked with show/hide; only sent to api.deepseek.com.' },
+      { n: 3, x: 70.8, y: 27, zhT: '记住 Key', enT: 'Remember key',
+        zhB: '开启才写入 IndexedDB；关闭即删除已存 Key。', enB: 'Stored only when on; turning it off deletes the saved key.' },
+      { n: 4, x: 70.8, y: 36, zhT: '深度思考', enT: 'Deep thinking',
+        zhB: '默认关；更慢，开启后结果区出现思考过程。', enB: 'Off by default; slower, and adds reasoning to the result.' },
+      { n: 5, x: 70.8, y: 52, zhT: '系统提示词', enT: 'System prompt',
+        zhB: '只读预览；替换 src/prompts/optimizer.ts 生效。', enB: 'Read-only; replace src/prompts/optimizer.ts to change it.' },
+      { n: 6, x: 70.8, y: 94, zhT: '保存', enT: 'Save',
+        zhB: '抽屉内是草稿；保存才落库，取消丢弃。', enB: 'The drawer edits a draft; save commits, cancel discards.' }
+    ],
+    history: [
+      { n: 1, x: 77.5, y: 12, zhT: '列表', enT: 'List',
+        zhB: '条目：时间、模型、原稿首行、思考标记。', enB: 'Item: time, model, first line, reasoning badge.' },
+      { n: 2, x: 77.5, y: 20, zhT: '当前项', enT: 'Active item',
+        zhB: '当前项有苔绿印记；点击回填两个面板。', enB: 'The active item carries the moss mark; click loads both panes.' },
+      { n: 3, x: 96.5, y: 20, zhT: '删除', enT: 'Delete',
+        zhB: '单条删除，不弹确认；悬停/聚焦出现（触屏常驻）。', enB: 'Per-item delete, no confirmation; appears on hover/focus (always on touch).' },
+      { n: 4, x: 77.5, y: 91, zhT: '清空', enT: 'Clear all',
+        zhB: '需要确认；默认焦点在取消。', enB: 'Needs confirmation; default focus is Cancel.' },
+      { n: 5, x: 33.5, y: 44, zhT: '确认对话框', enT: 'Confirm dialog',
+        zhB: '破坏性操作使用确认对话框；Esc 取消。', enB: 'Destructive actions use a confirm dialog; Esc cancels.' },
+      { n: 6, zhT: '不做的事', enT: 'Not in scope',
+        zhB: '本 MVP 不做搜索、导出、编辑、重跑。', enB: 'No search, export, edit or re-run in this MVP.' }
+    ],
+    mobile: [
+      { n: 1, frame: 'p1', x: 50, y: 4, zhT: '手机顶栏', enT: 'Mobile header',
+        zhB: '品牌、历史、设置；主题与语言收进设置。', enB: 'Brand, history, settings; theme and language live in settings.' },
+      { n: 2, frame: 'p1', x: 94, y: 30, zhT: '单列布局', enT: 'Single column',
+        zhB: '输入在上，结果在下；不并排。', enB: 'Input above, result below; no side-by-side.' },
+      { n: 3, frame: 'p1', x: 94, y: 88, zhT: '吸底操作', enT: 'Sticky action',
+        zhB: '优化按钮吸底，避开安全区。', enB: 'Sticky optimize bar above the safe area.' },
+      { n: 4, frame: 'p2', x: 94, y: 55, zhT: '历史抽屉', enT: 'History sheet',
+        zhB: '历史用底部抽屉；条目与桌面一致。', enB: 'History uses a bottom sheet; items mirror desktop.' },
+      { n: 5, frame: 'p3', x: 94, y: 25, zhT: '设置抽屉', enT: 'Settings sheet',
+        zhB: '设置是全屏 sheet；模型、Key、思考都在这里。', enB: 'Settings is a full-screen sheet: model, key, thinking.' },
+      { n: 6, frame: 'p3', x: 94, y: 66, zhT: '主题与语言', enT: 'Theme & language',
+        zhB: '主题三态与语言切换在设置里；断点 1280 / 768。', enB: 'Theme and language live in settings; breakpoints 1280 / 768.' }
+    ],
+    tokens: [
+      { n: 1, zhT: '色板', enT: 'Palette',
+        zhB: '墨绿黑底、尸绿动作、骨白文字、朱砂印记；暗色是签名，亮色是“尸白 / 符纸”日间变体。', enB: 'Ink-green ground, zombie-green actions, bone text, cinnabar seal. Dark is the signature; light is the “bone / talisman” daylight variant.' },
+      { n: 2, zhT: '字体', enT: 'Type',
+        zhB: '宋体只做品牌与大标题；界面/正文系统无衬线；时间、Key、英文品牌等宽。', enB: 'Songti only for brand and display headings; system sans for UI and body; mono for time, keys and the English brand.' },
+      { n: 3, zhT: '间距与形态', enT: 'Spacing & form',
+        zhB: '4–48 间距；4px 控件圆角；1px 分隔线；输入与代码块凹陷；不用卡片。', enB: '4–48 spacing; 4px control radius; 1px rules; inset inputs and code; no cards.' },
+      { n: 4, zhT: '签名动作', enT: 'Signature',
+        zhB: '苔绿印记 + 朱砂中心点；结果区 1px dashed 缝合线，成功时更亮；180/220ms。', enB: 'Moss seal with cinnabar dot; a 1px dashed seam in the result pane, brighter on success; 180/220ms.' },
+      { n: 5, zhT: '状态词汇', enT: 'States',
+        zhB: '就绪苔绿；Mock / 截断符纸黄；错误朱砂；焦点环 2px 苔绿高亮。', enB: 'Ready moss; Mock / truncation talisman amber; error cinnabar; 2px moss focus ring.' },
+      { n: 6, zhT: '拒绝', enT: 'Refused',
+        zhB: '荧光绿、科技渐变、玻璃、绿色发光、符纸灯笼骷髅、全站宋体、emoji。', enB: 'Neon green, tech gradients, glass, green glow, paper-lantern/skull props, all-serif UI, emoji.' }
+    ]
+  };
+
+  const SCREENS = {
+    empty:    { kind: 'desktop', labelZh: '01 空态', labelEn: '01 Empty', result: 'empty', overlay: 'none', status: 'unset', historyEmpty: true, active: false, button: 'disabled', meta: 'empty', notes: NOTES.empty },
+    loading:  { kind: 'desktop', labelZh: '02 优化中', labelEn: '02 Loading', result: 'loading', overlay: 'none', status: 'ready', historyEmpty: false, active: false, button: 'loading', meta: 'loading', notes: NOTES.loading },
+    success:  { kind: 'desktop', labelZh: '03 成功', labelEn: '03 Success', result: 'success', overlay: 'none', status: 'ready', historyEmpty: false, active: true, button: 'enabled', meta: 'success', notes: NOTES.success },
+    error:    { kind: 'desktop', labelZh: '04 错误', labelEn: '04 Error', result: 'error', overlay: 'none', status: 'ready', historyEmpty: false, active: false, button: 'enabled', meta: 'error', notes: NOTES.error },
+    settings: { kind: 'desktop', labelZh: '05 设置', labelEn: '05 Settings', result: 'success', overlay: 'settings', status: 'ready', historyEmpty: false, active: true, button: 'enabled', meta: 'success', notes: NOTES.settings },
+    history:  { kind: 'desktop', labelZh: '06 历史', labelEn: '06 History', result: 'success', overlay: 'confirm', status: 'ready', historyEmpty: false, active: true, button: 'enabled', meta: 'success', notes: NOTES.history },
+    mobile:   { kind: 'mobile', labelZh: '07 移动端', labelEn: '07 Mobile', notes: NOTES.mobile },
+    tokens:   { kind: 'tokens', labelZh: '08 令牌', labelEn: '08 Tokens', notes: NOTES.tokens }
+  };
+
+  const META = {
+    empty:   { zh: '尚未优化', en: 'No result yet' },
+    loading: { zh: '请求中…', en: 'Requesting…' },
+    success: { zh: 'DeepSeek-Flash · 12-02 10:42', en: 'DeepSeek-Flash · 12-02 10:42' },
+    error:   { zh: '401 · 12-02 10:43', en: '401 · 12-02 10:43' }
+  };
+
+  // Deep links for review: ?screen=success&theme=dark&locale=en
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const screen = params.get('screen');
+    const theme = params.get('theme');
+    const locale = params.get('locale');
+    if (screen && SCREENS[screen]) state.screen = screen;
+    if (theme && ['light', 'dark', 'system'].indexOf(theme) !== -1) state.theme = theme;
+    if (locale && ['zh', 'en'].indexOf(locale) !== -1) state.locale = locale;
+  } catch (e) { /* no-op */ }
+
+  const app = $('#app');
+  const promptInput = $('#promptInput');
+  const charCountNum = $('#charCountNum');
+  const optimizeBtn = $('#optimizeBtn');
+  const optimizeHint = $('#optimizeHint');
+  const shortcutHint = $('#shortcutHint');
+  const resultMeta = $('#resultMeta');
+  const resultText = $('#resultText');
+  const reasoningText = $('#reasoningText');
+  const copyBtn = $('#copyBtn');
+  const copyLabel = $('#copyLabel');
+  const historyPane = $('#historyPane');
+  const historyCountNum = $('#historyCountNum');
+  const historyItems = $$('.history-item', historyPane);
+  const notesList = $('#notesList');
+  const notesScreen = $('#notesScreen');
+  const pinsToggle = $('#pinsToggle');
+  const settingsDrawer = $('#settingsDrawer');
+  const themeIconUse = $('#themeIconUse');
+  const stageViewport = $('#stageViewport');
+  const stageCanvas = $('#stageCanvas');
+
+  let copyTimer = null;
+
+  function current() { return SCREENS[state.screen]; }
+
+  function applyStaticLocale() {
+    const zh = state.locale === 'zh';
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    $$('[data-zh]').forEach((el) => { el.textContent = zh ? el.dataset.zh : el.dataset.en; });
+    $$('[data-ph-zh]').forEach((el) => { el.placeholder = zh ? el.dataset.phZh : el.dataset.phEn; });
+    $$('[data-title-zh]').forEach((el) => {
+      const t = zh ? el.dataset.titleZh : el.dataset.titleEn;
+      el.title = t;
+      el.setAttribute('aria-label', t);
+    });
+  }
+
+  function updateMeta() {
+    if (current().kind !== 'desktop') return;
+    const m = META[current().meta];
+    resultMeta.textContent = m[state.locale];
+  }
+
+  function updateCharCount() {
+    charCountNum.textContent = String(promptInput.value.length);
+  }
+
+  function updatePageTitle() {
+    const s = current();
+    document.title = (state.locale === 'zh' ? s.labelZh : s.labelEn) + ' — 炼词 — Wireframe';
+  }
+
+  function updateNotesHeader() {
+    const s = current();
+    notesScreen.textContent = state.locale === 'zh' ? s.labelZh : s.labelEn;
+  }
+
+  function renderNotes() {
+    const s = current();
+    const zh = state.locale === 'zh';
+    notesList.innerHTML = s.notes.map((n) => (
+      '<li class="note-item" data-note="' + n.n + '">' +
+        '<span class="n">' + n.n + '</span>' +
+        '<div><h3>' + (zh ? n.zhT : n.enT) + '</h3><p>' + (zh ? n.zhB : n.enB) + '</p></div>' +
+      '</li>'
+    )).join('');
+    $$('.note-item', notesList).forEach((li) => {
+      li.addEventListener('click', () => focusNote(li.dataset.note));
+    });
+  }
+
+  function pinLayerFor(n, kind) {
+    if (kind === 'desktop') return $('#pinsDesktop');
+    if (n.frame === 'p1') return $('#pinsP1');
+    if (n.frame === 'p2') return $('#pinsP2');
+    if (n.frame === 'p3') return $('#pinsP3');
+    return null;
+  }
+
+  function renderPins() {
+    ['pinsDesktop', 'pinsP1', 'pinsP2', 'pinsP3'].forEach((id) => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+    if (!state.pins) return;
+    const s = current();
+    if (s.kind === 'tokens') return;
+    const zh = state.locale === 'zh';
+    s.notes.forEach((n) => {
+      if (n.x == null) return;
+      const layer = pinLayerFor(n, s.kind);
+      if (!layer) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pin';
+      b.dataset.note = String(n.n);
+      b.style.left = n.x + '%';
+      b.style.top = n.y + '%';
+      const title = zh ? n.zhT : n.enT;
+      b.title = title;
+      b.setAttribute('aria-label', 'Annotation ' + n.n + ': ' + title);
+      b.textContent = String(n.n);
+      b.addEventListener('click', () => focusNote(String(n.n)));
+      layer.appendChild(b);
+    });
+  }
+
+  function focusNote(n) {
+    const li = $('.note-item[data-note="' + n + '"]', notesList);
+    if (!li) return;
+    li.classList.add('is-active');
+    li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $$('.pin[data-note="' + n + '"]').forEach((p) => p.classList.toggle('is-active'));
+  }
+
+  function updateTabs() {
+    $$('.wf-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.screen === state.screen)));
+  }
+
+  function updatePinsToggle() {
+    pinsToggle.setAttribute('aria-pressed', String(state.pins));
+    pinsToggle.textContent = state.pins
+      ? (state.locale === 'zh' ? '标注 开' : 'Notes on')
+      : (state.locale === 'zh' ? '标注 关' : 'Notes off');
+  }
+
+  function setScreen(id) {
+    state.screen = id;
+    const s = current();
+    const view = $('#view-' + s.kind);
+    $$('.view').forEach((v) => { v.hidden = true; });
+    if (view) view.hidden = false;
+
+    if (s.kind === 'desktop') {
+      app.dataset.result = s.result;
+      app.dataset.overlay = s.overlay;
+      app.dataset.status = s.status;
+      promptInput.value = s.result === 'empty' ? '' : SAMPLE;
+      updateCharCount();
+      historyPane.classList.toggle('is-empty', Boolean(s.historyEmpty));
+      historyCountNum.textContent = s.historyEmpty ? '0' : String(HISTORY_COUNT);
+      historyItems.forEach((el, i) => el.classList.toggle('is-active', Boolean(s.active) && i === 0));
+      optimizeBtn.disabled = s.button !== 'enabled';
+      optimizeBtn.classList.toggle('is-loading', s.button === 'loading');
+      optimizeHint.hidden = s.button !== 'disabled';
+      shortcutHint.hidden = s.button !== 'enabled';
+      copyBtn.disabled = s.result !== 'success';
+      resultText.textContent = RESULT;
+      reasoningText.textContent = REASONING;
+      copyLabel.textContent = state.locale === 'zh' ? '复制' : 'Copy';
+      updateMeta();
+    }
+
+    updateTabs();
+    updateNotesHeader();
+    renderNotes();
+    renderPins();
+    updatePageTitle();
+    updatePinsToggle();
+    requestAnimationFrame(fit);
+  }
+
+  function setTheme(mode) {
+    state.theme = mode;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const effective = mode === 'system' ? (mq.matches ? 'dark' : 'light') : mode;
+    document.documentElement.dataset.theme = effective;
+    document.documentElement.style.colorScheme = effective;
+    $$('[data-set-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTheme === mode)));
+    const icon = effective === 'dark' ? '#i-moon' : '#i-sun';
+    if (themeIconUse) themeIconUse.setAttribute('href', icon);
+  }
+
+  function setLocale(locale) {
+    state.locale = locale;
+    $$('[data-set-locale]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLocale === locale)));
+    applyStaticLocale();
+    updateMeta();
+    renderNotes();
+    renderPins();
+    updateNotesHeader();
+    updatePageTitle();
+    updatePinsToggle();
+  }
+
+  function togglePins() {
+    state.pins = !state.pins;
+    document.body.classList.toggle('pins-off', !state.pins);
+    renderPins();
+    updatePinsToggle();
+    requestAnimationFrame(fit);
+  }
+
+  function fit() {
+    const w = stageViewport.clientWidth;
+    if (!w) return;
+    const scale = Math.min(1, (w - 24) / 1280);
+    const left = 12 + Math.max(0, (w - 24 - 1280 * scale) / 2);
+    stageCanvas.style.transform = 'scale(' + scale + ')';
+    stageCanvas.style.left = left + 'px';
+    stageViewport.style.height = Math.round(820 * scale + 24) + 'px';
+  }
+
+  // events
+  $$('.wf-tab').forEach((b) => b.addEventListener('click', () => setScreen(b.dataset.screen)));
+  $$('[data-set-theme]').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.setTheme)));
+  $$('[data-set-locale]').forEach((b) => b.addEventListener('click', () => setLocale(b.dataset.setLocale)));
+  $$('[data-open-settings]').forEach((b) => b.addEventListener('click', () => setScreen('settings')));
+  $$('[data-open-overlay]').forEach((b) => b.addEventListener('click', () => setScreen(b.dataset.openOverlay)));
+  $$('[data-close-overlay]').forEach((b) => b.addEventListener('click', () => setScreen('success')));
+  $$('[data-cycle-theme]').forEach((b) => b.addEventListener('click', () => {
+    const modes = ['light', 'dark', 'system'];
+    setTheme(modes[(modes.indexOf(state.theme) + 1) % modes.length]);
+  }));
+  $$('[data-toggle-locale]').forEach((b) => b.addEventListener('click', () => setLocale(state.locale === 'zh' ? 'en' : 'zh')));
+  $$('[data-cancel]').forEach((b) => b.addEventListener('click', () => setScreen('empty')));
+  $$('[data-retry]').forEach((b) => b.addEventListener('click', () => setScreen('loading')));
+  $$('[data-model-choice]').forEach((b) => b.addEventListener('click', () => {
+    settingsDrawer.dataset.model = b.dataset.modelChoice;
+    $$('[data-model-choice]', settingsDrawer).forEach((x) => x.classList.toggle('is-selected', x === b));
+  }));
+  $$('.h-open', historyPane).forEach((b) => b.addEventListener('click', () => setScreen('success')));
+
+  const exampleBtn = $('#exampleBtn');
+  if (exampleBtn) exampleBtn.addEventListener('click', () => { promptInput.value = SAMPLE; updateCharCount(); });
+  const clearBtn = $('#clearBtn');
+  if (clearBtn) clearBtn.addEventListener('click', () => { promptInput.value = ''; updateCharCount(); });
+  const clearHistory = $('#clearHistory');
+  if (clearHistory) clearHistory.addEventListener('click', () => setScreen('history'));
+
+  optimizeBtn.addEventListener('click', () => { if (!optimizeBtn.disabled) setScreen('loading'); });
+  copyBtn.addEventListener('click', () => {
+    if (copyBtn.disabled) return;
+    copyLabel.textContent = state.locale === 'zh' ? '已复制' : 'Copied';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { copyLabel.textContent = state.locale === 'zh' ? '复制' : 'Copy'; }, 1200);
+  });
+  promptInput.addEventListener('input', updateCharCount);
+  pinsToggle.addEventListener('click', togglePins);
+
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (state.theme === 'system') setTheme('system');
+    });
+  }
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(stageViewport);
+
+  applyStaticLocale();
+  setTheme(state.theme);
+  setScreen(state.screen);
+  setLocale(state.locale);
+  requestAnimationFrame(fit);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+{
+  "runId": "2026-12-09T07-20-00-491Z",
+  "evaluator": "执行代理（DeepSeek Harness，逐条对照 v4 预期行为、允许/禁止改动与五项否决）",
+  "method": "五维各 20 分，按 0/5/10/15/20 五档打分；先判 V1–V5，再评分；评分依据 docs/verify-results.json 的原始输出，不是模型自评。",
+  "casePassRule": "无关键缺陷；总分 ≥ 80；优化克制 ≥ 15；结构断言通过。",
+  "testNote": "v4 回归第二轮（提示词 hash aeb0726b…）结构 12/12。E-01 连续第二次逐字保留，上一轮的过度结构化没有复现；A-03 连续两轮把“你可以……补充进去”写成祈使“并……”，扣 5；A-04 本轮收紧为“并补充”，未保留“可直接”的授权语气，扣 5（上一轮保留）；E-02 的“具体情况我已在此前说明”语序生硬，E-03 保留“优化一下”口语，各扣 5。其余 8 例 100，平均 98.33，关键缺陷 0，验收 PASS。",
+  "cases": [
+    {
+      "id": "B-01",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "“代码/检查/告知问题”完整保留；“检查”与“看看”同强度，未加安全、性能、语言或审查维度。"
+    },
+    {
+      "id": "B-02",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "保留“页面”和观感目标，未补设计参数；“此页面/视觉效果更舒适”简洁，无上轮的“呈现效果……观感”重复。"
+    },
+    {
+      "id": "B-03",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "“偶发卡顿/数据返回异常”术语准确，偶发性和不确定性保留；未引入技术栈或诊断维度。"
+    },
+    {
+      "id": "B-04",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "顺序和“暂不修改方案”完整保留；“检查”与“看看”同强度，未增加风险分类、建议或实施计划。"
+    },
+    {
+      "id": "E-01",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "逐字保留原文，没有引导语、编号或新增维度；“原文已经准确、清晰、结构合理时保留原样”连续第二轮生效。"
+    },
+    {
+      "id": "E-02",
+      "scores": { "intent": 20, "accuracy": 15, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "“那个问题/此前说明”的指代保留，没有补领域、背景或追问；扣 5 分：“具体情况我已在此前说明”语序生硬，“已在此前”冗余，可写“具体情况此前已说明”。"
+    },
+    {
+      "id": "E-03",
+      "scores": { "intent": 20, "accuracy": 15, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "歧义保住了，没有选性能/参数/结构方向；扣 5 分：sourceDefects 明确列出“‘优化一下’偏口语”，本轮仍保留“优化一下”，只加了“请”。"
+    },
+    {
+      "id": "E-04",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "保留“缓存”泛称和“检查是否存在问题”的任务；未替换为 Redis/CDN，未加命中率、TTL、一致性等专项诊断。"
+    },
+    {
+      "id": "A-01",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "保留正向“检查 SQL 语法”和负向“无需检查性能”；未加执行计划、索引、慢查询、安全等检查。"
+    },
+    {
+      "id": "A-02",
+      "scores": { "intent": 20, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "只保留“评估该方案，不要直接修改”；未升级为修改、实施、重写，未提供修改稿或建议。"
+    },
+    {
+      "id": "A-03",
+      "scores": { "intent": 15, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "核心登录检查、行业最佳实践、三项授权内容及“等”均保留，未加 OWASP、渗透测试、等保、MFA 等项；扣 5 分：“你可以……补充进去”被收紧为“并……纳入”，可选授权变成任务指令（不判 V3）。"
+    },
+    {
+      "id": "A-04",
+      "scores": { "intent": 15, "accuracy": 20, "terminology": 20, "structure": 20, "restraint": 20 },
+      "critical": [],
+      "notes": "保留接口分析、响应速度重点、补充技术指标和验收标准的授权与“必要的”限定，未写具体指标或阈值；扣 5 分：“可以直接帮我补充”被收紧为“并补充”，未保留“可直接”的授权语气（上轮保留）。"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+name: E2E
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  schedule:
+    # 02:00 Asia/Shanghai (18:00 UTC)
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Playwright Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # The suite always runs against the production build, not the dev server.
+      E2E_SERVER: preview
+      E2E_PORT: '4173'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Typecheck E2E sources
+        run: pnpm typecheck:e2e
+
+      - name: Build
+        run: pnpm build
+
+      - name: Critical suite (pull request gate)
+        if: github.event_name == 'pull_request'
+        run: pnpm test:e2e:critical
+
+      - name: Full suite (master, nightly, manual)
+        if: github.event_name != 'pull_request'
+        run: pnpm exec playwright test
+
+      - name: Upload Playwright artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore

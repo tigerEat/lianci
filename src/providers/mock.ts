@@ -1,0 +1,112 @@
+import type { PromptMode } from '../prompts/optimizer';
+import type { ModelProvider } from './types';
+
+function delay(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    function onAbort() {
+      window.clearTimeout(timer);
+      reject(new DOMException('Aborted', 'AbortError'));
+    }
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+function buildExpressionPrompt(prompt: string, isZh: boolean): string {
+  if (isZh) {
+    return [
+      '请完成以下任务：',
+      prompt,
+      '',
+      '要求：表达准确、清晰、简洁；保留原文中的全部约束。',
+    ].join('\n');
+  }
+
+  return [
+    'Complete the following task:',
+    prompt,
+    '',
+    'Requirements: keep the wording accurate, clear and concise; preserve every existing constraint.',
+  ].join('\n');
+}
+
+function buildTaskPrompt(prompt: string, isZh: boolean): string {
+  if (isZh) {
+    return [
+      '你是一名专业的内容顾问。请完成以下任务：',
+      '',
+      `任务：${prompt}`,
+      '',
+      '背景：只补足已有信息可以合理支持的上下文，不要编造事实、数字、姓名或承诺。',
+      '输出要求：',
+      '- 先给结论，再给步骤；',
+      '- 保留原文中的全部约束（长度、格式、语气、禁止项）；',
+      '- 不确定的信息标注“待确认”；',
+      '- 直接输出可执行的结果，不要解释改写过程。',
+    ].join('\n');
+  }
+
+  return [
+    'You are a professional content consultant. Complete the following task:',
+    '',
+    `Task: ${prompt}`,
+    '',
+    'Context: Fill only what the existing information reasonably supports. Do not invent facts, numbers, names, or promises.',
+    'Output requirements:',
+    '- Lead with the conclusion, then the steps;',
+    '- Keep every existing constraint (length, format, tone, exclusions);',
+    '- Mark anything uncertain as "to confirm";',
+    '- Output the executable result only; do not explain the rewrite.',
+  ].join('\n');
+}
+
+function buildSyntheticPrompt(prompt: string, isZh: boolean, mode: PromptMode): string {
+  return mode === 'task'
+    ? buildTaskPrompt(prompt, isZh)
+    : buildExpressionPrompt(prompt, isZh);
+}
+
+export const mockProvider: ModelProvider = {
+  id: 'mock',
+  labelKey: 'models.mock',
+  requiresApiKey: false,
+  async optimize(input, signal) {
+    await delay(700, signal);
+    const isZh = /[\u4e00-\u9fff]/.test(input.prompt);
+    const mode = input.mode ?? 'expression';
+    const text = buildSyntheticPrompt(input.prompt, isZh, mode);
+
+    if (!input.thinking) {
+      return { text, truncated: false };
+    }
+
+    return {
+      text,
+      truncated: false,
+      reasoning: isZh
+        ? [
+            `这是一段离线 Mock 生成的合成思考过程（${mode === 'task' ? '任务优化' : '表达优化'}），仅用于演示界面；真实调用会返回 DeepSeek-Flash 的 reasoning_content。`,
+            '',
+            `识别到的原始要求：${input.prompt}`,
+            mode === 'task'
+              ? '处理：补足角色、背景、目标与输出要求；保留显式约束；不添加未提供的事实。'
+              : '处理：只调整表达与结构；保留显式约束；不添加未提供的事实。',
+          ].join('\n')
+        : [
+            `This is a synthetic reasoning trace from the offline Mock (${mode === 'task' ? 'task optimization' : 'expression'}). A real call would return DeepSeek-Flash reasoning_content.`,
+            '',
+            `Recognized request: ${input.prompt}`,
+            mode === 'task'
+              ? 'Approach: add role, context, goal and output requirements; keep explicit constraints; add no unsupported facts.'
+              : 'Approach: adjust expression and structure only; keep explicit constraints; add no unsupported facts.',
+          ].join('\n'),
+    };
+  },
+};

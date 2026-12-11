@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0a0d0a" />
+    <meta name="description" content="炼词 — 提示词优化器。夜校台，僵尸绿，东方幽冥。" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230A0D0A'/%3E%3Ccircle cx='8' cy='8' r='4.6' fill='none' stroke='%23B5C79B' stroke-width='1.2'/%3E%3Cpath d='M8 1.4v13.2M1.4 8h13.2' stroke='%23B5C79B' stroke-width='1.2'/%3E%3Ccircle cx='8' cy='8' r='1.2' fill='%23C25443'/%3E%3C/svg%3E"
+    />
+    <title>炼词 — 提示词优化器</title>
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('proof.theme');
+          const mode = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'dark';
+          const dark = mode === 'dark'
+            || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        } catch (error) {
+          /* the dark signature is the fallback */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

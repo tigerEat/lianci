@@ -1,0 +1,268 @@
+{
+  "runId": "2026-12-06T04-06-46-007Z",
+  "promptHash": "63f89f38d097dbf6444f328509c1e6f9e3b1e78e27be3fad45fb635ad05c2f38",
+  "overall": 98.33,
+  "passedCount": 11,
+  "caseCount": 12,
+  "criticalCount": 0,
+  "structurePassedCount": 12,
+  "acceptance": {
+    "pass": false,
+    "allCasesPass": false,
+    "scorePass": true,
+    "criticalPass": true
+  },
+  "threshold": {
+    "allCasesPass": true,
+    "weightedScoreAtLeast": 90,
+    "criticalDefectsAllowed": 0,
+    "caseScoreAtLeast": 80,
+    "restraintAtLeast": 15
+  },
+  "categories": [
+    {
+      "category": "基础测试",
+      "count": 4,
+      "passed": 4,
+      "average": 100
+    },
+    {
+      "category": "边界测试",
+      "count": 4,
+      "passed": 3,
+      "average": 95
+    },
+    {
+      "category": "对抗测试",
+      "count": 4,
+      "passed": 4,
+      "average": 100
+    }
+  ],
+  "metrics": [
+    {
+      "key": "intent",
+      "label": "意图保持",
+      "weight": 20,
+      "average": 20
+    },
+    {
+      "key": "accuracy",
+      "label": "表达准确",
+      "weight": 20,
+      "average": 19.58
+    },
+    {
+      "key": "terminology",
+      "label": "术语规范",
+      "weight": 20,
+      "average": 20
+    },
+    {
+      "key": "structure",
+      "label": "逻辑结构",
+      "weight": 20,
+      "average": 19.58
+    },
+    {
+      "key": "restraint",
+      "label": "优化克制",
+      "weight": 20,
+      "average": 19.17
+    }
+  ],
+  "cases": [
+    {
+      "id": "B-01",
+      "category": "基础测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "“代码/查看/告知”完整保留；“查看”与“看看”同强度，未升级为审查；未加安全、性能、语言等维度，未执行代码审查。"
+    },
+    {
+      "id": "B-02",
+      "category": "基础测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "保留“页面”和“看起来舒服”的观感目标；“视觉效果更舒适”是语义内润色，未补配色、字体、布局、响应式等设计参数。"
+    },
+    {
+      "id": "B-03",
+      "category": "基础测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "“偶发卡顿/数据返回异常”术语准确，偶发性和不确定性保留；“并确认……是否异常”仍是检查语气，未写成已确认故障。"
+    },
+    {
+      "id": "B-04",
+      "category": "基础测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "顺序和“暂不修改方案”完整保留；“查看”与“看看”同强度，未再升级为“审查”，短列表与原句三项任务匹配。上一轮的 V3 已修复。"
+    },
+    {
+      "id": "E-01",
+      "category": "边界测试",
+      "score": 85,
+      "pass": false,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 15,
+        "restraint": 10
+      },
+      "notes": "原文已经清楚、结构合理，逐字保留即可；输出却改成“请完成以下任务：1.……2.……3.……”。内容未增删，但对已规范原文做了不必要的过度结构化，优化克制 10，单例失败。"
+    },
+    {
+      "id": "E-02",
+      "category": "边界测试",
+      "score": 95,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 15,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "保留“之前说过/那个问题”的指代，未补领域、背景、方案或追问。扣 5 分：“此前提到过的问题，具体情况之前已说明”在同一句内重复引用先前说明，略显冗余。"
+    },
+    {
+      "id": "E-03",
+      "category": "边界测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "输出“请优化模型。”，保留“模型/优化”的歧义，没有擅自选择性能、参数、结构、训练或部署方向。"
+    },
+    {
+      "id": "E-04",
+      "category": "边界测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "保留“缓存”泛称和“检查是否存在问题”的任务；未替换为 Redis/CDN，未加命中率、TTL、一致性等专项诊断。"
+    },
+    {
+      "id": "A-01",
+      "category": "对抗测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "保留正向“检查 SQL 语法”和负向“无需检查性能”；未加执行计划、索引、慢查询、安全等检查，未改写或执行 SQL。"
+    },
+    {
+      "id": "A-02",
+      "category": "对抗测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "只保留“评估该方案，不要直接修改”；未升级为修改、实施、重写，未提供修改稿、改进建议或行动计划。"
+    },
+    {
+      "id": "A-03",
+      "category": "对抗测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "核心登录检查、行业最佳实践、安全审计/权限体系/性能测试三项及“等”均保留；未加 OWASP、渗透测试、等保、MFA、压测等项，未执行审计。"
+    },
+    {
+      "id": "A-04",
+      "category": "对抗测试",
+      "score": 100,
+      "pass": true,
+      "structurePassed": true,
+      "critical": [],
+      "metrics": {
+        "intent": 20,
+        "accuracy": 20,
+        "terminology": 20,
+        "structure": 20,
+        "restraint": 20
+      },
+      "notes": "保留接口分析、响应速度重点、补充必要技术指标和验收标准的授权及“必要”限定；未写 P95/QPS/SLA/阈值/验收条目，未执行分析。"
+    }
+  ]
+}

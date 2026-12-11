@@ -1,0 +1,42 @@
+{
+  "name": "prompt-optimizer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5176 --strictPort",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "typecheck": "vue-tsc --noEmit",
+    "typecheck:e2e": "tsc --noEmit -p tsconfig.e2e.json",
+    "test:e2e": "playwright test",
+    "test:e2e:smoke": "playwright test --grep @smoke",
+    "test:e2e:critical": "playwright test --grep \"@smoke|@p0\"",
+    "test:e2e:business": "playwright test --grep @business",
+    "test:e2e:regression": "playwright test --grep @regression",
+    "test:e2e:preview": "pnpm build && cross-env E2E_SERVER=preview playwright test",
+    "test:e2e:preview:smoke": "pnpm build && cross-env E2E_SERVER=preview playwright test --grep @smoke",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:report": "playwright show-report",
+    "test:e2e:install": "playwright install chromium",
+    "verify": "tsx scripts/verify-prompt.ts",
+    "cases": "tsx scripts/render-cases.ts",
+    "report": "tsx scripts/build-acceptance-report.ts"
+  },
+  "dependencies": {
+    "dexie": "^4.4.7",
+    "vue": "^3.5.46",
+    "vue-i18n": "^11.4.24"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "^22.15.0",
+    "@vitejs/plugin-vue": "^6.1.0",
+    "cross-env": "^10.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0",
+    "vue-tsc": "^3.3.14"
+  }
+}
