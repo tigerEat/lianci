@@ -71,6 +71,16 @@ const CASES: ErrorCase[] = [
     message: UI.zh.errorServer,
     details: 'The response was not valid JSON.',
   },
+  {
+    id: 'REG-39',
+    title: '流中错误帧映射为服务错误并保留详情',
+    reply: {
+      rawBody: 'data: {"error":{"message":"stream broke"}}\n\n',
+      contentType: 'text/event-stream',
+    },
+    message: UI.zh.errorServer,
+    details: 'stream broke',
+  },
 ];
 
 test.describe('[REG] 深链错误映射与不写历史', { tag: ['@regression', '@p1'] }, () => {

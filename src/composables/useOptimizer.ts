@@ -29,6 +29,10 @@ const phase = ref<OptimizePhase>('idle');
 const result = ref<OptimizeResult | null>(null);
 const error = ref<AppError | null>(null);
 const original = ref('');
+/** Reasoning accumulated while the request is still streaming. */
+const liveReasoning = ref('');
+/** Answer accumulated while the request is still streaming. */
+const liveText = ref('');
 
 let activeController: AbortController | null = null;
 let activeTimer: number | null = null;
@@ -37,18 +41,25 @@ let cancelled = false;
 let timedOut = false;
 let previous: Snapshot | null = null;
 
+function clearLive(): void {
+  liveReasoning.value = '';
+  liveText.value = '';
+}
+
 function restorePrevious(): void {
   if (!previous) {
     phase.value = 'idle';
     result.value = null;
     error.value = null;
     original.value = '';
+    clearLive();
     return;
   }
   phase.value = previous.phase === 'loading' ? 'idle' : previous.phase;
   result.value = previous.result;
   error.value = previous.error;
   original.value = previous.original;
+  clearLive();
 }
 
 function clearTimer(): void {
@@ -73,6 +84,7 @@ async function run(options: RunOptions): Promise<OptimizeResult | null> {
   original.value = options.prompt;
   cancelled = false;
   timedOut = false;
+  clearLive();
 
   const controller = new AbortController();
   activeController = controller;
@@ -90,6 +102,11 @@ async function run(options: RunOptions): Promise<OptimizeResult | null> {
         mode: options.mode,
         locale: options.locale,
         location: options.location,
+        onDelta: (delta) => {
+          if (token !== generation) return;
+          if (delta.reasoning) liveReasoning.value += delta.reasoning;
+          if (delta.text) liveText.value += delta.text;
+        },
       },
       controller.signal,
     );
@@ -125,6 +142,7 @@ async function run(options: RunOptions): Promise<OptimizeResult | null> {
     if (token === generation) {
       clearTimer();
       activeController = null;
+      clearLive();
     }
   }
 }
@@ -144,6 +162,8 @@ function reset(): void {
   result.value = null;
   error.value = null;
   original.value = '';
+  liveReasoning.value = '';
+  liveText.value = '';
   previous = null;
 }
 
@@ -159,6 +179,8 @@ function setFromHistory(entry: HistoryEntry): void {
   };
   error.value = null;
   original.value = entry.original;
+  liveReasoning.value = '';
+  liveText.value = '';
   previous = null;
 }
 
@@ -168,6 +190,8 @@ export function useOptimizer() {
     result,
     error,
     original,
+    liveReasoning,
+    liveText,
     run,
     cancel,
     reset,

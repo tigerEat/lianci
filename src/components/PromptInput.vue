@@ -75,7 +75,6 @@ function onKeydown(event: KeyboardEvent): void {
             {{ t('mode.task') }}
           </button>
         </div>
-        <span id="prompt-count" class="count" data-testid="char-count">{{ countLabel }}</span>
       </div>
     </div>
 
@@ -102,23 +101,28 @@ function onKeydown(event: KeyboardEvent): void {
         </button>
       </div>
 
-      <div class="optimize-group">
-        <template v-if="keyMissing && !optimizing">
-          <span class="hint" data-testid="key-hint">{{ t('input.keyHint') }}</span>
-          <button type="button" class="link-btn" @click="emit('open-settings')">
-            {{ t('input.openSettings') }}
+      <div class="foot-end">
+        <span id="prompt-count" class="pane-count" data-testid="char-count">{{ countLabel }}</span>
+
+        <div class="optimize-group">
+          <template v-if="keyMissing && !optimizing">
+            <span class="hint" data-testid="key-hint">{{ t('input.keyHint') }}</span>
+            <button type="button" class="link-btn" @click="emit('open-settings')">
+              {{ t('input.openSettings') }}
+            </button>
+          </template>
+          <span v-else-if="canOptimize && !optimizing" class="shortcut">{{ t('input.shortcut') }}</span>
+          <button
+            type="button"
+            class="btn btn-primary btn-lg"
+            data-testid="optimize-button"
+            :disabled="!canOptimize || optimizing"
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+            @click="emit('optimize')"
+          >
+            {{ optimizing ? t('input.optimizing') : t('input.optimize') }}
           </button>
-        </template>
-        <span v-else-if="canOptimize && !optimizing" class="shortcut">{{ t('input.shortcut') }}</span>
-        <button
-          type="button"
-          class="btn btn-primary btn-lg"
-          data-testid="optimize-button"
-          :disabled="!canOptimize || optimizing"
-          @click="emit('optimize')"
-        >
-          {{ optimizing ? t('input.optimizing') : t('input.optimize') }}
-        </button>
+        </div>
       </div>
     </div>
   </section>
@@ -126,58 +130,68 @@ function onKeydown(event: KeyboardEvent): void {
 
 <style scoped>
 .prompt-pane {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 24px;
-}
-
-.pane-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 26px;
 }
 
 .head-tools {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: stretch;
+  align-self: stretch;
   min-width: 0;
 }
 
 .mode-switch {
   display: flex;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+  align-items: stretch;
+  height: 100%;
 }
 
 .mode-switch button {
-  height: 24px;
-  padding: 0 9px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 2px;
   border: 0;
   background: transparent;
-  color: var(--text-muted);
-  font-size: 11px;
+  color: var(--tabs-text);
+  font-size: var(--text-xs);
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition: color var(--dur-fast) var(--ease);
 }
 
 .mode-switch button + button {
-  border-left: 1px solid var(--border);
+  margin-left: 16px;
+}
+
+.mode-switch button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--tabs-indicator);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease);
 }
 
 .mode-switch button:hover:not(:disabled):not(.selected) {
-  background: var(--interactive-hover);
-  color: var(--text-secondary);
+  color: var(--tabs-text-hover);
 }
 
 .mode-switch button.selected {
-  background: var(--brand);
-  color: var(--on-brand);
+  color: var(--tabs-text-active);
+}
+
+.mode-switch button.selected::after {
+  transform: scaleX(1);
 }
 
 .mode-switch button:disabled {
@@ -185,59 +199,100 @@ function onKeydown(event: KeyboardEvent): void {
   cursor: not-allowed;
 }
 
-.pane-title {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-
-.count {
-  color: var(--text-muted);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
-
 .prompt-field {
+  position: relative;
   display: flex;
   flex: 1;
   min-height: 0;
-  margin-top: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-inset);
-  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  margin: 18px var(--layout-pane-pad) var(--space-3);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-xs);
+  background: var(--input-bg);
+  box-shadow:
+    var(--input-inset-shadow),
+    var(--input-highlight);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.prompt-field::before,
+.prompt-field::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  opacity: 0.46;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.prompt-field::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid var(--sig-border);
+  border-left: 1px solid var(--sig-border);
+  transform: translate(
+    calc(var(--sig-frame-shift) * -1),
+    calc(var(--sig-frame-shift) * -1)
+  );
+}
+
+.prompt-field::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1px solid var(--sig-border-alt);
+  border-bottom: 1px solid var(--sig-border-alt);
+  transform: translate(var(--sig-frame-shift), var(--sig-frame-shift));
+}
+
+.prompt-field:hover {
+  border-color: var(--input-border-hover);
 }
 
 .prompt-field:focus-within {
-  border-color: var(--border-strong);
-  box-shadow: inset 0 0 0 1px var(--border-strong);
+  border-color: var(--input-border-focus);
+  background: var(--input-bg);
+  box-shadow:
+    var(--input-inset-shadow-soft),
+    0 0 0 2px var(--input-ring);
+}
+
+.prompt-field:focus-within::before,
+.prompt-field:focus-within::after {
+  opacity: 1;
 }
 
 textarea {
   flex: 1;
   width: 100%;
   min-height: 0;
-  padding: 16px;
+  padding: 18px 18px 20px;
   border: 0;
   outline: 0;
   resize: none;
-  background: transparent;
-  color: var(--text-primary);
-  font-size: 15px;
-  line-height: 1.65;
-  caret-color: var(--brand-text);
+  background-color: transparent;
+  color: var(--input-text);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.75;
+  caret-color: var(--input-caret);
 }
 
 textarea::placeholder {
-  color: var(--text-muted);
+  color: var(--input-placeholder);
+  opacity: 0.82;
 }
 
 .pane-foot {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 12px;
+  padding: 14px var(--layout-pane-pad) 20px;
+  border-top: 1px solid var(--border-hairline);
 }
 
 .foot-links {
@@ -246,39 +301,55 @@ textarea::placeholder {
   gap: 12px;
 }
 
+.foot-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
 .optimize-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .hint {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 
 .shortcut {
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-2xs);
+  letter-spacing: 0.02em;
 }
 
 @media (max-width: 767px) {
-  .prompt-pane {
-    padding: 16px;
-  }
-
   .prompt-field {
     flex: none;
-    min-height: 176px;
+    min-height: 186px;
+    margin: 14px var(--layout-pane-pad-mobile) var(--space-3);
+  }
+
+  .prompt-field::before,
+  .prompt-field::after {
+    width: 12px;
+    height: 12px;
+  }
+
+  textarea {
+    padding: 15px 14px;
+    font-size: var(--text-body);
+    line-height: 1.7;
+  }
+
+  .pane-foot {
+    padding: 12px var(--layout-pane-pad-mobile) 16px;
   }
 
   .optimize-group {
     display: none;
-  }
-
-  .pane-foot {
-    align-items: center;
   }
 }
 </style>

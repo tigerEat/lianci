@@ -15,7 +15,7 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n();
 const { state, hasStoredKey, storageError, save, clearStoredKey } = useSettings();
-const { mode, setTheme } = useTheme();
+const { mode, system, setTheme, setSystem } = useTheme();
 
 const dialogRef = ref<HTMLDialogElement | null>(null);
 const showKey = ref(false);
@@ -231,6 +231,19 @@ function chooseLocale(next: Locale): void {
           </details>
         </section>
 
+        <section class="setting system-section">
+          <span class="setting-label">{{ t('settings.system') }}</span>
+          <div class="segmented" role="group" :aria-label="t('settings.system')" data-testid="settings-system">
+            <button type="button" data-testid="settings-system-folk" :class="{ selected: system === 'folk' }" @click="setSystem('folk')">
+              {{ t('settings.systemFolk') }}
+            </button>
+            <button type="button" data-testid="settings-system-uncanny" :class="{ selected: system === 'uncanny' }" @click="setSystem('uncanny')">
+              {{ t('settings.systemUncanny') }}
+            </button>
+          </div>
+          <p class="note">{{ t('settings.systemNote') }}</p>
+        </section>
+
         <section class="setting appearance-section">
           <span class="setting-label">{{ t('settings.appearance') }}</span>
           <div class="segmented" role="group" :aria-label="t('settings.appearance')" data-testid="settings-theme">
@@ -276,30 +289,35 @@ function chooseLocale(next: Locale): void {
 .settings-dialog {
   position: fixed;
   inset: 0 0 0 auto;
-  width: 400px;
+  width: 424px;
   max-width: 100%;
   height: 100dvh;
   max-height: 100dvh;
   margin: 0;
   padding: 0;
   border: 0;
-  border-left: 1px solid var(--border-strong);
-  background: var(--surface-raised);
+  border-left: 1px solid var(--dialog-border);
+  background-color: var(--dialog-bg);
+  background-image:
+    var(--sig-spine),
+    var(--atmos-grain);
+  background-size: 1px 100%, 192px 192px;
+  background-blend-mode: normal, soft-light;
   color: var(--text-primary);
-  box-shadow: var(--shadow);
+  box-shadow: var(--dialog-shadow);
   overflow: hidden;
-  animation: settings-in var(--dur-slow) var(--ease);
+  animation: settings-in var(--dur-panel) var(--ease);
 }
 
 .settings-dialog::backdrop {
-  background: var(--scrim);
+  background: var(--dialog-scrim);
   animation: settings-fade var(--dur-base) var(--ease);
 }
 
 @keyframes settings-in {
   from {
     opacity: 0.4;
-    transform: translateX(24px);
+    transform: translateX(22px);
   }
   to {
     opacity: 1;
@@ -328,119 +346,197 @@ function chooseLocale(next: Locale): void {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  height: 56px;
-  padding: 0 20px;
+  height: 64px;
+  padding: 0 22px;
   border-bottom: 1px solid var(--border);
 }
 
+.settings-head::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 22px;
+  width: 40px;
+  height: 1px;
+  background: var(--brand);
+}
+
 .settings-head h2 {
+  position: relative;
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  padding-left: 13px;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.settings-head h2::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 13px;
+  margin-top: -6.5px;
+  background: var(--brand);
 }
 
 .settings-body {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 0 20px;
+  padding: 0 22px;
 }
 
 .setting {
-  padding: 16px 0;
-  border-bottom: 1px solid var(--border);
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.setting:last-of-type {
+  border-bottom: 0;
 }
 
 .setting-label {
   display: block;
-  margin-bottom: 8px;
-  color: var(--text-muted);
-  font-size: 11px;
+  margin-bottom: 9px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.06em;
 }
 
 .segmented {
   display: flex;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--tabs-rule);
 }
 
 .segmented button {
+  position: relative;
   flex: 1;
   height: 34px;
+  padding: 0 2px 9px;
   border: 0;
   background: transparent;
-  color: var(--text-secondary);
-  font-size: 12px;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  color: var(--tabs-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.segmented button + button {
+  margin-left: 8px;
+}
+
+.segmented button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--tabs-indicator);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease);
 }
 
 .segmented button:hover {
-  background: var(--interactive-hover);
+  color: var(--tabs-text-hover);
 }
 
 .segmented button.selected {
-  background: var(--brand);
-  color: var(--on-brand);
+  color: var(--tabs-text-active);
+}
+
+.segmented button.selected::after {
+  transform: scaleX(1);
 }
 
 .key-field {
   display: flex;
   align-items: center;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-inset);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-xs);
+  background: var(--input-bg);
+  box-shadow: var(--input-inset-shadow);
   overflow: hidden;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.key-field:hover {
+  border-color: var(--input-border-hover);
 }
 
 .key-field:focus-within {
-  border-color: var(--border-strong);
-  box-shadow: inset 0 0 0 1px var(--border-strong);
+  border-color: var(--input-border-focus);
+  box-shadow:
+    var(--input-inset-shadow-soft),
+    0 0 0 3px var(--input-ring);
 }
 
 .key-field input {
   flex: 1;
   min-width: 0;
-  padding: 9px 10px;
+  padding: 9px 11px;
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--input-text);
   font-family: var(--font-mono);
-  font-size: 12px;
-  caret-color: var(--brand-text);
+  font-size: var(--text-sm);
+  caret-color: var(--input-caret);
+}
+
+.key-field input::placeholder,
+.text-field::placeholder {
+  color: var(--input-placeholder);
 }
 
 .key-field .icon-btn {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 0;
+  color: var(--text-muted);
 }
 
 .text-field {
   width: 100%;
   box-sizing: border-box;
-  padding: 9px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-inset);
-  color: var(--text-primary);
-  font-size: 12px;
-  caret-color: var(--brand-text);
+  padding: 9px 11px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-xs);
+  background: var(--input-bg);
+  color: var(--input-text);
+  font-size: var(--text-sm);
+  caret-color: var(--input-caret);
+  box-shadow: var(--input-inset-shadow);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.text-field:hover {
+  border-color: var(--input-border-hover);
 }
 
 .text-field:focus {
   outline: none;
-  border-color: var(--border-strong);
-  box-shadow: inset 0 0 0 1px var(--border-strong);
+  border-color: var(--input-border-focus);
+  box-shadow:
+    var(--input-inset-shadow-soft),
+    0 0 0 3px var(--input-ring);
 }
 
 .reminder-preview code {
   color: var(--text-secondary);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   overflow-wrap: anywhere;
 }
 
@@ -448,24 +544,26 @@ function chooseLocale(next: Locale): void {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 11px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .check-row input {
+  width: 14px;
+  height: 14px;
   accent-color: var(--brand);
 }
 
 .note {
-  margin: 6px 0 0;
+  margin: 7px 0 0;
   color: var(--text-muted);
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: var(--text-xs);
+  line-height: 1.6;
 }
 
 .danger-link {
-  margin-top: 8px;
+  margin-top: 9px;
   color: var(--danger);
 }
 
@@ -475,18 +573,22 @@ function chooseLocale(next: Locale): void {
   justify-content: space-between;
   gap: 10px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .switch {
   appearance: none;
   position: relative;
-  width: 34px;
-  height: 18px;
-  border-radius: 9px;
-  background: var(--border-strong);
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--surface-inset);
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
 }
 
 .switch::after {
@@ -497,20 +599,27 @@ function chooseLocale(next: Locale): void {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--on-brand);
-  transition: transform var(--dur-fast) var(--ease);
+  background: var(--text-secondary);
+  transition: transform var(--dur-base) var(--ease);
 }
 
 .switch:checked {
+  border-color: var(--brand-active);
   background: var(--brand);
 }
 
 .switch:checked::after {
+  background: var(--on-brand);
   transform: translateX(16px);
 }
 
+.switch:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .prompt-preview + .prompt-preview {
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .prompt-preview summary {
@@ -519,34 +628,43 @@ function chooseLocale(next: Locale): void {
   gap: 10px;
   cursor: pointer;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--text-sm);
+}
+
+.prompt-preview summary::marker {
+  color: var(--text-muted);
 }
 
 .readonly {
   color: var(--text-muted);
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
 }
 
 .prompt-preview pre {
   margin: 10px 0 0;
-  padding: 8px;
+  padding: 10px;
   max-height: 160px;
   overflow: auto;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   background: var(--surface-inset);
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.6;
+  font-size: var(--text-2xs);
+  line-height: 1.65;
   white-space: pre-wrap;
 }
 
 .form-error,
 .form-note {
-  margin: 12px 0;
-  font-size: 11px;
-  line-height: 1.5;
+  margin: 13px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--danger-border);
+  border-left-width: 1px;
+  background: var(--danger-soft);
+  font-size: var(--text-xs);
+  line-height: 1.55;
 }
 
 .form-error {
@@ -554,6 +672,8 @@ function chooseLocale(next: Locale): void {
 }
 
 .form-note {
+  border-color: var(--warning-border);
+  background: var(--warning-soft);
   color: var(--warning);
 }
 
@@ -561,12 +681,12 @@ function chooseLocale(next: Locale): void {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  padding: 14px 20px;
+  padding: 15px 22px;
   border-top: 1px solid var(--border);
 }
 
 .language-label {
-  margin-top: 14px;
+  margin-top: 17px;
 }
 
 .appearance-section {
@@ -580,22 +700,43 @@ function chooseLocale(next: Locale): void {
     height: 100dvh;
     max-height: 100dvh;
     border-left: 0;
-    animation: settings-up var(--dur-slow) var(--ease);
+    animation: settings-up var(--dur-panel) var(--ease);
+  }
+
+  .settings-head {
+    height: 58px;
+    padding: 0 18px;
+  }
+
+  .settings-head::before {
+    left: 18px;
+  }
+
+  .settings-body {
+    padding: 0 18px;
+  }
+
+  .settings-foot {
+    padding: 13px 18px calc(13px + env(safe-area-inset-bottom));
+  }
+
+  .settings-foot .btn {
+    flex: 1;
+  }
+
+  .appearance-section {
+    display: block;
   }
 
   @keyframes settings-up {
     from {
       opacity: 0.4;
-      transform: translateY(24px);
+      transform: translateY(22px);
     }
     to {
       opacity: 1;
       transform: translateY(0);
     }
-  }
-
-  .appearance-section {
-    display: block;
   }
 }
 </style>

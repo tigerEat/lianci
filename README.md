@@ -5,8 +5,10 @@
 - 纯前端：Vue 3 + Vite + TypeScript，无后端。
 - 本地存储：Dexie 4 / IndexedDB，存历史与设置。
 - 模型：首期 `deepseek-flash`；可扩展的 `ModelProvider` 接口；离线 Mock。
-- 主题：暗色（默认）/ 亮色（“尸白 / 符纸”日间变体）/ 跟随系统；语言：中文 / English。
-- 视觉方向：僵尸绿 / 东方幽冥；暗色为签名，宋体品牌、苔绿动作、朱砂印记、缝合线。
+- 流式：SSE 逐块返回；开启深度思考时思考过程先流出，优化稿随后逐字出现，结束后折叠留档。
+- 主题：暗色（默认）/ 亮色 / 跟随系统；设计系统：FOLK TABOO（默认）/ UNCANNY 可切换；语言：中文 / English。
+- 视觉方向：FOLK TABOO / 中式民俗禁忌为默认签名（宋体标题、旧纸层级、朱砂印记）；UNCANNY / 诡异感为第二套体系（冷灰绿、苍白强调、错位刻线、低频氛围），两套共用同一组件与 token 词汇。
+- 设计系统：token 见 `src/styles/tokens.css`，组件、材质与两套体系切换见 `http://127.0.0.1:5176/design-system.html`。
 
 ## 运行
 
@@ -32,13 +34,13 @@ pnpm report     # 根据 docs/scores.json 生成 docs/acceptance-report.md
 pnpm test:e2e:install    # 首次安装 Playwright Chromium
 pnpm test:e2e:smoke      # 3 条冒烟（离线 Mock，不需要 Key）
 pnpm test:e2e:critical   # PR 门禁：冒烟 + @p0，共 9 条
-pnpm test:e2e            # 全量 35 条（桌面 + 移动）
+pnpm test:e2e            # 全量 45 条（桌面 + 移动）
 pnpm test:e2e:preview    # 先构建，再对生产预览跑全量
 ```
 
 ## 自动化测试（Playwright E2E）
 
-以 Playwright 覆盖“输入 → 优化 → 结果 → 历史”闭环，共 35 条：冒烟 3、关键业务 9、回归 23；桌面 1440×900 与移动 390×844 两个项目。
+以 Playwright 覆盖“输入 → 优化 → 结果 → 历史”闭环，共 45 条：冒烟 3、关键业务 10、回归 32；桌面 1440×900 与移动 390×844 两个项目。
 
 - 全部走本地 Mock 或路由拦截，不读取真实 API Key、不请求 DeepSeek、不产生费用。
 - CI 见 `.github/workflows/e2e.yml`：PR 跑 9 条 critical，master 与每日 02:00（北京时间）跑全量，产物保留 14 天。
@@ -50,8 +52,8 @@ pnpm test:e2e:preview    # 先构建，再对生产预览跑全量
 1. 右上角状态胶囊或齿轮打开设置。
 2. 选择 `DeepSeek-Flash` 并填写 API Key（可勾选“记住 Key”），或选择“离线 Mock”免 Key 演示。
 3. 可选开启“深度思考”（更慢；开启后结果区出现思考过程，并随历史保存）；也可填写“所在地”（用于 `latest_reminder` 用户元信息，可留空）。
-4. 左侧顶部先选「表达优化」或「任务优化」，粘贴提示词，点击“优化”或按 `⌘/Ctrl + Enter`；右侧查看结果、复制、展开思考过程；成功结果自动写入历史，并标注所用版本。
-5. 顶栏切换主题/语言；移动端在设置里切换。历史在桌面右侧，平板/手机点顶栏历史图标打开。
+4. 左侧顶部先选「表达优化」或「任务优化」，粘贴提示词，点击“优化”或按 `⌘/Ctrl + Enter`；右侧实时流出思考过程与优化稿（可在 Markdown 预览与原始文本间切换），完成后可复制、展开折叠的思考过程；成功结果自动写入历史，并标注所用版本。
+5. 顶栏切换设计系统（宽屏）、主题/语言；移动端在设置里切换。历史在桌面右侧，平板/手机点顶栏历史图标打开。
 
 Mock 输出是本地合成结果，界面会以“离线 Mock”标识，不会伪装成真实模型结果。
 
@@ -130,7 +132,7 @@ $env:DEEPSEEK_API_KEY="sk-..."; pnpm verify
 - API Key 只保存在本机浏览器 IndexedDB 的 `settings` 中；不加密；UI 明确提示。关闭“记住 Key”时删除已存 Key。
 - 唯一外部请求是 `https://api.deepseek.com/chat/completions`；请求包含你的提示词与 `latest_reminder` 用户元信息（日期、星期、所在地、平台、语言；所在地可在设置中留空），无分析脚本、无 CDN、无第三方字体。
 - 前端直连 DeepSeek 依赖其 CORS 支持；已实测可用。若未来公网部署，需要额外加 HTTPS、CSP（`connect-src` 仅 DeepSeek）、隐私说明与零第三方脚本；本 MVP 不做。
-- 不做流式输出、Markdown 渲染、历史搜索/导出、提示词编辑、公网部署。
+- 不做历史搜索/导出、提示词编辑、公网部署；结果区支持 Markdown 预览与原文切换，复制始终得到原文。
 
 ## 文档
 

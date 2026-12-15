@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**炼词** 是一个本地优先的提示词优化器：输入原始提示词，按「表达优化」或「任务优化」调用 DeepSeek-Flash 优化，左右对照原稿与优化稿，成功结果写入浏览器 IndexedDB。纯前端 Vue 3 + Vite + TypeScript，无后端、无账号、无公网部署。仓库没有单元测试或 lint；UI 由 Playwright E2E 与 GitHub Actions 守护，提示词质量证据由 `scripts/` 与 `docs/` 维护。范围锁定在单页优化闭环：流式输出、Markdown 渲染、历史搜索/导出/编辑/重跑、公网部署都在范围外。
+**炼词** 是一个本地优先的提示词优化器：输入原始提示词，按「表达优化」或「任务优化」调用 DeepSeek-Flash 优化（SSE 流式），左右对照原稿与优化稿，结果可在 Markdown 预览与原文间切换，成功结果写入浏览器 IndexedDB。纯前端 Vue 3 + Vite + TypeScript，无后端、无账号、无公网部署。仓库没有单元测试或 lint；UI 由 Playwright E2E 与 GitHub Actions 守护，提示词质量证据由 `scripts/` 与 `docs/` 维护。范围锁定在单页优化闭环：历史搜索/导出/编辑/重跑、公网部署都在范围外。
 
 ## 命令
 
@@ -18,7 +18,7 @@ pnpm report             # docs/scores.json + verify-results.json → 验收报�
 pnpm typecheck:e2e      # E2E 代码类型检查
 pnpm test:e2e:install   # 首次安装 Playwright Chromium
 pnpm test:e2e:critical  # PR 门禁：@smoke + @p0（9 条）
-pnpm test:e2e           # 全量 35 条；preview 用 pnpm test:e2e:preview
+pnpm test:e2e           # 全量 45 条；preview 用 pnpm test:e2e:preview
 ```
 
 Node 22.12+ / pnpm 10。改完至少让 `pnpm build` 通过；UI 或流程改动加跑
@@ -37,7 +37,7 @@ Node 22.12+ / pnpm 10。改完至少让 `pnpm build` 通过；UI 或流程改动
 2. **用户输入只进 `<task_data>`。** system prompt 和「重要说明」是 App 控制的静态文本，不拼接用户输入；信封统一由 `buildOptimizerUserContent()` 组装。
 3. **`latest_reminder` 紧贴 user 消息之前**，格式为 `日期,星期,所在地,平台,语言`。所在地只取设置值；留空就留空，不猜。
 4. **界面文案中英双语。** 每个 key 同时写进 `src/i18n/zh-CN.ts` 与 `en.ts`，组件里用 `t()`；语言切换器里的「中 / EN」「中文」是仅有的例外。
-5. **颜色只走 token。** SFC 里写 `var(--…)`，不写裸 hex；暗色是默认签名，亮色是骨白变体。新样式从 `DESIGN.md` 的色彩、宋体品牌与标题、印记 + 缝合线、克制密度里取。主题键 `proof.theme` 在 `index.html` 首屏脚本和 `useTheme.ts` 各读一份，改键或默认值要两边同步。
+5. **颜色只走 token。** SFC 里写 `var(--…)`，不写裸 hex；两套设计系统 FOLK TABOO（默认）与 UNCANNY 由根节点 `data-system` 切换，明暗由 `data-theme` 切换。组件只消费 semantic / atmosphere / signature / component 层，不直接读 `--folk-*` 或 `--uncanny-*` 原始值。`proof.system` 与 `proof.theme` 在 `index.html` 首屏脚本和 `useTheme.ts` 各读一份，改键或默认值要两边同步。
 6. **历史只存成功结果。** API Key 只在「记住 Key」开启时明文存 IndexedDB。改 Dexie schema 必须新增 version 并写 `upgrade`，已发布的版本定义保持不动。
 7. **只有一个外部请求**：`https://api.deepseek.com/chat/completions`。不加统计、CDN、第三方字体；API Key 不进代码、日志、文档、报告或提交。
 8. **依赖保持精简。** 不引入路由、状态库、UI 组件库；新增运行时依赖先问。

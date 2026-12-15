@@ -1,3 +1,9 @@
+/* ==========================================================================
+   Base layer — shared by FOLK TABOO and UNCANNY
+   Browser surfaces are part of the design: selection, caret, scrollbars,
+   focus, checkboxes and numerals are themed from the same palette.
+   ========================================================================== */
+
 *,
 *::before,
 *::after {
@@ -12,15 +18,16 @@ body,
 
 html {
   background: var(--bg);
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text-primary);
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.55;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -50,12 +57,23 @@ button:disabled {
   cursor: not-allowed;
 }
 
+input,
+textarea,
+select {
+  caret-color: var(--input-caret);
+}
+
+input[type='checkbox'] {
+  accent-color: var(--brand);
+}
+
 svg {
   display: block;
 }
 
 ::selection {
   background: var(--selection-bg);
+  color: var(--text-primary);
 }
 
 :focus-visible {
@@ -73,19 +91,39 @@ body:has(dialog[open]) {
 }
 
 *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
 }
 
 *::-webkit-scrollbar-thumb {
   background: var(--border-strong);
-  border: 3px solid transparent;
-  border-radius: 999px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-full);
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
   background-clip: content-box;
 }
 
 *::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   Atmosphere overlay
+   A single fixed layer for effects that must not disturb text flow. FOLK
+   TABOO leaves it empty; UNCANNY draws a barely-there scanline here.
+   -------------------------------------------------------------------------- */
+
+.atmos-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 52;
+  background-image: var(--atmos-scanline);
+  opacity: var(--atmos-scanline-opacity);
+  pointer-events: none;
 }
 
 .sr-only {
@@ -100,94 +138,112 @@ body:has(dialog[open]) {
   border: 0;
 }
 
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   height: 36px;
-  padding: 0 14px;
+  padding: 0 15px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 500;
+  color: var(--button-ghost-text);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   transition:
     background-color var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
+    color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0.5px);
 }
 
 .btn-primary {
-  background: var(--action-primary-bg);
-  color: var(--action-primary-text);
-  font-weight: 600;
+  border-color: var(--button-primary-border);
+  background: var(--button-primary-sheen), var(--button-primary-bg);
+  color: var(--button-primary-text);
+  box-shadow: var(--button-primary-keyline), var(--button-primary-drop);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--action-primary-bg-hover);
+  background: var(--button-primary-sheen-hover), var(--button-primary-bg-hover);
 }
 
 .btn-primary:active:not(:disabled) {
-  background: var(--action-primary-bg-active);
+  background: var(--button-primary-bg-active);
 }
 
 .btn-primary:disabled {
-  border-color: var(--action-primary-disabled-border);
-  background: var(--action-primary-disabled-bg);
-  color: var(--action-primary-disabled-text);
+  border-color: var(--button-primary-disabled-border);
+  background: var(--button-primary-disabled-bg);
+  color: var(--button-primary-disabled-text);
+  box-shadow: none;
 }
 
 .btn-secondary {
-  border-color: var(--action-secondary-border);
-  color: var(--action-secondary-text);
+  border-color: var(--button-secondary-border);
+  background: var(--button-secondary-bg);
+  color: var(--button-secondary-text);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  border-color: var(--border-strong);
+  border-color: var(--button-secondary-hover-border);
+  background: var(--button-secondary-hover-bg);
   color: var(--text-primary);
 }
 
 .btn-ghost {
-  color: var(--text-secondary);
+  color: var(--button-ghost-text);
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: var(--interactive-hover);
+  background: var(--button-ghost-hover-bg);
   color: var(--text-primary);
 }
 
 .btn-danger {
-  background: var(--action-danger-bg);
-  color: var(--action-danger-text);
+  border-color: var(--button-danger-border);
+  background: var(--button-danger-bg);
+  color: var(--button-danger-text);
   font-weight: 600;
+  box-shadow: var(--button-danger-keyline);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: var(--action-danger-bg-hover);
+  background: var(--button-danger-bg-hover);
 }
 
 .btn-danger:active:not(:disabled) {
-  background: var(--action-danger-bg-active);
+  background: var(--button-danger-bg-active);
 }
 
 .btn-danger:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
 }
 
 .btn-lg {
   height: 44px;
-  padding: 0 22px;
-  font-size: 13px;
+  padding: 0 24px;
+  font-size: var(--text-ui);
+  letter-spacing: 0.02em;
 }
 
 .btn-sm {
   height: 32px;
-  padding: 0 10px;
-  font-size: 12px;
+  padding: 0 11px;
+  font-size: var(--text-xs);
 }
 
 .icon-btn {
@@ -202,16 +258,23 @@ body:has(dialog[open]) {
   color: var(--text-secondary);
   transition:
     background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease);
 }
 
 .icon-btn:hover:not(:disabled) {
+  border-color: var(--border-hairline);
   background: var(--interactive-hover);
   color: var(--text-primary);
 }
 
+.icon-btn:active:not(:disabled) {
+  background: var(--interactive-active);
+}
+
 .icon-btn:disabled {
-  opacity: 0.35;
+  color: var(--text-disabled);
+  opacity: 0.55;
 }
 
 .text-btn {
@@ -221,19 +284,21 @@ body:has(dialog[open]) {
   height: 28px;
   padding: 0 8px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
+  font-size: var(--text-2xs);
+  letter-spacing: 0.1em;
   transition:
     border-color var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
+    color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
 }
 
 .text-btn:hover {
   border-color: var(--border-strong);
+  background: var(--interactive-hover);
   color: var(--text-primary);
 }
 
@@ -243,29 +308,167 @@ body:has(dialog[open]) {
   border: 0;
   background: none;
   color: var(--link);
-  font-size: 12px;
+  font-size: var(--text-sm);
   text-decoration: underline;
+  text-decoration-color: var(--border-brand);
   text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  transition: color var(--dur-fast) var(--ease);
+  text-underline-offset: 4px;
+  transition:
+    color var(--dur-fast) var(--ease),
+    text-decoration-color var(--dur-fast) var(--ease);
 }
 
 .link-btn:hover {
   color: var(--link-hover);
+  text-decoration-color: var(--link-hover);
 }
+
+/* --------------------------------------------------------------------------
+   Pane head — the three columns share one band, so the workspace reads as a
+   spread of one ledger rather than three stacked cards. The band's bottom
+   rule is the same hairline used inside the panes.
+   -------------------------------------------------------------------------- */
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--layout-head-h);
+  padding: 0 var(--layout-pane-pad);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.pane-title {
+  position: relative;
+  margin: 0;
+  padding-left: 12px;
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-body);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.pane-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 12px;
+  margin-top: -6px;
+  background: var(--brand);
+  opacity: 0.78;
+}
+
+.pane-count {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .pane-head {
+    min-height: var(--layout-head-h-mobile);
+    padding: 0 var(--layout-pane-pad-mobile);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Badges — 朱砂批注. Semantic, never decorative.
+   -------------------------------------------------------------------------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--badge-sealed-border);
+  border-radius: var(--radius-xs);
+  background: var(--badge-sealed-bg);
+  color: var(--badge-sealed-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.badge::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+}
+
+.badge-taboo {
+  border-color: var(--badge-taboo-border);
+  background: var(--badge-taboo-bg);
+  color: var(--badge-taboo-text);
+}
+
+.badge-warning {
+  border-color: var(--badge-warning-border);
+  background: var(--badge-warning-bg);
+  color: var(--badge-warning-text);
+}
+
+.badge-ok {
+  border-color: var(--badge-ok-border);
+  background: var(--badge-ok-bg);
+  color: var(--badge-ok-text);
+}
+
+.badge-pending {
+  border-color: var(--badge-pending-border);
+  background: var(--badge-pending-bg);
+  color: var(--badge-pending-text);
+}
+
+/* --------------------------------------------------------------------------
+   Loading — 墨迹渐显
+   -------------------------------------------------------------------------- */
 
 .spinner {
-  width: 12px;
-  height: 12px;
-  border: 1.5px solid var(--border-strong);
-  border-top-color: var(--brand-text);
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border: 0;
   border-radius: 50%;
-  animation: spin 900ms linear infinite;
+  background: var(--brand);
+  box-shadow: 0 0 0 4px var(--brand-soft);
+  animation: ink-breathe 1.9s var(--ease-ink) infinite;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+@keyframes ink-breathe {
+  0%,
+  100% {
+    opacity: 0.42;
+    box-shadow: 0 0 0 2px var(--brand-soft);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 0 6px var(--brand-soft);
+  }
+}
+
+@keyframes ink-pulse {
+  0%,
+  100% {
+    opacity: 0.38;
+  }
+  50% {
+    opacity: 0.82;
   }
 }
 

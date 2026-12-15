@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T13:30:00+08:00",
+  "title": "Design System: 炼词 / FOLK TABOO",
+  "extensions": {
+    "colorMeta": {
+      "ink-night": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#151210",
+        "tonalRamp": [
+          "#0B0908",
+          "#151210",
+          "#1D1815",
+          "#241C18",
+          "#30251F",
+          "#49362B",
+          "#69503D",
+          "#8D795C"
+        ]
+      },
+      "paper-old": {
+        "role": "secondary",
+        "displayName": "Aged Paper",
+        "canonical": "#B9A47C",
+        "tonalRamp": [
+          "#3A3024",
+          "#5B4C38",
+          "#7A674C",
+          "#8D795C",
+          "#A08C73",
+          "#B9A47C",
+          "#D9CBB0",
+          "#F0E3CA"
+        ]
+      },
+      "cinnabar": {
+        "role": "primary",
+        "displayName": "Cinnabar Seal",
+        "canonical": "#963F32",
+        "tonalRamp": [
+          "#2C1613",
+          "#592A28",
+          "#6E2C24",
+          "#7C2E24",
+          "#963F32",
+          "#AD5141",
+          "#C07867",
+          "#F0E3CA"
+        ]
+      },
+      "bone-white": {
+        "role": "neutral",
+        "displayName": "Bone White",
+        "canonical": "#D9CBB0",
+        "tonalRamp": [
+          "#302B22",
+          "#4F4738",
+          "#6F6552",
+          "#8D8069",
+          "#B9A47C",
+          "#C7B89C",
+          "#D9CBB0",
+          "#F0E3CA"
+        ]
+      },
+      "candle-glow": {
+        "role": "tertiary",
+        "displayName": "Candle Glow",
+        "canonical": "#BE8241",
+        "tonalRamp": [
+          "#2A2013",
+          "#553F1D",
+          "#725628",
+          "#8A5A2B",
+          "#BE8241",
+          "#D8A15D",
+          "#E8C18C",
+          "#F5E4C4"
+        ]
+      },
+      "moss": {
+        "role": "neutral",
+        "displayName": "Dry Moss",
+        "canonical": "#65765B",
+        "tonalRamp": [
+          "#20281D",
+          "#34412D",
+          "#4A5A42",
+          "#65765B",
+          "#7F9074",
+          "#8C9D7E",
+          "#AEBBA0",
+          "#D7DECF"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Archive Display",
+        "purpose": "Brand, page titles, section titles, archive names."
+      },
+      "body": {
+        "displayName": "Working Body",
+        "purpose": "Body copy, controls, long-form result text."
+      },
+      "label": {
+        "displayName": "Registry Mono",
+        "purpose": "Numbers, timestamps, API keys, status labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "dialog",
+        "value": "0 28px 80px rgb(0 0 0 / 0.68), 0 2px 0 rgb(240 227 202 / 0.03) inset",
+        "purpose": "Only for modal overlays and panels that leave the page plane."
+      },
+      {
+        "name": "mobile-bar",
+        "value": "0 -18px 42px rgb(0 0 0 / 0.28)",
+        "purpose": "Fixed mobile action bar."
+      },
+      {
+        "name": "panel-inset",
+        "value": "0 1px 0 rgb(240 227 202 / 0.025) inset",
+        "purpose": "Subtle seam highlight on dark panel head."
+      }
+    ],
+    "motion": [
+      {
+        "name": "fast",
+        "value": "150ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Hover, focus, press feedback."
+      },
+      {
+        "name": "base",
+        "value": "200ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "State changes and small overlays."
+      },
+      {
+        "name": "slow",
+        "value": "240ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Drawer, seal stamp, binding line."
+      },
+      {
+        "name": "ink",
+        "value": "800ms / 1900ms loop cubic-bezier(0.16, 0.84, 0.28, 1)",
+        "purpose": "Ink-wash loading only."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "history-rail",
+        "value": "1280px"
+      },
+      {
+        "name": "mobile",
+        "value": "767px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A cinnabar seal pressed onto the page; the one primary action in a view.",
+      "html": "<button class=\"ds-btn-primary\">优化</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 15px; border: 1px solid var(--button-primary-border); border-radius: 4px; background: var(--button-primary-sheen), var(--button-primary-bg); color: var(--button-primary-text); font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; box-shadow: var(--button-primary-keyline), var(--button-primary-drop); cursor: pointer; transition: background-color 150ms var(--ease), border-color 150ms var(--ease); } .ds-btn-primary:hover { background: var(--button-primary-sheen-hover), var(--button-primary-bg-hover); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; } .ds-btn-primary:disabled { border-color: var(--button-primary-disabled-border); background: var(--button-primary-disabled-bg); color: var(--button-primary-disabled-text); box-shadow: none; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet archive action that does not compete with the primary seal.",
+      "html": "<button class=\"ds-btn-secondary\">查看档案</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 15px; border: 1px solid var(--button-secondary-border); border-radius: 4px; background: var(--button-secondary-bg); color: var(--button-secondary-text); font-family: var(--font-body); font-size: 12px; font-weight: 600; box-shadow: var(--shadow-sm); cursor: pointer; transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease); } .ds-btn-secondary:hover { border-color: var(--button-secondary-hover-border); background: var(--button-secondary-hover-bg); color: var(--text-primary); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Deep cinnabar for irreversible actions only.",
+      "html": "<button class=\"ds-btn-danger\">清空</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 15px; border: 1px solid var(--button-danger-border); border-radius: 4px; background: var(--button-danger-bg); color: var(--button-danger-text); font-family: var(--font-body); font-size: 12px; font-weight: 600; box-shadow: var(--button-danger-keyline); cursor: pointer; } .ds-btn-danger:hover { background: var(--button-danger-bg-hover); } .ds-btn-danger:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "Record Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A dark record field with a dry-ink border and warm focus. No texture inside.",
+      "html": "<input class=\"ds-input\" placeholder=\"粘贴你想优化的提示词…\" />",
+      "css": ".ds-input { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--input-border); border-radius: 4px; background: var(--input-bg); color: var(--input-text); caret-color: var(--input-caret); font-family: var(--font-body); font-size: 12px; box-shadow: var(--input-inset-shadow); transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease); } .ds-input::placeholder { color: var(--input-placeholder); } .ds-input:hover { border-color: var(--input-border-hover); } .ds-input:focus { outline: none; border-color: var(--input-border-focus); box-shadow: var(--input-inset-shadow-soft), 0 0 0 2px var(--input-ring); } .ds-input:disabled { color: var(--text-disabled); opacity: 0.65; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "A small cinnabar annotation; semantic status must never be decorative.",
+      "html": "<span class=\"ds-badge ds-badge-taboo\">禁忌</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 6px; border: 1px solid var(--badge-taboo-border); border-radius: 2px; background: var(--badge-taboo-bg); color: var(--badge-taboo-text); font-family: var(--font-mono); font-size: 10px; font-weight: 500; line-height: 1; letter-spacing: 0.02em; white-space: nowrap; } .ds-badge::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.85; }"
+    },
+    {
+      "name": "Archive Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A file wrapper with an index, a seal, and one cinnabar annotation. Only archive semantics earn the paper wash.",
+      "html": "<article class=\"ds-card\"><header><span>卷 · 0031</span><span class=\"ds-card-status\">已封存</span></header><h4>道歉邮件 · 客户交付</h4><p>语气诚恳、篇幅克制，末尾保留补偿方案。</p><footer><span>2026-12-14 12:33</span><span class=\"ds-card-mark\">◫</span></footer></article>",
+      "css": ".ds-card { padding: 15px; border: 1px solid var(--card-border-emphasis); border-radius: 2px; background: linear-gradient(180deg, rgb(185 164 124 / 0.035), transparent 55%), var(--card-bg); } .ds-card header, .ds-card footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--text-muted); font-family: var(--font-mono); font-size: 9px; } .ds-card header { padding-bottom: 10px; border-bottom: 1px solid var(--border-hairline); } .ds-card-status { padding: 1px 5px; border: 1px solid var(--badge-taboo-border); border-radius: 2px; color: var(--badge-taboo-text); } .ds-card h4 { margin: 15px 0 6px; color: var(--text-primary); font-family: var(--font-heading); font-size: 17px; font-weight: 600; letter-spacing: 0.04em; } .ds-card p { margin: 0 0 17px; color: var(--text-muted); font-size: 12px; line-height: 1.7; } .ds-card footer { padding-top: 10px; border-top: 1px solid var(--border-hairline); } .ds-card-mark { display: inline-flex; color: var(--folk-seal-ink); }"
+    },
+    {
+      "name": "Archive Tabs",
+      "kind": "nav",
+      "refersTo": "tabs",
+      "description": "A simple text tab set; the active tab is a bone-white label over a 1px cinnabar rule.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab ds-tab-active\" role=\"tab\" aria-selected=\"true\">预览</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">原文</button></div>",
+      "css": ".ds-tabs { display: flex; align-items: flex-end; border-bottom: 1px solid var(--tabs-rule); } .ds-tab { position: relative; height: 28px; padding: 0 2px 8px; border: 0; background: transparent; color: var(--tabs-text); font-family: var(--font-body); font-size: 11px; font-weight: 500; cursor: pointer; } .ds-tab + .ds-tab { margin-left: 16px; } .ds-tab-active { color: var(--tabs-text-active); } .ds-tab-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--tabs-indicator); }"
+    },
+    {
+      "name": "Sealed Dialog",
+      "kind": "custom",
+      "refersTo": "dialog",
+      "description": "A sealed document: drawer or centered confirmation with one cinnabar top rule and a low scrim.",
+      "html": "<div class=\"ds-sealed-dialog\" role=\"dialog\" aria-modal=\"true\"><header><h2>清空全部历史？</h2><button aria-label=\"关闭\">×</button></header><p>这会删除本机保存的所有优化记录，无法撤销。</p><footer><button class=\"ds-btn-secondary\">取消</button><button class=\"ds-btn-danger\">清空</button></footer></div>",
+      "css": ".ds-sealed-dialog { width: 412px; max-width: calc(100vw - 32px); padding: 25px 24px 21px; border: 1px solid var(--dialog-border); border-top-color: var(--brand); border-radius: 2px; background: var(--dialog-bg); color: var(--text-primary); box-shadow: var(--dialog-shadow); font-family: var(--font-body); } .ds-sealed-dialog header { display: flex; justify-content: space-between; gap: 12px; } .ds-sealed-dialog h2 { margin: 0; color: var(--text-primary); font-family: var(--font-heading); font-size: 20px; font-weight: 600; letter-spacing: 0.045em; } .ds-sealed-dialog header button { border: 0; background: transparent; color: var(--text-muted); font-size: 18px; cursor: pointer; } .ds-sealed-dialog p { margin: 10px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.72; } .ds-sealed-dialog footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; padding-top: 15px; border-top: 1px solid var(--border-hairline); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Sealed Folk-Taboo Ledger",
+    "overview": "炼词 is a local-first prompt refiner presented as a sealed folk-taboo ledger. Dark ink and aged wood carry the workspace; old paper and bone white carry information; one cinnabar seal marks the few actions and states that must be remembered. Songti appears only in display roles, while body copy, controls, and data stay sans and mono for modern working clarity. Materials are local, low-contrast, and always behind the information: paper grain, a dark wood top bar, an ink-wash vignette, and a stitched binding line.",
+    "keyCharacteristics": [
+      "Ink-black ground with four tonal layers instead of card shadows",
+      "Cinnabar used for primary actions, current records, seals, and dangerous states only",
+      "Songti display type with sans-serif working UI and mono registry details",
+      "Low-opacity local paper and wood textures; no network fonts or images",
+      "Seal stamp plus binding line as the signature interaction",
+      "Restrained motion: 150–240ms, with slow ink loading only"
+    ],
+    "rules": [
+      {
+        "name": "The One Seal Rule",
+        "body": "Cinnabar is an event, not a surface. It belongs to the primary action, the current record, the seal, and danger. It never becomes a large background or a decorative wash.",
+        "section": "colors"
+      },
+      {
+        "name": "The Working Type Rule",
+        "body": "Songti is for display and archive names. Body, controls, buttons, and data stay sans; numbers, times, and keys use mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Behind-The-Text Rule",
+        "body": "Grain, wood, ink wash, and candle glow stay behind information. Inputs, result text, and controls never receive a texture overlay.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Sealed Ledger Rule",
+        "body": "Depth comes from four ink layers and 1px rules. Shadows are reserved for overlays that leave the page plane.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use semantic/component tokens rather than raw hex in SFC styles.",
+      "Do keep body and placeholder text at 4.5:1 or better in both themes.",
+      "Do use the 16px/22px broken-square seal for brand, result, and confirmation marks.",
+      "Do use Songti for titles and archive names only.",
+      "Do keep the result proof margin and numbered history records.",
+      "Do preserve focus rings, disabled states, and reduced-motion behavior."
+    ],
+    "donts": [
+      "Don't use large areas of saturated cinnabar or a red-on-black horror-poster contrast.",
+      "Don't paste talismans, bagua, skulls, ghosts, lanterns, or calligraphy wallpaper into the UI.",
+      "Don't load network fonts, third-party scripts, or remote images.",
+      "Don't use glassmorphism, neon glow, gradient text, or hard offset shadows.",
+      "Don't put textures over form fields, result copy, or controls.",
+      "Don't change business status meanings to fit the palette.",
+      "Don't turn every page into the same archive-card grid."
+    ]
+  }
+}

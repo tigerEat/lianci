@@ -5,7 +5,7 @@
 > 关联：[PRODUCT.md](../PRODUCT.md)、[docs/wireframe.html](wireframe.html)、[DESIGN.md](../DESIGN.md)、[README.md](../README.md)
 > 用途：开发前的应用架构与 UI 方案；实现见 README 与 DESIGN.md。
 >
-> **2026-12-02 第二次视觉更新**：视觉系统已由“暖纸校样台”替换为“僵尸绿 / 东方幽冥”。第 6–8 节的旧视觉记录保留作决策历史；实际 token、色彩体系与实现以 [DESIGN.md](../DESIGN.md) 为准。
+> **2026-12-14 视觉更新（两套体系）**：默认视觉系统由“僵尸绿 / 东方幽冥”替换为 FOLK TABOO / 中式民俗禁忌；同日新增可切换的第二套体系 UNCANNY / 诡异感。根节点 `data-system`（`folk | uncanny`）切换体系，`data-theme`（`dark | light`）切换明暗，两套共用同一组件与语义 token 词汇。第 6–8 节的旧视觉记录保留作决策历史；实际 token、色彩体系与实现以 [DESIGN.md](../DESIGN.md) 为准。
 >
 > **2026-12-03 测试更新**：测试集已扩展为 30 个中文案例；两次基线分别为 20/30（加权 84.73）和 19/30（加权 84.23），关键缺陷均为 6 个，验收未通过；见 [test-cases.md](test-cases.md)、[acceptance-report.md](acceptance-report.md) 与 [stability-report.md](stability-report.md)。本文第 11 节的 10 例骨架保留为历史设计记录。
 >
@@ -29,15 +29,15 @@
 | 技术栈 | Vue 3 + Vite + TypeScript；不引 UI 组件库、Vue Router、Pinia |
 | 本地存储 | Dexie 4.4.7；库 `prompt-optimizer` v2；`history` + `settings` 两个 store |
 | API Key | 存 IndexedDB 的 `settings`；“记住 Key”默认开，关闭即删除；UI 注明仅本机、不加密 |
-| 模型 | `deepseek-flash`；非流式；深度思考默认关；思考内容展示并写入历史 |
+| 模型 | `deepseek-flash`；SSE 流式（思考与结果逐块呈现）；深度思考默认关；思考内容展示并写入历史 |
 | 界面结构 | 单页三区：输入 \| 结果 \| 历史；设置抽屉；确认对话框 |
-| 结果渲染 | 纯文本 `pre-wrap`，不渲染 Markdown；复制得到原文 |
+| 结果渲染 | markdown-it 解析 Markdown 为 Vue 节点（不渲染原始 HTML、不加载远程图片），Shiki 为代码块做语法高亮并按语言标注、逐块复制；代码块保留完整源码（含不同长度围栏嵌套），复制的是围栏之间的代码行（不含闭合围栏前的换行）并保留原文档换行符，流式未闭合围栏不破坏结构；与原文 `pre-wrap` 双视图切换，顶层复制始终得到原文 |
 | 历史记录 | 只存成功结果；`before / after / reasoning?`；点击回填；删除、清空；无搜索、导出、编辑 |
-| 主题 | 暗色（默认）/ 亮色（尸白·符纸）/ 跟随系统；localStorage；首屏内联脚本防闪烁 |
+| 主题 | 设计系统：FOLK TABOO（默认）/ UNCANNY；明暗：暗色（默认）/ 亮色 / 跟随系统；localStorage；首屏内联脚本防闪烁 |
 | 国际化 | vue-i18n；默认跟随浏览器；中 / 英；localStorage |
 | 错误处理 | 结果区内联展示；401/402/429/超时/网络/空结果等映射；60s / 300s 超时；可取消；不自动重试 |
 | 自定义提示词 | 双模式：表达优化（v4 被测对象）+ 任务优化（2026-12-06 接入）；两个系统提示词都在 `src/prompts/optimizer.ts`；App 与验证脚本共用表达版 |
-| 品牌与方向 | 炼词；僵尸绿 / 东方幽冥：墨绿黑底、苔绿动作、骨白文字、朱砂印记、缝合线；暗色默认 |
+| 品牌与方向 | 炼词；FOLK TABOO / 中式民俗禁忌（默认）与 UNCANNY / 诡异感两套可切换体系，共用语义 token；暗色默认 |
 | 交付 | 本地 `pnpm dev` 验收 + 静态构建；不公网部署；设计文档先行 |
 
 ---
@@ -55,7 +55,7 @@ MVP 的成功标准：
 5. 测试用例有可执行的验证脚本与可复核的报告；不伪造通过率。
 6. 首屏无需教程即可看懂：左边写，右边炼，历史在侧边。
 
-**非目标**（本 MVP 不做）：账号与云同步、公网部署、流式输出、Markdown 渲染、历史搜索/导出/重跑、多模型对比、提示词版本管理、团队协作。
+**非目标**（本 MVP 不做）：账号与云同步、公网部署、历史搜索/导出/重跑、多模型对比、提示词版本管理、团队协作。
 
 ---
 
@@ -77,7 +77,7 @@ MVP 的成功标准：
 | --- | --- | --- |
 | A. 顶栏 | 定位、全局状态、全局切换 | 品牌、模型状态、历史入口（平板/手机）、主题、语言、设置 |
 | B. 输入区 | 接收原稿 | 标题、字数、textarea、示例、清空、优化按钮 |
-| C. 结果区 | 展示结果 | 标题、模型/时间、复制、空/加载/成功/错误、思考过程、保存状态 |
+| C. 结果区 | 展示结果 | 标题、模型/时间、预览/原文切换、复制、空/加载/成功/错误、思考过程、保存状态 |
 | D. 历史区 | 回看与复用 | 列表、条目、删除、清空、空态 |
 | E. 设置抽屉 | 模型与 Key | 模型、API Key、记住 Key、深度思考、所在地、系统提示词预览、保存/取消 |
 | F. 确认对话框 | 保护破坏性操作 | 清空全部历史 |
@@ -140,6 +140,8 @@ MVP 的成功标准：
 - 单条删除：条目右侧图标按钮，悬停/聚焦可见；触屏常驻。不弹确认。
 - 清空全部：底部文字按钮 → 确认对话框；确认后清空 store，当前结果区保留但不显示“已保存”。
 - 空态：一行说明“每次成功的优化都会保存在这里”，不放插画。
+- 列表窗口化：只渲染可视区附近的行（`useVirtualList`，上下各 4 行 overscan），滚动条总高由上下占位块补足，历史条数增长不再增加 DOM 节点数与交互耗时。
+- 行高：以 84px 为下限，实际高度由首行实测校准；`.history-item` 只设 `min-height`、不裁剪，字体放大或内容变高时行随之增高，不会遮住原稿文字。元信息（时间/模型/模式/思考标记）固定单行，空间不足时只让模型标签省略，避免换行顶掉正文。
 
 ### 4.6 清空确认对话框
 
@@ -243,7 +245,7 @@ hover、focus-visible、active、disabled、selected、loading、error、success
 | `OptimizeBar` | 主按钮 + 快捷键 + 提示 | 可用、禁用、加载中、无 Key |
 | `ResultPane` | 校样展示 | 空、加载、成功、错误、截断、Mock |
 | `ProofMargin` | 校样边距 + 注册标记 | 静态、成功入场、错误隐藏（减少动效） |
-| `ReasoningPanel` | 思考过程折叠 | 折叠、展开、长文滚动；仅思考开启时有 |
+| `ReasoningPanel` | 思考过程折叠 | 折叠、展开、长文随结果区滚动；仅思考开启时有 |
 | `HistoryPanel` | 历史列表 | 空、有数据、当前项、删除悬停 |
 | `SettingsDialog` | 模型 / Key / 思考 / 所在地 / 提示词预览 | 草稿、已保存、Key 已存在、Mock |
 | `ConfirmDialog` | 清空确认 | 默认焦点取消、危险操作 |
@@ -315,9 +317,10 @@ prompt-optimizer/
 ```
 用户输入 ─► PromptInput ─► App.vue 状态
                               │
-                 useOptimizer ├─► provider.optimize({ prompt, apiKey, thinking }, signal)
-                              │        ├─ DeepSeekProvider ─► api.deepseek.com
-                              │        └─ MockProvider（本地合成）
+                 useOptimizer ├─► provider.optimize({ prompt, apiKey, thinking, onDelta }, signal)
+                              │        ├─ DeepSeekProvider ─► api.deepseek.com（SSE）
+                              │        └─ MockProvider（本地合成，逐块回放）
+                              │        └─ onDelta ─► liveReasoning / liveText ─► 结果区流式区
                               │
                               ├─ 成功 ─► 结果状态 + useHistory.add(entry) ─► Dexie
                               ├─ 失败 ─► 映射错误（不写历史）
@@ -327,11 +330,18 @@ prompt-optimizer/
 主题/语言 ─► localStorage（同步）
 ```
 
+流式期间 `phase` 保持 `loading`：`onDelta` 送来的增量写入 `liveReasoning` / `liveText`，结果区实时渲染“思考过程”与正文；`finish_reason` 到达后才切换为 `success`、清空 live 状态并写历史。
+
 ### 9.4 Provider 接口
 
 ```ts
 export type ProviderId = 'deepseek-flash' | 'mock';
 export type ModelId = 'deepseek-flash' | 'mock';
+
+export interface StreamDelta {
+  text?: string;      // 优化稿的增量
+  reasoning?: string; // 思考过程的增量
+}
 
 export interface OptimizeInput {
   prompt: string;
@@ -339,6 +349,7 @@ export interface OptimizeInput {
   thinking: boolean;
   locale: 'zh-CN' | 'en'; // latest_reminder 的 language 字段
   location?: string;      // latest_reminder 的 location 字段；可空
+  onDelta?: (delta: StreamDelta) => void; // 流式增量；忽略即退化为一次性返回
 }
 
 export interface OptimizeResult {
@@ -355,7 +366,7 @@ export interface ModelProvider {
 }
 ```
 
-注册表 `providers/registry.ts` 暴露 `providers: ModelProvider[]` 与 `getProvider(id)`；UI 只依赖接口，不依赖 DeepSeek 细节。新增模型 = 新增一个 provider 文件 + 注册一行。
+注册表 `providers/registry.ts` 暴露 `providers: ModelProvider[]` 与 `getProvider(id)`；UI 只依赖接口，不依赖 DeepSeek 细节。新增模型 = 新增一个 provider 文件 + 注册一行。`onDelta` 是可选回调：DeepSeek 逐帧解析 SSE 后调用，Mock 按固定节奏回放；组件只消费 `liveReasoning` / `liveText`，不接触传输格式。
 
 ### 9.5 请求与响应
 
@@ -374,13 +385,14 @@ Content-Type: application/json
     { "role": "user", "content": "<用户原始提示词>" }
   ],
   "thinking": { "type": "disabled" },
-  "stream": false
+  "stream": true
 }
 ```
 
 - 用户元信息用独立角色 `latest_reminder` 发送，内容格式 `日期,星期,所在地,平台,语言`（例如 `2026-12-03,星期四,上海,Web,中文`）；必须紧挨在其所属的 user 消息之前，否则 API 返回 400。日期取本机当天，星期跟随界面语言，平台固定 `Web`，所在地来自设置（留空则字段为空）。格式见 [DeepSeek 文档](https://api-docs.deepseek.com/zh-cn/guides/latest_reminder/)。
-- 深度思考开启时：`"thinking": { "type": "enabled" }`；最终文本取 `choices[0].message.content`，思考取 `choices[0].message.reasoning_content`。
-- 不发送 `temperature`、`max_tokens`、`stream`；使用 API 默认。思考模式不支持 temperature，不传是正确做法。
+- 深度思考开启时：`"thinking": { "type": "enabled" }`；响应为 `text/event-stream`，逐帧读取 `choices[0].delta.reasoning_content`（思考）与 `delta.content`（正文），最后累积成完整文本；非流式 JSON 响应仍可兜底解析 `message.content` / `message.reasoning_content`。
+- 不发送 `temperature`、`max_tokens`；`stream` 固定为 `true`，使用 API 默认采样。思考模式不支持 temperature，不传是正确做法。
+- SSE 帧格式 `data: {...}`，以 `data: [DONE]` 结束；忽略 `:` 开头的注释与空行。帧内出现 `error.message` 视为失败（映射 `server`），内容不是合法 JSON 也按 `server` 处理；读到一半连接中断按 `network` 处理。
 - `finish_reason === 'length'` → `truncated: true`；仍展示并写入历史，附截断警告。
 - 响应为空或只有空白 → 视为 `empty` 错误。
 - 浏览器不能读取 `x-ds-trace-id`（未暴露 CORS 头）；错误详情使用响应体里的 `error.message`（通常包含 request_id）。
@@ -455,7 +467,7 @@ export const OPTIMIZER_SYSTEM_PROMPT = String.raw`
 ### 9.8 i18n、主题与首屏
 
 - 语言：`localStorage['proof.locale']`，无值则 `navigator.language.startsWith('zh') ? 'zh-CN' : 'en'`，回退 `zh-CN`；切换时更新 `document.documentElement.lang`。
-- 主题：`localStorage['proof.theme']`，值 `light | dark | system`，默认 `system`。`index.html` 在应用脚本之前执行内联脚本设置 `data-theme` 与 `color-scheme`，避免首屏闪烁；系统模式下监听 `matchMedia('(prefers-color-scheme: dark)')`。
+- 主题：`localStorage['proof.theme']`，值 `light | dark | system`，默认 `dark`；另存 `localStorage['proof.system']`，值 `folk | uncanny`，默认 `folk`。`index.html` 在应用脚本之前执行内联脚本同时设置 `data-system`、`data-theme` 与 `color-scheme`，避免首屏闪烁；系统模式下监听 `matchMedia('(prefers-color-scheme: dark)')`。
 - 时间：`Intl.DateTimeFormat(locale, { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })`；不做“几分钟前”这类需要额外文案的格式。
 - 不翻译用户输入与模型输出。
 
@@ -471,6 +483,8 @@ export const OPTIMIZER_SYSTEM_PROMPT = String.raw`
 | 400 / 422 | `request` | 展示服务端 message 摘要 |
 | 500 / 503 / 504 | `server` | 服务暂不可用，稍后重试 |
 | 网络 / CORS | `network` | 检查网络或代理 |
+| SSE 错误帧 / 非法帧 | `server` | 详情保留帧内 `error.message` |
+| 流中断（读取失败） | `network` | 已收到的增量丢弃，不写历史 |
 | AbortController 超时 | `timeout` | 非思考 60s / 思考 300s |
 | 用户取消 | `aborted` | 恢复上一结果，不报错 |
 | 空内容 | `empty` | 视为失败，不写历史 |

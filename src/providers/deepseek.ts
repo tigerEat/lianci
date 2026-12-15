@@ -31,6 +31,7 @@ export const deepseekProvider: ModelProvider = {
       userContent: buildOptimizerUserContent(input.prompt, mode),
       thinking: input.thinking,
       signal,
+      onDelta: input.onDelta,
     });
 
     return {

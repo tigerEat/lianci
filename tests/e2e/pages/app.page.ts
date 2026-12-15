@@ -16,10 +16,12 @@ export class AppPage {
   readonly statusPill: Locator;
   readonly historyToggle: Locator;
   readonly themeToggle: Locator;
+  readonly systemToggle: Locator;
   readonly localeToggle: Locator;
   readonly settingsToggle: Locator;
 
   readonly promptPane: Locator;
+  readonly paneResizer: Locator;
   readonly promptInput: Locator;
   readonly charCount: Locator;
   readonly modeExpression: Locator;
@@ -34,6 +36,23 @@ export class AppPage {
   readonly resultSuccess: Locator;
   readonly resultError: Locator;
   readonly resultText: Locator;
+  readonly resultPreview: Locator;
+  readonly resultListItems: Locator;
+  readonly resultHeadings: Locator;
+  readonly codeBlocks: Locator;
+  readonly codeLanguages: Locator;
+  readonly codeCopyButtons: Locator;
+  readonly codeSources: Locator;
+  readonly codeTokens: Locator;
+  readonly viewSwitch: Locator;
+  readonly viewPreview: Locator;
+  readonly viewRaw: Locator;
+  readonly streamReasoning: Locator;
+  readonly streamReasoningText: Locator;
+  readonly streamText: Locator;
+  readonly streamCodeBlocks: Locator;
+  readonly streamCodeSources: Locator;
+  readonly loadingLabel: Locator;
   readonly resultMeta: Locator;
   readonly resultModeChip: Locator;
   readonly copyButton: Locator;
@@ -65,10 +84,12 @@ export class AppPage {
     this.statusPill = page.getByTestId('status-pill');
     this.historyToggle = page.getByTestId('history-toggle');
     this.themeToggle = page.getByTestId('theme-toggle');
+    this.systemToggle = page.getByTestId('system-toggle');
     this.localeToggle = page.getByTestId('locale-toggle');
     this.settingsToggle = page.getByTestId('settings-toggle');
 
     this.promptPane = page.getByTestId('prompt-pane');
+    this.paneResizer = page.getByTestId('pane-resizer');
     this.promptInput = page.getByTestId('prompt-input');
     this.charCount = page.getByTestId('char-count');
     this.modeExpression = page.getByTestId('mode-expression');
@@ -83,6 +104,23 @@ export class AppPage {
     this.resultSuccess = page.getByTestId('result-success');
     this.resultError = page.getByTestId('result-error');
     this.resultText = page.getByTestId('result-text');
+    this.resultPreview = page.getByTestId('result-preview');
+    this.resultListItems = this.resultPreview.getByRole('listitem');
+    this.resultHeadings = this.resultPreview.getByRole('heading');
+    this.codeBlocks = this.resultPreview.getByTestId('code-block');
+    this.codeLanguages = this.resultPreview.getByTestId('code-lang');
+    this.codeCopyButtons = this.resultPreview.getByTestId('code-copy');
+    this.codeSources = this.resultPreview.getByTestId('code-source');
+    this.codeTokens = this.resultPreview.getByTestId('code-token');
+    this.viewSwitch = page.getByTestId('result-view-switch');
+    this.viewPreview = page.getByTestId('result-view-preview');
+    this.viewRaw = page.getByTestId('result-view-raw');
+    this.streamReasoning = page.getByTestId('stream-reasoning');
+    this.streamReasoningText = page.getByTestId('stream-reasoning-text');
+    this.streamText = page.getByTestId('stream-text');
+    this.streamCodeBlocks = this.streamText.getByTestId('code-block');
+    this.streamCodeSources = this.streamText.getByTestId('code-source');
+    this.loadingLabel = page.getByTestId('loading-label');
     this.resultMeta = page.getByTestId('result-meta');
     this.resultModeChip = page.getByTestId('result-mode-chip');
     this.copyButton = page.getByTestId('copy-button');
@@ -139,6 +177,32 @@ export class AppPage {
 
   async setPrompt(value: string): Promise<void> {
     await this.promptInput.fill(value);
+  }
+
+  async paneWidths(): Promise<{ prompt: number; result: number }> {
+    const [promptBox, resultBox] = await Promise.all([
+      this.promptPane.boundingBox(),
+      this.resultPane.boundingBox(),
+    ]);
+    if (!promptBox || !resultBox) throw new Error('Pane geometry is unavailable');
+    return { prompt: promptBox.width, result: resultBox.width };
+  }
+
+  async historyRailWidth(): Promise<number> {
+    const box = await this.historyRailRoot.boundingBox();
+    if (!box) throw new Error('History rail geometry is unavailable');
+    return box.width;
+  }
+
+  async dragPaneResizer(deltaX: number): Promise<void> {
+    const box = await this.paneResizer.boundingBox();
+    if (!box) throw new Error('Pane resizer is not visible');
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await this.page.mouse.move(x, y);
+    await this.page.mouse.down();
+    await this.page.mouse.move(x + deltaX, y, { steps: 8 });
+    await this.page.mouse.up();
   }
 
   async optimize(prompt?: string): Promise<void> {

@@ -1,8 +1,8 @@
-# E2E 用例清单（v1 · 35 条）
+# E2E 用例清单（v1 · 45 条）
 
 - 方案与规范：[e2e-strategy.md](e2e-strategy.md)
 - 代码：[tests/e2e](../../tests/e2e/README.md)
-- 最近本地结果：35/35 通过（2026-12-06，Chromium headless，桌面 32 + 移动 3）。
+- 最近本地结果：45/45 通过（2026-12-15，Chromium headless，桌面 42 + 移动 3）。本轮新增 REG-13～REG-16（代码块语言与高亮、四级/五级围栏嵌套复制、流式未闭合代码块）与 REG-53、REG-54（双栏拖拽/键盘调整）。
 - 维护方式：用例增删改必须同步本表；ID 不复用。
 
 ## 统计
@@ -10,9 +10,9 @@
 | 套件 | 数量 | 优先级 | 默认门禁 |
 | --- | --- | --- | --- |
 | 冒烟 `@smoke` | 3 | P0 | PR |
-| 关键业务 `@business` | 9 | P0 × 6、P1 × 3 | PR（P0）、master/nightly |
-| 回归 `@regression` | 23 | P1 × 20、P2 × 3 | master/nightly |
-| 合计 | 35 | P0 × 9、P1 × 23、P2 × 3 | — |
+| 关键业务 `@business` | 10 | P0 × 6、P1 × 4 | PR（P0）、master/nightly |
+| 回归 `@regression` | 32 | P1 × 24、P2 × 8 | master/nightly |
+| 合计 | 45 | P0 × 9、P1 × 28、P2 × 8 | — |
 
 ## 冒烟测试（3）
 
@@ -22,7 +22,7 @@
 | SMK-02 | P0 | `smoke/app-boot.spec.ts` | 离线 Mock 闭环 | 切 Mock → 输入 → 优化 → 结果与模式标记 → 保存成功 → 历史 1 条 → 刷新后仍在、结果为空白态 |
 | SMK-03 | P0 | `smoke/app-boot.spec.ts` | 语言与主题 | 中→英、标题/lang 更新；dark→system→light；刷新后语言与主题保持 |
 
-## 关键业务流程（9）
+## 关键业务流程（10）
 
 | ID | 优先级 | 文件 | 场景 | 关键断言 |
 | --- | --- | --- | --- | --- |
@@ -35,8 +35,16 @@
 | FLOW-07 | P1 | `business/history.spec.ts` | 刷新持久化 | 历史条目、Mock 模式、thinking、location 在刷新后保持 |
 | FLOW-08 | P0 | `business/settings.spec.ts` | Key 生命周期 | Mock 切换、DeepSeek 缺 Key 校验、保存/记住/刷新回填、删除已存 Key、状态胶囊变化 |
 | FLOW-09 | P0 | `business/settings.spec.ts` | 思考与所在地 | reminder 预览含所在地、Mock 结果展示思考、历史 R、刷新后设置保持 |
+| FLOW-10 | P1 | `business/streaming.spec.ts` | 流式呈现 | 请求未完成即显示“思考过程（实时）”与流式正文；加载文案随思考/生成切换；结束后 live 区消失、思考转折叠、结果落库 1 条 |
 
-## 回归测试（23）
+## 回归测试（32）
+
+### 布局（2）
+
+| ID | 优先级 | 文件 | 场景 | 关键断言 |
+| --- | --- | --- | --- | --- |
+| REG-53 | P1 | `regression/layout.spec.ts` | 双栏宽度调整 | 默认输入区更窄；分隔区为 separator 且悬停为 col-resize 光标；拖拽放宽、历史栏宽度不变、刷新后保持 |
+| REG-54 | P1 | `regression/layout.spec.ts` | 键盘调整与还原 | 方向键微调宽度（Shift 加大步进），双击还原默认 |
 
 ### 输入区（4）
 
@@ -47,12 +55,17 @@
 | REG-03 | P1 | `regression/input.spec.ts` | 快捷键 | Ctrl+Enter 触发优化并写历史 |
 | REG-04 | P1 | `regression/input.spec.ts` | 输入变更 | 修改后 meta“输入已修改”、结果保留；再次优化使用新输入并新增历史 |
 
-### 结果区（2）
+### 结果区（7）
 
 | ID | 优先级 | 文件 | 场景 | 关键断言 |
 | --- | --- | --- | --- | --- |
 | REG-10 | P2 | `regression/result.spec.ts` | 截断 | `finish_reason=length` 显示截断警告；无思考过程 |
 | REG-11 | P2 | `regression/result.spec.ts` | 思考关闭 | 不渲染 reasoning，历史无“思考”标记，保存成功 |
+| REG-12 | P2 | `regression/result.spec.ts` | Markdown 预览 | 默认预览渲染标题与列表；预览/原文互切，按钮 `aria-pressed` 同步，原文隐藏时仍保留完整源文本 |
+| REG-13 | P2 | `regression/result.spec.ts` | 代码块语言与高亮 | SQL/JS/JSON 三个代码块分别显示 `SQL`/`JavaScript`/`JSON`，Shiki 高亮生效（`data-highlighted="true"` 且出现语法 token） |
+| REG-14 | P2 | `regression/result.spec.ts` | 四级围栏嵌套与复制 | 一个 Markdown 代码块完整保留内部 SQL/JS 三级围栏源码；复制内容与内部源码一致且不含外层围栏 |
+| REG-15 | P2 | `regression/result.spec.ts` | 五级围栏嵌套 | 五级围栏内的四级围栏及内部三级代码块整体作为 Markdown 源码展示 |
+| REG-16 | P2 | `regression/result.spec.ts` | 流式未闭合代码块 | 加载态流式返回未闭合围栏时实时预览仍保留代码块；响应以未闭合围栏结束时仍正常渲染正文与代码块，不丢失内容、不产生页面错误 |
 
 ### 设置与外观（4）
 
@@ -62,8 +75,9 @@
 | REG-21 | P1 | `regression/settings.spec.ts` | Key/预览 | Key 密码/明文切换；reminder 空/有所在地格式；两个系统提示词只读展开 |
 | REG-22 | P1 | `regression/settings.spec.ts` | 主题 | dark→system→light；跟随系统在刷新后于浅色媒体下生效；localStorage 与刷新保持 |
 | REG-23 | P1 | `regression/settings.spec.ts` | 英文与单复数 | 英文标题/lang；2 items → 1 item；刷新后英文保持 |
+| REG-24 | P1 | `regression/settings.spec.ts` | 设计系统切换 | folk→uncanny；`proof.system` 持久化；明暗独立，刷新保持；设置内切换 |
 
-### 错误映射（9）
+### 错误映射（10）
 
 | ID | 优先级 | 文件 | 场景 | 关键断言 |
 | --- | --- | --- | --- | --- |
@@ -76,12 +90,13 @@
 | REG-36 | P1 | `regression/errors.spec.ts` | 空结果 | 空结果文案；无历史 |
 | REG-37 | P1 | `regression/errors.spec.ts` | 安全过滤 | 内容被拦截文案；无历史 |
 | REG-38 | P1 | `regression/errors.spec.ts` | 非法 JSON | 服务错误文案；详情含 “not valid JSON”；无历史 |
+| REG-39 | P1 | `regression/errors.spec.ts` | 流中错误帧 | SSE `error` 帧映射为服务错误；详情含上游消息；无历史 |
 
 ### 响应式（3，移动项目 390×844）
 
 | ID | 优先级 | 文件 | 场景 | 关键断言 |
 | --- | --- | --- | --- | --- |
-| REG-50 | P1 | `regression/mobile.spec.ts` | 移动布局 | 历史栏隐藏、历史按钮可见、主题/语言/状态隐藏、底部操作条；Mock 优化成功；抽屉 1 条 |
+| REG-50 | P1 | `regression/mobile.spec.ts` | 移动布局 | 历史栏与分隔把手隐藏、历史按钮可见、主题/语言/状态隐藏、底部操作条；Mock 优化成功；抽屉 1 条 |
 | REG-51 | P1 | `regression/mobile.spec.ts` | 移动设置外观 | 主题切换立即生效；切英文；关闭后英文界面；刷新后标题/主题保持 |
 | REG-52 | P1 | `regression/mobile.spec.ts` | 移动历史回放 | 抽屉 2 条；点击回填并自动关闭；再次打开/关闭正常 |
 
@@ -95,9 +110,9 @@
 
 | 用例组 | 初始化 | 模型响应 |
 | --- | --- | --- |
-| SMK-01 / SMK-03 / REG-01 / REG-02 / REG-20～REG-22 | 默认（DeepSeek 无 Key） | 无 |
-| SMK-02 / FLOW-03 / FLOW-04 / FLOW-06 / FLOW-09 / REG-03 / REG-04 / REG-11 / REG-50 | UI 或 `seedAppState` 切 Mock | 离线 Mock（700ms） |
-| FLOW-01 / FLOW-02 / FLOW-08 / REG-10 / REG-30～REG-38 | `seedAppState` 写入 DeepSeek + 假 Key | `api.success` / `api.sequence` |
+| SMK-01 / SMK-03 / REG-01 / REG-02 / REG-20～REG-22 / REG-24 / REG-53 / REG-54 | 默认（DeepSeek 无 Key） | 无 |
+| SMK-02 / FLOW-03 / FLOW-04 / FLOW-06 / FLOW-09 / FLOW-10 / REG-03 / REG-04 / REG-11 / REG-50 | UI 或 `seedAppState` 切 Mock | 离线 Mock（首包 700ms，之后逐块回放） |
+| FLOW-01 / FLOW-02 / FLOW-08 / REG-10 / REG-30～REG-39 | `seedAppState` 写入 DeepSeek + 假 Key | `api.success` / `api.sequence`（SSE 分块帧） |
 | FLOW-05 / FLOW-07 / REG-23 / REG-52 | 造 1～2 条历史（FLOW-07 另含设置） | 无调用 |
 | REG-60 | `IDBFactory.open` 抛错 | 离线 Mock |
 

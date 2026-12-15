@@ -1,264 +1,1285 @@
 /* ==========================================================================
-   炼词 — 僵尸绿 · 东方幽冥 Design Tokens
+   炼词 — two design systems, one interface
    --------------------------------------------------------------------------
-   Brand core: 尸绿 (Zombie Green) — desaturated olive/moss, never neon.
-   World: night proofing desk; stitched seam, cinnabar seal, bone text.
-   Dark is the default and the signature; light is a bone/daylight variant.
+   FOLK TABOO (default, `data-system="folk"`): a sealed folk-taboo ledger.
+   UNCANNY   (`data-system="uncanny"`): a cold monitoring interface with a
+             one-pixel seam that does not line up.
+
+   Layers (shared vocabulary, per-system values):
+     1. primitive   raw material — ink/wood/paper vs void/deep/spectral
+     2. semantic    roles — background, text, border, accent, status
+     3. atmosphere  generic interface consumed by components — wash, grain,
+                    scanline, glow, veils, sheens, hairlines
+     4. signature   the system's mark — frame, seal, spine, rotation, offset
+     5. component   Button / Input / Card / Dialog / Table / Tabs / Badge / Nav
+     6. form        type, spacing, motion, radius (shared unless overridden)
+
+   Components only consume semantic / atmosphere / signature / component
+   tokens. Switching `data-system` and `data-theme` on <html> reskins the app
+   without touching a single component rule.
+
+   Dark is the signature of both systems. Light is the same system read in
+   daylight: FOLK TABOO "日纸", UNCANNY "白室".
    ========================================================================== */
 
 :root {
   color-scheme: dark;
 
   /* ------------------------------------------------------------------
-     Primitive scales
+     1. Primitive — 材料
      ------------------------------------------------------------------ */
 
-  /* Zombie green — 尸绿 / moss / olive. The core is deliberately murky,
-     not fluorescent: low-to-mid saturation, yellow-green bias. */
-  --zombie-50: #edf2e2;
-  --zombie-100: #d5e0c2;
-  --zombie-200: #b9c99f;
-  --zombie-300: #9cb17f;
-  --zombie-400: #7e9463;
-  --zombie-500: #647b4d;
-  --zombie-600: #4e6a42;
-  --zombie-700: #3d5535;
-  --zombie-800: #2c4027;
-  --zombie-900: #1b2918;
-  --zombie-950: #101a0e;
+  /* 墨 · ink */
+  --ink-night: #151210;
+  --ink-deep: #1d1815;
+  --ink-surface: #241c18;
+  --ink-raised: #30251f;
+  --ink-inset: #0f0d0b;
+  --ink-void: #0b0908;
 
-  /* Patina — 铜锈 / blue-green. Secondary, info, the cool counterweight. */
-  --patina-50: #e3ede9;
-  --patina-100: #c4dad3;
-  --patina-200: #a2c0b7;
-  --patina-300: #82a79b;
-  --patina-400: #668d82;
-  --patina-500: #4e7268;
-  --patina-600: #3c5b53;
-  --patina-700: #2c453f;
-  --patina-800: #1f312c;
-  --patina-900: #14211d;
-  --patina-950: #0b1411;
+  /* 旧木 · wood */
+  --wood-dark: #49362b;
+  --wood-mid: #594334;
+  --wood-light: #69503d;
+  --wood-pale: #7d624a;
 
-  /* Cinnabar — 朱砂. Seals, destructive states, the one warm ritual accent. */
-  --cinnabar-50: #f7e4df;
-  --cinnabar-100: #efc6bd;
-  --cinnabar-200: #e3a598;
-  --cinnabar-300: #d2806f;
-  --cinnabar-400: #bd6150;
-  --cinnabar-500: #a63c2e;
-  --cinnabar-600: #8c2f24;
-  --cinnabar-700: #6e241c;
-  --cinnabar-800: #4e1812;
-  --cinnabar-900: #2e0e0a;
-  --cinnabar-950: #1a0705;
+  /* 旧纸 · paper */
+  --paper-aged: #8d795c;
+  --paper-old: #b9a47c;
+  --paper-pale: #d9cbb0;
+  --paper-light: #f0e3ca;
 
-  /* Talisman — 符纸黄. Warnings, truncation, degraded states. */
-  --talisman-50: #f5ebd3;
-  --talisman-100: #e9d7a9;
-  --talisman-200: #dabf81;
-  --talisman-300: #c9a45b;
-  --talisman-400: #b08a45;
-  --talisman-500: #916f34;
-  --talisman-600: #725628;
-  --talisman-700: #553f1d;
-  --talisman-800: #372913;
-  --talisman-900: #1d160a;
-  --talisman-950: #0f0b05;
+  /* 骨白 / 香灰 · bone + ash */
+  --bone-white: #d9cbb0;
+  --bone-mid: #c7b89c;
+  --ash-gray: #81735f;
+  --ash-light: #a08c73;
+  --ash-dim: #5f5345;
 
-  /* Bone — 骨白. Text, paper-light surfaces, the human counter-note. */
-  --bone-50: #f7f5eb;
-  --bone-100: #eceadf;
-  --bone-200: #e2dfcf;
-  --bone-300: #c7c4b5;
-  --bone-400: #aba897;
-  --bone-500: #8e8b7c;
-  --bone-600: #6f6d61;
-  --bone-700: #535249;
-  --bone-800: #3a3933;
-  --bone-900: #232320;
-  --bone-950: #121210;
+  /* 朱砂 · cinnabar — the one ritual accent */
+  --cinnabar: #963f32;
+  --cinnabar-hover: #ad5141;
+  --cinnabar-active: #592a28;
+  --cinnabar-dark: #592a28;
+  --cinnabar-ink: #6e2c24;
+  --cinnabar-pale: #c07867;
 
-  /* Ink — 墨绿黑. Backgrounds, surfaces, borders. */
-  --ink-50: #edf0e8;
-  --ink-100: #d3d9cd;
-  --ink-200: #a9b5a2;
-  --ink-300: #7c8b75;
-  --ink-400: #566750;
-  --ink-500: #3a4a36;
-  --ink-600: #263326;
-  --ink-700: #151d15;
-  --ink-800: #101610;
-  --ink-900: #0a0d0a;
-  --ink-950: #070a07;
+  /* 烛光 · candle */
+  --candle-glow: #be8241;
+  --candle-pale: #d8a15d;
+  --candle-dark: #8a5a2b;
+
+  /* 状态 · status — fills and accessible text tones */
+  --moss: #65765b;
+  --moss-text: #8c9d7e;
+  --moss-soft: #20281d;
+  --talisman: #be8241;
+  --talisman-soft: #2a2013;
+  --patina: #718078;
+  --patina-text: #8b9a91;
+  --patina-soft: #1c2422;
 
   /* ------------------------------------------------------------------
-     Semantic — dark "幽冥" (default)
+     2. Semantic — 语义
      ------------------------------------------------------------------ */
 
-  /* Background / surface hierarchy */
-  --bg: var(--ink-900);
-  --surface: var(--ink-800);
-  --surface-raised: var(--ink-700);
-  --surface-inset: var(--ink-950);
-  --scrim: rgb(3 5 3 / 0.78);
+  /* Backgrounds */
+  --color-bg-primary: var(--ink-night);
+  --color-bg-secondary: var(--ink-deep);
+  --color-bg-elevated: var(--ink-surface);
+  --color-bg-overlay: var(--ink-raised);
+  --color-bg-inset: var(--ink-inset);
 
   /* Text */
-  --text-primary: var(--bone-200);
-  --text-secondary: var(--bone-400);
-  --text-muted: #858a78;
-  --text-disabled: #4f5549;
-  --text-inverse: var(--ink-900);
-  --text-on-brand: #f2eddc;
-  --text-on-danger: #f7eae4;
+  --color-text-primary: var(--bone-white);
+  --color-text-secondary: var(--paper-old);
+  --color-text-muted: var(--ash-light);
+  --color-text-disabled: #5a4e41;
+  --color-text-inverse: var(--ink-night);
+  --color-text-on-accent: var(--paper-light);
 
-  /* Borders / separators */
-  --border-subtle: var(--ink-600);
-  --border: #2a3627;
-  --border-strong: #46583a;
-  --border-brand: #5c7549;
-  --focus-ring: var(--zombie-100);
+  /* Borders */
+  --color-border-subtle: #2a211b;
+  --color-border-default: var(--wood-dark);
+  --color-border-emphasis: var(--wood-light);
+  --color-border-hairline: #3a2c23;
+  --color-border-focus: var(--candle-glow);
 
-  /* Brand */
-  --brand: var(--zombie-600);
-  --brand-hover: var(--zombie-700);
-  --brand-active: var(--zombie-800);
-  --brand-soft: var(--zombie-900);
-  --brand-strong: var(--zombie-400);
-  --brand-text: var(--zombie-200);
-  --on-brand: var(--text-on-brand);
+  /* Accent */
+  --color-accent-primary: var(--cinnabar);
+  --color-accent-hover: var(--cinnabar-hover);
+  --color-accent-active: var(--cinnabar-active);
+  --color-accent-dark: var(--cinnabar-dark);
+  --color-accent-soft: rgb(150 63 50 / 0.12);
+  --color-accent-line: rgb(150 63 50 / 0.52);
 
-  /* Links */
-  --link: var(--zombie-200);
-  --link-hover: var(--zombie-100);
+  /* Status */
+  --color-status-success: var(--moss);
+  --color-status-success-text: var(--moss-text);
+  --color-status-warning: var(--talisman);
+  --color-status-warning-text: var(--talisman);
+  --color-status-danger: var(--cinnabar);
+  --color-status-danger-text: var(--cinnabar-pale);
+  --color-status-info: var(--patina);
+  --color-status-info-text: var(--patina-text);
 
-  /* Interaction overlays */
-  --interactive-hover: rgb(226 223 207 / 0.05);
-  --interactive-active: rgb(226 223 207 / 0.09);
-  --interactive-selected: rgb(185 201 159 / 0.14);
-  --selection-bg: rgb(185 201 159 / 0.28);
+  /* App aliases — the working vocabulary used by the interface */
+  --bg: var(--color-bg-primary);
+  --surface: var(--color-bg-secondary);
+  --surface-raised: var(--color-bg-elevated);
+  --surface-overlay: var(--color-bg-overlay);
+  --surface-inset: var(--color-bg-inset);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+  --text-disabled: var(--color-text-disabled);
+  --text-inverse: var(--color-text-inverse);
+  --text-on-brand: var(--color-text-on-accent);
+  --text-on-danger: var(--color-text-on-accent);
+  --border-subtle: var(--color-border-subtle);
+  --border: var(--color-border-default);
+  --border-hairline: var(--color-border-hairline);
+  --border-strong: var(--color-border-emphasis);
+  --border-brand: var(--color-accent-line);
+  --focus-ring: var(--color-border-focus);
 
-  /* Feedback */
-  --success: var(--brand-text);
-  --success-soft: var(--zombie-900);
-  --success-border: var(--border-brand);
-  --warning: var(--talisman-200);
-  --warning-soft: var(--talisman-900);
-  --warning-border: var(--talisman-600);
-  --danger: #e08b7b;
-  --danger-strong: var(--cinnabar-500);
-  --danger-soft: var(--cinnabar-900);
-  --danger-border: var(--cinnabar-700);
-  --info: var(--patina-200);
-  --info-soft: var(--patina-900);
-  --info-border: var(--patina-600);
+  --brand: var(--color-accent-primary);
+  --brand-hover: var(--color-accent-hover);
+  --brand-active: var(--color-accent-active);
+  --brand-soft: var(--color-accent-soft);
+  --brand-strong: var(--cinnabar-hover);
+  --brand-text: var(--paper-old);
+  --on-brand: var(--color-text-on-accent);
+  --link: var(--paper-old);
+  --link-hover: var(--paper-pale);
 
-  /* Action tokens */
-  --action-primary-bg: var(--brand);
-  --action-primary-bg-hover: var(--brand-hover);
-  --action-primary-bg-active: var(--brand-active);
-  --action-primary-text: var(--on-brand);
-  --action-primary-disabled-bg: var(--surface-inset);
-  --action-primary-disabled-text: var(--text-disabled);
-  --action-primary-disabled-border: var(--border);
-  --action-secondary-border: var(--border);
-  --action-secondary-text: var(--text-secondary);
-  --action-danger-bg: var(--danger-strong);
-  --action-danger-bg-hover: #ad4234;
-  --action-danger-bg-active: var(--cinnabar-600);
-  --action-danger-text: var(--text-on-danger);
+  --interactive-hover: rgb(217 203 176 / 0.045);
+  --interactive-active: rgb(217 203 176 / 0.08);
+  --interactive-selected: rgb(185 164 124 / 0.1);
+  --selection-bg: rgb(185 164 124 / 0.26);
 
-  /* Signature */
-  --seal-dot: #c25443;
-  --seam: var(--border-strong);
-  --seam-active: var(--border-brand);
+  --success: var(--color-status-success-text);
+  --success-soft: var(--moss-soft);
+  --success-border: #4a5a42;
+  --warning: var(--color-status-warning-text);
+  --warning-soft: var(--talisman-soft);
+  --warning-border: #6c4a25;
+  --danger: var(--color-status-danger-text);
+  --danger-strong: var(--cinnabar);
+  --danger-soft: #2c1613;
+  --danger-border: #6e2c24;
+  --info: var(--color-status-info-text);
+  --info-soft: var(--patina-soft);
+  --info-border: #3d4d47;
 
-  /* Elevation */
-  --shadow: 0 18px 50px rgb(0 0 0 / 0.55);
+  /* Syntax highlighting for code blocks. Components only reference
+     --syntax-*; these are dedicated component tokens rather than status
+     semantics, with per-system palettes below. */
+  --syntax-fg: #d9cbb0;
+  --syntax-comment: #a08c73;
+  --syntax-keyword: #c07867;
+  --syntax-string: #8c9d7e;
+  --syntax-number: #d8a15d;
+  --syntax-function: #d9cbb0;
+  --syntax-type: #8b9a91;
+  --syntax-property: #b9a47c;
+  --syntax-operator: #a08c73;
+  --syntax-heading: #d9cbb0;
+  --syntax-link: #b9a47c;
+  --syntax-invalid: #c07867;
 
-  /* Form */
+  /* ------------------------------------------------------------------
+     3. Folk — 民俗视觉
+     ------------------------------------------------------------------ */
+
+  --folk-paper: var(--paper-old);
+  --folk-paper-aged: var(--paper-aged);
+  --folk-paper-light: var(--paper-pale);
+  --folk-ink: var(--ink-night);
+  --folk-ink-light: var(--wood-dark);
+  --folk-cinnabar: var(--cinnabar);
+  --folk-cinnabar-dark: var(--cinnabar-dark);
+  --folk-seal-border: rgb(150 63 50 / 0.56);
+  --folk-seal-ink: var(--cinnabar-pale);
+  --folk-candle-glow: rgb(190 130 65 / 0.16);
+  --folk-candle-strong: rgb(216 161 93 / 0.28);
+
+  --folk-paper-grain-opacity: 0.06;
+  --folk-ink-texture-opacity: 0.08;
+  --folk-ash-opacity: 0.04;
+  --folk-vignette-opacity: 0.42;
+
+  /* Low-opacity atmosphere layers, kept as tokens so components stay clean. */
+  --folk-seal-wash: rgb(150 63 50 / 0.08);
+  --folk-seal-rule: rgb(150 63 50 / 0.052);
+  --folk-paper-wash: rgb(185 164 124 / 0.03);
+  --folk-paper-line: rgb(185 164 124 / 0.16);
+  --folk-paper-keyline: rgb(185 164 124 / 0.045);
+  --folk-ink-veil: rgb(11 9 8 / 0.18);
+  --folk-rail-veil: rgb(11 9 8 / 0.16);
+  --folk-bar-veil: rgb(11 9 8 / 0.24);
+  --folk-topbar-veil-a: rgb(8 6 5 / 0.18);
+  --folk-topbar-veil-b: rgb(8 6 5 / 0.46);
+  --folk-panel-sheen: linear-gradient(180deg, rgb(185 164 124 / 0.03), transparent 60%);
+  --folk-card-sheen: linear-gradient(180deg, rgb(185 164 124 / 0.035), transparent 55%);
+  --folk-item-active-bg:
+    linear-gradient(90deg, rgb(150 63 50 / 0.075), transparent 74%),
+    var(--interactive-selected);
+  --folk-skeleton-sheen: rgb(185 164 124 / 0.12);
+  --folk-drawer-spine: linear-gradient(90deg, rgb(150 63 50 / 0.055), transparent 1px);
+  --folk-status-halo-muted: 0 0 0 3px rgb(129 115 95 / 0.08);
+  --folk-status-halo-ok: 0 0 0 3px rgb(101 118 91 / 0.1);
+  --folk-status-halo-warm: 0 0 0 3px rgb(190 130 65 / 0.1);
+
+  /* Local, static texture assets. No network fonts or remote images. */
+  --folk-paper-grain: url('../assets/paper-grain.png');
+  --folk-wood-texture: url('../assets/wood-grain.png');
+  --folk-ink-wash:
+    radial-gradient(ellipse 62% 48% at 78% 8%, rgb(150 63 50 / 0.08), transparent 68%),
+    radial-gradient(ellipse 48% 42% at 8% 92%, rgb(190 130 65 / 0.05), transparent 72%),
+    radial-gradient(ellipse 90% 74% at 50% 42%, transparent 48%, rgb(8 6 5 / 0.34) 100%);
+  --folk-seal-glow:
+    radial-gradient(circle at 50% 50%, rgb(190 130 65 / 0.16), transparent 62%);
+
+  /* ------------------------------------------------------------------
+     3b. Generic design-system interface — 两套体系共用词汇
+     Components speak only this vocabulary. `--folk-*` above stays as the
+     documented FOLK TABOO palette; UNCANNY maps the same names below.
+     ------------------------------------------------------------------ */
+
+  /* Atmosphere — 氛围 */
+  --atmos-wash: var(--folk-ink-wash);
+  --atmos-grain: var(--folk-paper-grain);
+  --atmos-grain-opacity: var(--folk-paper-grain-opacity);
+  --atmos-vignette: var(--folk-vignette-opacity);
+  --atmos-glow: var(--folk-seal-glow);
+  --atmos-glow-soft: var(--folk-candle-glow);
+  --atmos-glow-strong: var(--folk-candle-strong);
+  --atmos-line: var(--folk-paper-line);
+  --atmos-keyline: var(--folk-paper-keyline);
+  --atmos-tint: var(--folk-paper-wash);
+  --atmos-veil: var(--folk-ink-veil);
+  --atmos-rail-veil: var(--folk-rail-veil);
+  --atmos-bar-veil: var(--folk-bar-veil);
+  --atmos-topbar-veil-a: var(--folk-topbar-veil-a);
+  --atmos-topbar-veil-b: var(--folk-topbar-veil-b);
+  --atmos-panel-sheen: var(--folk-panel-sheen);
+  --atmos-card-sheen: var(--folk-card-sheen);
+  --atmos-item-active-bg: var(--folk-item-active-bg);
+  --atmos-skeleton: var(--folk-skeleton-sheen);
+  --atmos-ash-opacity: var(--folk-ash-opacity);
+  --atmos-ink-texture-opacity: var(--folk-ink-texture-opacity);
+  /* Scanline / drift are off in FOLK TABOO; UNCANNY turns them on. */
+  --atmos-scanline: none;
+  --atmos-scanline-opacity: 0;
+  --atmos-drift-duration: 0s;
+  --atmos-drift-opacity: 0;
+
+  --surface-texture: var(--folk-wood-texture);
+  --surface-texture-size: 960px 100%;
+
+  /* Signature — 印记 / 刻线 */
+  --sig-accent: var(--folk-cinnabar);
+  --sig-accent-dark: var(--folk-cinnabar-dark);
+  --sig-border: var(--folk-seal-border);
+  --sig-border-alt: var(--folk-seal-border);
+  --sig-ink: var(--folk-seal-ink);
+  --sig-wash: var(--folk-seal-wash);
+  --sig-rule: var(--folk-seal-rule);
+  --sig-dot: var(--cinnabar-pale);
+  --sig-spine: var(--folk-drawer-spine);
+  --sig-glow: var(--folk-seal-glow);
+  --sig-rotation: -1.5deg;
+  --sig-art-rotation: -4deg;
+  --sig-frame-shift: 0px;
+  --sig-frame-radius: 1px;
+  --sig-frame-shadow: var(--button-danger-keyline);
+
+  /* Structural rules used by dashed separators inside the result. */
+  --seam: var(--border-hairline);
+  --seam-active: var(--brand);
+
+  --text-faint: var(--ash-gray);
+  --status-halo-muted: var(--folk-status-halo-muted);
+  --status-halo-ok: var(--folk-status-halo-ok);
+  --status-halo-warm: var(--folk-status-halo-warm);
+
+  /* ------------------------------------------------------------------
+     4. Component tokens — 组件
+     ------------------------------------------------------------------ */
+
+  /* Button — 朱砂印记 */
+  --button-primary-bg: var(--brand);
+  --button-primary-bg-hover: var(--brand-hover);
+  --button-primary-bg-active: var(--brand-active);
+  --button-primary-text: var(--on-brand);
+  --button-primary-border: rgb(240 227 202 / 0.14);
+  --button-primary-sheen: linear-gradient(180deg, rgb(240 227 202 / 0.08), transparent 42%);
+  --button-primary-sheen-hover: linear-gradient(180deg, rgb(240 227 202 / 0.1), transparent 42%);
+  --button-primary-keyline: inset 0 0 0 1px rgb(21 18 16 / 0.16);
+  --button-primary-drop: 0 1px 0 rgb(0 0 0 / 0.24);
+  --button-primary-disabled-bg: #201a16;
+  --button-primary-disabled-text: #66594b;
+  --button-primary-disabled-border: #3a2c23;
+  --button-secondary-bg: rgb(48 37 31 / 0.52);
+  --button-secondary-text: var(--text-secondary);
+  --button-secondary-border: var(--border);
+  --button-secondary-hover-bg: var(--interactive-hover);
+  --button-secondary-hover-border: var(--border-strong);
+  --button-ghost-text: var(--text-secondary);
+  --button-ghost-hover-bg: var(--interactive-hover);
+  --button-danger-bg: var(--danger-strong);
+  --button-danger-bg-hover: var(--cinnabar-hover);
+  --button-danger-bg-active: var(--cinnabar-active);
+  --button-danger-text: var(--text-on-danger);
+  --button-danger-border: rgb(240 227 202 / 0.12);
+  --button-danger-keyline: inset 0 0 0 1px rgb(21 18 16 / 0.2);
+
+  /* Input — 旧纸记录框 */
+  --input-bg: var(--surface-inset);
+  --input-bg-hover: #14110e;
+  --input-border: var(--border);
+  --input-border-hover: var(--border-strong);
+  --input-border-focus: var(--candle-glow);
+  --input-text: var(--text-primary);
+  --input-placeholder: var(--text-muted);
+  --input-caret: var(--candle-pale);
+  --input-error: var(--danger);
+  --input-ring: rgb(190 130 65 / 0.15);
+  --input-inset-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+  --input-inset-shadow-soft: inset 0 1px 2px rgb(0 0 0 / 0.16);
+  --input-highlight: 0 1px 0 rgb(240 227 202 / 0.02);
+
+  /* Card / panel — 古籍档案 */
+  --card-bg: var(--surface-raised);
+  --card-bg-subtle: var(--surface);
+  --card-border: var(--border);
+  --card-border-emphasis: var(--border-strong);
+  --card-head-bg: rgb(21 18 16 / 0.28);
+
+  /* Dialog — 封存文书 */
+  --dialog-bg: var(--surface-overlay);
+  --dialog-border: var(--border-strong);
+  --dialog-shadow: 0 28px 80px rgb(0 0 0 / 0.68), 0 2px 0 rgb(240 227 202 / 0.03) inset;
+  --dialog-scrim: rgb(8 6 5 / 0.82);
+
+  /* Table — 民俗秘录 */
+  --table-head-bg: #1a1512;
+  --table-row-border: var(--border-hairline);
+  --table-row-hover: var(--interactive-hover);
+
+  /* Tabs — 古籍分栏 */
+  --tabs-text: var(--text-muted);
+  --tabs-text-hover: var(--text-secondary);
+  --tabs-text-active: var(--text-primary);
+  --tabs-indicator: var(--brand);
+  --tabs-rule: var(--border-hairline);
+
+  /* Badge — 朱砂批注 */
+  --badge-taboo-bg: rgb(150 63 50 / 0.1);
+  --badge-taboo-border: rgb(150 63 50 / 0.44);
+  --badge-taboo-text: var(--cinnabar-pale);
+  --badge-warning-bg: rgb(190 130 65 / 0.08);
+  --badge-warning-border: rgb(190 130 65 / 0.4);
+  --badge-warning-text: var(--talisman);
+  --badge-sealed-bg: rgb(129 115 95 / 0.12);
+  --badge-sealed-border: rgb(129 115 95 / 0.38);
+  --badge-sealed-text: var(--ash-light);
+  --badge-ok-bg: rgb(101 118 91 / 0.14);
+  --badge-ok-border: rgb(101 118 91 / 0.42);
+  --badge-ok-text: var(--moss-text);
+  --badge-pending-bg: rgb(185 164 124 / 0.1);
+  --badge-pending-border: rgb(185 164 124 / 0.34);
+  --badge-pending-text: var(--paper-old);
+
+  /* Navigation — 秘录目录 */
+  --nav-bg: var(--surface-raised);
+  --nav-text: var(--text-secondary);
+  --nav-text-active: var(--text-primary);
+  --nav-indicator: var(--brand);
+  --nav-rule: var(--border-hairline);
+
+  /* Elevation / focus */
+  --shadow-sm: 0 1px 0 rgb(240 227 202 / 0.03) inset;
+  --shadow: 0 22px 64px rgb(0 0 0 / 0.58);
+  --shadow-panel: 0 1px 0 rgb(240 227 202 / 0.025) inset;
+  --shadow-mobile-bar: 0 -18px 42px rgb(0 0 0 / 0.28);
+  --stream-inset: inset 0 1px 2px rgb(0 0 0 / 0.16);
+  --status-rule: rgb(185 164 124 / 0.16);
+
+  /* ------------------------------------------------------------------
+     5. Form, type, motion — 形制
+     ------------------------------------------------------------------ */
+
+  --radius-xs: 2px;
   --radius-sm: 4px;
-  --radius-md: 8px;
-  --dur-fast: 120ms;
-  --dur-base: 180ms;
-  --dur-slow: 220ms;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 999px;
 
-  /* Type */
-  --font-sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-display: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", ui-serif, Georgia, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Layout — one head band across the three columns, one page margin on the
+     result leaf. Changing these re-flows every pane without touching edges. */
+  --layout-head-h: 60px;
+  --layout-head-h-mobile: 48px;
+  --layout-pane-pad: 24px;
+  --layout-pane-pad-mobile: 16px;
+  --layout-rail-w: clamp(292px, 21.5vw, 332px);
+
+  --font-heading:
+    "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun",
+    ui-serif, Georgia, serif;
+  --font-body:
+    "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:
+    "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", ui-monospace,
+    monospace;
+  --font-english: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+
+  /* App aliases */
+  --font-display: var(--font-heading);
+  --font-sans: var(--font-body);
+
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-ui: 13px;
+  --text-body: 15px;
+  --text-lead: 17px;
+  --text-title: 20px;
+  --text-display: 30px;
+
+  /* Spec type scale — headings, showcase specimens, marketing-free display. */
+  --type-xs: 12px;
+  --type-sm: 14px;
+  --type-md: 16px;
+  --type-lg: 20px;
+  --type-xl: 28px;
+  --type-2xl: 36px;
+
+  /* Motion — 150 / 250 / 800 / 3000. Slow is atmosphere, not interaction. */
+  --dur-fast: 150ms;
+  --dur-normal: 250ms;
+  --dur-slow: 800ms;
+  --dur-atmosphere: 3000ms;
+  --dur-panel: 320ms;
+  /* Legacy aliases: interaction and ink-dry rhythms. */
+  --dur-base: var(--dur-normal);
+  --dur-ink: var(--dur-slow);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ink: cubic-bezier(0.16, 0.84, 0.28, 1);
+  --ease-atmosphere: cubic-bezier(0.37, 0, 0.63, 1);
 }
 
 /* ==========================================================================
-   Semantic — light "尸白 / 符纸" daylight variant
-   A bone day, not a cheerful SaaS light mode. Still the same world.
+   Semantic — light「旧纸 · 日间」
+   A ledger read in daylight. Dry ink, no bright SaaS white, one cinnabar seal.
    ========================================================================== */
-[data-theme="light"] {
+[data-theme="light"]:not([data-system="uncanny"]) {
   color-scheme: light;
 
-  --bg: #e5e6da;
-  --surface: #f0f0e6;
-  --surface-raised: #f8f7ef;
-  --surface-inset: #dadccf;
-  --scrim: rgb(10 13 9 / 0.45);
+  --color-bg-primary: #ded2bd;
+  --color-bg-secondary: #e7dcc9;
+  --color-bg-elevated: #efe5d4;
+  --color-bg-overlay: #f3ead9;
+  --color-bg-inset: #d4c6ae;
 
-  --text-primary: #171c15;
-  --text-secondary: #3f4839;
-  --text-muted: #575f4c;
-  --text-disabled: #9aa18e;
-  --text-inverse: #f3f0df;
-  --text-on-brand: #f3f0df;
-  --text-on-danger: #fbf3ee;
+  --color-text-primary: #241b14;
+  --color-text-secondary: #4d3b2b;
+  --color-text-muted: #6b5540;
+  --color-text-disabled: #a28f77;
+  --color-text-inverse: #f4ead8;
+  --color-text-on-accent: #f4ead8;
 
-  --border-subtle: #d2d6c6;
-  --border: #b9c0ae;
-  --border-strong: #8e9a82;
-  --border-brand: #5c7648;
-  --focus-ring: #2f4a2a;
+  --color-border-subtle: #cbbca4;
+  --color-border-default: #b19d80;
+  --color-border-emphasis: #876d52;
+  --color-border-hairline: #c1b096;
+  --color-border-focus: #773127;
 
-  --brand: #3e5a35;
-  --brand-hover: #324a2a;
-  --brand-active: #283c23;
-  --brand-soft: #dde4d1;
-  --brand-strong: #2e4527;
-  --brand-text: #3e5a35;
-  --on-brand: #f3f0df;
+  --color-accent-primary: #8c3b2e;
+  --color-accent-hover: #a34636;
+  --color-accent-active: #6d2e24;
+  --color-accent-dark: #5f2820;
+  --color-accent-soft: rgb(140 59 46 / 0.1);
+  --color-accent-line: rgb(140 59 46 / 0.55);
 
-  --link: #3e5a35;
-  --link-hover: #2e4527;
+  --color-status-success: #4f6345;
+  --color-status-success-text: #405638;
+  --color-status-warning: #7a5a1b;
+  --color-status-warning-text: #6d5018;
+  --color-status-danger: #8c3b2e;
+  --color-status-danger-text: #7c2e24;
+  --color-status-info: #3d625a;
+  --color-status-info-text: #34574f;
 
-  --interactive-hover: rgb(23 28 21 / 0.06);
-  --interactive-active: rgb(23 28 21 / 0.1);
-  --interactive-selected: rgb(62 90 53 / 0.13);
-  --selection-bg: rgb(62 90 53 / 0.18);
+  --bg: var(--color-bg-primary);
+  --surface: var(--color-bg-secondary);
+  --surface-raised: var(--color-bg-elevated);
+  --surface-overlay: var(--color-bg-overlay);
+  --surface-inset: var(--color-bg-inset);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+  --text-disabled: var(--color-text-disabled);
+  --text-inverse: var(--color-text-inverse);
+  --text-on-brand: var(--color-text-on-accent);
+  --text-on-danger: var(--color-text-on-accent);
+  --border-subtle: var(--color-border-subtle);
+  --border: var(--color-border-default);
+  --border-hairline: var(--color-border-hairline);
+  --border-strong: var(--color-border-emphasis);
+  --border-brand: var(--color-accent-line);
+  --focus-ring: var(--color-border-focus);
 
-  --success: #3e5a35;
-  --success-soft: #dde4d1;
-  --success-border: #5c7648;
-  --warning: #7a5a1b;
-  --warning-soft: #efe4c9;
+  --brand: var(--color-accent-primary);
+  --brand-hover: var(--color-accent-hover);
+  --brand-active: var(--color-accent-active);
+  --brand-soft: var(--color-accent-soft);
+  --brand-strong: var(--color-accent-primary);
+  --brand-text: #6f3229;
+  --on-brand: var(--color-text-on-accent);
+  --link: #7c3429;
+  --link-hover: #5f2820;
+
+  --interactive-hover: rgb(36 27 20 / 0.055);
+  --interactive-active: rgb(36 27 20 / 0.09);
+  --interactive-selected: rgb(140 59 46 / 0.08);
+  --selection-bg: rgb(140 59 46 / 0.18);
+
+  --success: var(--color-status-success-text);
+  --success-soft: #dbe2d1;
+  --success-border: #92a184;
+  --warning: var(--color-status-warning-text);
+  --warning-soft: #eadfc3;
   --warning-border: #b08a45;
-  --danger: #963326;
-  --danger-strong: #8a2c20;
-  --danger-soft: #f2dcd6;
-  --danger-border: #c08376;
-  --info: #2f5f57;
-  --info-soft: #dce9e5;
-  --info-border: #6f958b;
+  --danger: var(--color-status-danger-text);
+  --danger-strong: #8c3b2e;
+  --danger-soft: #eddbd2;
+  --danger-border: #b98272;
+  --info: var(--color-status-info-text);
+  --info-soft: #dbe7e2;
+  --info-border: #89a69d;
 
-  --action-danger-bg: var(--danger-strong);
-  --action-danger-bg-hover: #7a241a;
-  --action-danger-bg-active: #6a1f17;
-  --action-danger-text: var(--text-on-danger);
+  --syntax-fg: #4d3b2b;
+  --syntax-comment: #6b5540;
+  --syntax-keyword: #8c3b2e;
+  --syntax-string: #405638;
+  --syntax-number: #6d5018;
+  --syntax-function: #241b14;
+  --syntax-type: #34574f;
+  --syntax-property: #4d3b2b;
+  --syntax-operator: #6b5540;
+  --syntax-heading: #241b14;
+  --syntax-link: #7c3429;
+  --syntax-invalid: #7c2e24;
 
-  --action-primary-disabled-bg: #dadccf;
-  --action-primary-disabled-text: #8a9180;
-  --action-primary-disabled-border: #c6cbba;
+  --folk-paper-grain-opacity: 0.035;
+  --folk-ash-opacity: 0.03;
+  --folk-vignette-opacity: 0.16;
+  --folk-seal-wash: rgb(140 59 46 / 0.06);
+  --folk-seal-rule: rgb(140 59 46 / 0.05);
+  --folk-paper-wash: rgb(74 55 38 / 0.035);
+  --folk-paper-line: rgb(74 55 38 / 0.2);
+  --folk-paper-keyline: rgb(74 55 38 / 0.08);
+  --folk-ink-veil: rgb(74 55 38 / 0.035);
+  --folk-rail-veil: rgb(74 55 38 / 0.025);
+  --folk-bar-veil: rgb(74 55 38 / 0.04);
+  --folk-topbar-veil-a: rgb(37 27 19 / 0.08);
+  --folk-topbar-veil-b: rgb(37 27 19 / 0.22);
+  --folk-panel-sheen: linear-gradient(180deg, rgb(74 55 38 / 0.03), transparent 60%);
+  --folk-card-sheen: linear-gradient(180deg, rgb(74 55 38 / 0.04), transparent 55%);
+  --folk-item-active-bg:
+    linear-gradient(90deg, rgb(140 59 46 / 0.06), transparent 74%),
+    var(--interactive-selected);
+  --folk-skeleton-sheen: rgb(140 59 46 / 0.08);
+  --folk-drawer-spine: linear-gradient(90deg, rgb(140 59 46 / 0.06), transparent 1px);
+  --folk-status-halo-muted: 0 0 0 3px rgb(74 55 38 / 0.07);
+  --folk-status-halo-ok: 0 0 0 3px rgb(79 99 69 / 0.1);
+  --folk-status-halo-warm: 0 0 0 3px rgb(122 90 27 / 0.1);
+  --folk-ink-wash:
+    radial-gradient(ellipse 62% 48% at 78% 8%, rgb(140 59 46 / 0.055), transparent 68%),
+    radial-gradient(ellipse 48% 42% at 8% 92%, rgb(122 90 27 / 0.045), transparent 72%),
+    radial-gradient(ellipse 90% 74% at 50% 42%, transparent 58%, rgb(74 55 38 / 0.12) 100%);
+  --folk-candle-glow: rgb(190 130 65 / 0.1);
+  --folk-candle-strong: rgb(190 130 65 / 0.18);
+  --folk-seal-border: rgb(140 59 46 / 0.55);
+  --folk-seal-ink: #8c3b2e;
 
-  --seal-dot: #963326;
-  --seam: var(--border-strong);
-  --seam-active: var(--border-brand);
+  --button-primary-bg: var(--brand);
+  --button-primary-bg-hover: var(--brand-hover);
+  --button-primary-bg-active: var(--brand-active);
+  --button-primary-text: var(--on-brand);
+  --button-primary-border: rgb(244 234 216 / 0.28);
+  --button-primary-sheen: linear-gradient(180deg, rgb(244 234 216 / 0.14), transparent 42%);
+  --button-primary-sheen-hover: linear-gradient(180deg, rgb(244 234 216 / 0.18), transparent 42%);
+  --button-primary-keyline: inset 0 0 0 1px rgb(94 40 32 / 0.18);
+  --button-primary-drop: 0 1px 0 rgb(94 40 32 / 0.18);
+  --button-primary-disabled-bg: #d7c9b2;
+  --button-primary-disabled-text: #8e7a61;
+  --button-primary-disabled-border: #c2b096;
+  --button-secondary-bg: rgb(239 229 212 / 0.5);
+  --button-secondary-text: var(--text-secondary);
+  --button-secondary-border: var(--border);
+  --button-secondary-hover-bg: var(--interactive-hover);
+  --button-secondary-hover-border: var(--border-strong);
+  --button-ghost-text: var(--text-secondary);
+  --button-ghost-hover-bg: var(--interactive-hover);
+  --button-danger-bg: #7c2e24;
+  --button-danger-bg-hover: #91392c;
+  --button-danger-bg-active: #64251d;
+  --button-danger-text: var(--text-on-danger);
+  --button-danger-border: rgb(244 234 216 / 0.24);
+  --button-danger-keyline: inset 0 0 0 1px rgb(94 40 32 / 0.18);
 
-  --shadow: 0 16px 40px rgb(30 38 24 / 0.18);
+  --input-bg: #f0e7d7;
+  --input-bg-hover: #f4ecde;
+  --input-border: #b19d80;
+  --input-border-hover: #876d52;
+  --input-border-focus: #7a5a1b;
+  --input-text: #241b14;
+  --input-placeholder: #6b5540;
+  --input-caret: #8c3b2e;
+  --input-error: #7c2e24;
+  --input-ring: rgb(122 90 27 / 0.13);
+  --input-inset-shadow: inset 0 1px 2px rgb(74 55 38 / 0.1);
+  --input-inset-shadow-soft: inset 0 1px 2px rgb(74 55 38 / 0.08);
+  --input-highlight: 0 1px 0 rgb(255 255 255 / 0.4);
+
+  --card-bg: #efe5d4;
+  --card-bg-subtle: #e7dcc9;
+  --card-border: #b19d80;
+  --card-border-emphasis: #876d52;
+  --card-head-bg: rgb(222 210 189 / 0.42);
+
+  --dialog-bg: #f3ead9;
+  --dialog-border: #876d52;
+  --dialog-shadow: 0 28px 70px rgb(60 43 29 / 0.24);
+  --dialog-scrim: rgb(37 27 19 / 0.42);
+
+  --table-head-bg: #d9cbb5;
+  --table-row-border: #c1b096;
+  --table-row-hover: rgb(36 27 20 / 0.045);
+
+  --tabs-text: var(--text-muted);
+  --tabs-text-hover: var(--text-secondary);
+  --tabs-text-active: var(--text-primary);
+  --tabs-indicator: #8c3b2e;
+  --tabs-rule: #c1b096;
+
+  --badge-taboo-bg: rgb(140 59 46 / 0.1);
+  --badge-taboo-border: rgb(140 59 46 / 0.36);
+  --badge-taboo-text: #7c2e24;
+  --badge-warning-bg: rgb(122 90 27 / 0.1);
+  --badge-warning-border: rgb(122 90 27 / 0.32);
+  --badge-warning-text: #6d5018;
+  --badge-sealed-bg: rgb(107 85 64 / 0.08);
+  --badge-sealed-border: rgb(107 85 64 / 0.3);
+  --badge-sealed-text: #5f4a37;
+  --badge-ok-bg: rgb(79 99 69 / 0.1);
+  --badge-ok-border: rgb(79 99 69 / 0.34);
+  --badge-ok-text: #405638;
+  --badge-pending-bg: rgb(140 59 46 / 0.055);
+  --badge-pending-border: rgb(140 59 46 / 0.24);
+  --badge-pending-text: #6f3229;
+
+  --nav-bg: #efe5d4;
+  --nav-text: #4d3b2b;
+  --nav-text-active: #241b14;
+  --nav-indicator: #8c3b2e;
+  --nav-rule: #c1b096;
+
+  --shadow-sm: 0 1px 0 rgb(255 255 255 / 0.35) inset;
+  --shadow: 0 20px 54px rgb(60 43 29 / 0.2);
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.34) inset;
+  --shadow-mobile-bar: 0 -18px 42px rgb(60 43 29 / 0.16);
+  --stream-inset: inset 0 1px 2px rgb(74 55 38 / 0.08);
+  --status-rule: rgb(74 55 38 / 0.2);
+}
+
+/* FOLK TABOO daylight keeps the seal dark; the generic slot adapts with it. */
+[data-theme="light"]:not([data-system="uncanny"]) {
+  --sig-dot: var(--brand);
+  --text-faint: #7d6a52;
+}
+
+/* ==========================================================================
+   UNCANNY — 诡异感设计系统
+   --------------------------------------------------------------------------
+   A cold, precise monitoring interface for an environment that is slightly
+   wrong. Low-saturation green-gray, one pale accent, a one-pixel seam that
+   never quite lines up. No horror imagery, no neon, no flicker.
+
+   Atmosphere is deliberately quiet: fog in the page wash, 5% noise, a vignette,
+   a scanline that only exists at 4% alpha, and a rare sub-pixel frame drift.
+   ========================================================================== */
+[data-system="uncanny"] {
+  color-scheme: dark;
+
+  /* ------------------------------------------------------------------
+     UNCANNY 1. Primitive — 材质
+     ------------------------------------------------------------------ */
+
+  /* void / deep / shadow / surface — the room at night */
+  --void: #090c0b;
+  --deep: #101613;
+  --dusk: #19211c;
+  --slate: #222c25;
+  --void-inset: #070a09;
+
+  /* ash / mist / pale / bone — measured text tones */
+  --ash: #56645a;
+  --mist: #89978a;
+  --pale: #bcc6b9;
+  --bone: #dce0d5;
+
+  /* spectral — the one accent, pale gray-green */
+  --spectral: #a4b98a;
+  --spectral-hover: #b7cba0;
+  --spectral-active: #869b6f;
+  --spectral-dark: #6f8259;
+  --spectral-text: #b4c79c;
+
+  /* disturbed / cold-blue — attention, never decoration */
+  --disturbed: #86565a;
+  --disturbed-text: #c09195;
+  --disturbed-strong: #6e4448;
+  --cold-blue: #71848a;
+  --cold-blue-text: #9fb3b8;
+  --success-text: #9db28b;
+  --warning-text: #c0a574;
+
+  /* ------------------------------------------------------------------
+     UNCANNY 2. Semantic — 语义
+     ------------------------------------------------------------------ */
+
+  --color-bg-primary: var(--void);
+  --color-bg-secondary: var(--deep);
+  --color-bg-elevated: var(--dusk);
+  --color-bg-overlay: var(--slate);
+  --color-bg-inset: var(--void-inset);
+
+  --color-text-primary: var(--bone);
+  --color-text-secondary: var(--pale);
+  --color-text-muted: var(--mist);
+  --color-text-disabled: #4f5c52;
+  --color-text-inverse: var(--void);
+  --color-text-on-accent: #0b0f0c;
+
+  --color-border-subtle: #161e19;
+  --color-border-default: #26332b;
+  --color-border-emphasis: #3c4c41;
+  --color-border-hairline: #1d2822;
+  --color-border-focus: var(--spectral);
+
+  --color-accent-primary: var(--spectral);
+  --color-accent-hover: var(--spectral-hover);
+  --color-accent-active: var(--spectral-active);
+  --color-accent-dark: var(--spectral-dark);
+  --color-accent-soft: rgb(164 185 138 / 0.12);
+  --color-accent-line: rgb(164 185 138 / 0.46);
+
+  --color-status-success: #7f946c;
+  --color-status-success-text: var(--success-text);
+  --color-status-warning: #ab8f5e;
+  --color-status-warning-text: var(--warning-text);
+  --color-status-danger: var(--disturbed);
+  --color-status-danger-text: var(--disturbed-text);
+  --color-status-info: var(--cold-blue);
+  --color-status-info-text: var(--cold-blue-text);
+
+  /* App aliases — same working vocabulary as FOLK TABOO */
+  --bg: var(--color-bg-primary);
+  --surface: var(--color-bg-secondary);
+  --surface-raised: var(--color-bg-elevated);
+  --surface-overlay: var(--color-bg-overlay);
+  --surface-inset: var(--color-bg-inset);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+  --text-disabled: var(--color-text-disabled);
+  --text-inverse: var(--color-text-inverse);
+  --text-on-brand: var(--color-text-on-accent);
+  --text-on-danger: #f0ece6;
+  --border-subtle: var(--color-border-subtle);
+  --border: var(--color-border-default);
+  --border-hairline: var(--color-border-hairline);
+  --border-strong: var(--color-border-emphasis);
+  --border-brand: var(--color-accent-line);
+  --focus-ring: var(--color-border-focus);
+
+  --brand: var(--color-accent-primary);
+  --brand-hover: var(--color-accent-hover);
+  --brand-active: var(--color-accent-active);
+  --brand-soft: var(--color-accent-soft);
+  --brand-strong: var(--spectral);
+  --brand-text: var(--pale);
+  --on-brand: var(--color-text-on-accent);
+  --link: var(--pale);
+  --link-hover: var(--bone);
+
+  --interactive-hover: rgb(220 224 213 / 0.045);
+  --interactive-active: rgb(220 224 213 / 0.08);
+  --interactive-selected: rgb(164 185 138 / 0.1);
+  --selection-bg: rgb(164 185 138 / 0.24);
+
+  --success: var(--color-status-success-text);
+  --success-soft: rgb(147 168 130 / 0.1);
+  --success-border: rgb(147 168 130 / 0.34);
+  --warning: var(--color-status-warning-text);
+  --warning-soft: rgb(192 165 116 / 0.1);
+  --warning-border: rgb(192 165 116 / 0.32);
+  --danger: var(--color-status-danger-text);
+  --danger-strong: var(--disturbed-strong);
+  --danger-soft: rgb(134 86 90 / 0.14);
+  --danger-border: rgb(192 145 149 / 0.32);
+  --info: var(--color-status-info-text);
+  --info-soft: rgb(113 132 138 / 0.12);
+  --info-border: rgb(159 179 184 / 0.28);
+
+  /* UNCANNY syntax: pale green keywords, warm strings, cool values. */
+  --syntax-fg: #bcc6b9;
+  --syntax-comment: #89978a;
+  --syntax-keyword: #a4b98a;
+  --syntax-string: #c0a574;
+  --syntax-number: #9fb3b8;
+  --syntax-function: #dce0d5;
+  --syntax-type: #9fb3b8;
+  --syntax-property: #bcc6b9;
+  --syntax-operator: #89978a;
+  --syntax-heading: #dce0d5;
+  --syntax-link: #bcc6b9;
+  --syntax-invalid: #c09195;
+
+  /* ------------------------------------------------------------------
+     UNCANNY 3. Atmosphere — 氛围效果
+     fog · noise · vignette · glow · scanline · distortion
+     ------------------------------------------------------------------ */
+
+  --atmos-wash:
+    radial-gradient(ellipse 68% 54% at 74% 4%, rgb(164 185 138 / 0.06), transparent 64%),
+    radial-gradient(ellipse 54% 46% at 10% 90%, rgb(113 132 138 / 0.055), transparent 70%),
+    radial-gradient(ellipse 92% 78% at 50% 44%, transparent 46%, rgb(0 0 0 / 0.44) 100%);
+  --atmos-grain: url('../assets/uncanny-noise.png');
+  --atmos-grain-opacity: 0.05;
+  --atmos-vignette: 0.5;
+  --atmos-glow: radial-gradient(circle at 50% 50%, rgb(164 185 138 / 0.13), transparent 64%);
+  --atmos-glow-soft: rgb(164 185 138 / 0.14);
+  --atmos-glow-strong: rgb(164 185 138 / 0.26);
+  --atmos-scanline:
+    repeating-linear-gradient(0deg, rgb(164 185 138 / 0.04) 0 1px, transparent 1px 4px);
+  --atmos-scanline-opacity: 0.35;
+  --atmos-drift-duration: 26s;
+  --atmos-drift-opacity: 0.7;
+
+  --atmos-line: rgb(164 185 138 / 0.14);
+  --atmos-keyline: rgb(164 185 138 / 0.05);
+  --atmos-tint: rgb(137 151 138 / 0.03);
+  --atmos-veil: rgb(7 10 9 / 0.2);
+  --atmos-rail-veil: rgb(7 10 9 / 0.16);
+  --atmos-bar-veil: rgb(7 10 9 / 0.3);
+  --atmos-topbar-veil-a: rgb(5 8 7 / 0.1);
+  --atmos-topbar-veil-b: rgb(5 8 7 / 0.42);
+  --atmos-panel-sheen: linear-gradient(180deg, rgb(164 185 138 / 0.035), transparent 60%);
+  --atmos-card-sheen: linear-gradient(180deg, rgb(164 185 138 / 0.04), transparent 55%);
+  --atmos-item-active-bg:
+    linear-gradient(90deg, rgb(164 185 138 / 0.06), transparent 74%),
+    var(--interactive-selected);
+  --atmos-skeleton: rgb(164 185 138 / 0.1);
+  --atmos-ash-opacity: 0.04;
+  --atmos-ink-texture-opacity: 0.06;
+
+  --surface-texture:
+    repeating-linear-gradient(0deg, rgb(164 185 138 / 0.05) 0 1px, transparent 1px 4px);
+  --surface-texture-size: 100% 100%;
+
+  /* ------------------------------------------------------------------
+     UNCANNY 4. Signature — 错位刻线
+     A square frame drawn twice, one pixel apart, plus the pale accent.
+     ------------------------------------------------------------------ */
+
+  --sig-accent: var(--spectral);
+  --sig-accent-dark: var(--spectral-dark);
+  --sig-border: rgb(164 185 138 / 0.46);
+  --sig-border-alt: rgb(113 132 138 / 0.4);
+  --sig-ink: var(--spectral);
+  --sig-wash: rgb(164 185 138 / 0.08);
+  --sig-rule: rgb(164 185 138 / 0.05);
+  --sig-dot: var(--spectral);
+  --sig-spine: linear-gradient(90deg, rgb(164 185 138 / 0.05), transparent 1px);
+  --sig-glow: radial-gradient(circle at 50% 50%, rgb(164 185 138 / 0.12), transparent 62%);
+  --sig-rotation: 0deg;
+  --sig-art-rotation: 0deg;
+  --sig-frame-shift: 1px;
+  --sig-frame-radius: 2px;
+  --sig-frame-shadow: 1px 1px 0 0 rgb(113 132 138 / 0.5);
+
+  --seam: rgb(164 185 138 / 0.18);
+  --seam-active: rgb(164 185 138 / 0.6);
+  --text-faint: var(--ash);
+  --status-halo-muted: 0 0 0 3px rgb(137 151 138 / 0.08);
+  --status-halo-ok: 0 0 0 3px rgb(147 168 130 / 0.12);
+  --status-halo-warm: 0 0 0 3px rgb(192 165 116 / 0.1);
+
+  /* ------------------------------------------------------------------
+     UNCANNY 5. Component — 组件
+     ------------------------------------------------------------------ */
+
+  --button-primary-bg: var(--brand);
+  --button-primary-bg-hover: var(--brand-hover);
+  --button-primary-bg-active: var(--brand-active);
+  --button-primary-text: var(--on-brand);
+  --button-primary-border: rgb(9 12 11 / 0.34);
+  --button-primary-sheen: linear-gradient(180deg, rgb(220 224 213 / 0.2), transparent 46%);
+  --button-primary-sheen-hover: linear-gradient(180deg, rgb(220 224 213 / 0.26), transparent 46%);
+  --button-primary-keyline: inset 0 0 0 1px rgb(9 12 11 / 0.28);
+  --button-primary-drop: 0 1px 0 rgb(0 0 0 / 0.28);
+  --button-primary-disabled-bg: #161e19;
+  --button-primary-disabled-text: #4f5c52;
+  --button-primary-disabled-border: #26332b;
+  --button-secondary-bg: rgb(34 44 37 / 0.52);
+  --button-secondary-text: var(--text-secondary);
+  --button-secondary-border: var(--border);
+  --button-secondary-hover-bg: var(--interactive-hover);
+  --button-secondary-hover-border: var(--border-strong);
+  --button-ghost-text: var(--text-secondary);
+  --button-ghost-hover-bg: var(--interactive-hover);
+  --button-danger-bg: var(--danger-strong);
+  --button-danger-bg-hover: #7f4f54;
+  --button-danger-bg-active: #5b393d;
+  --button-danger-text: var(--text-on-danger);
+  --button-danger-border: rgb(220 224 213 / 0.14);
+  --button-danger-keyline: inset 0 0 0 1px rgb(9 12 11 / 0.3);
+
+  --input-bg: #080c0a;
+  --input-bg-hover: #0b100d;
+  --input-border: var(--border);
+  --input-border-hover: var(--border-strong);
+  --input-border-focus: var(--spectral);
+  --input-text: var(--text-primary);
+  --input-placeholder: var(--text-muted);
+  --input-caret: var(--spectral);
+  --input-error: var(--danger);
+  --input-ring: rgb(164 185 138 / 0.16);
+  --input-inset-shadow: inset 0 1px 2px rgb(0 0 0 / 0.32);
+  --input-inset-shadow-soft: inset 0 1px 2px rgb(0 0 0 / 0.24);
+  --input-highlight: 0 1px 0 rgb(220 224 213 / 0.025);
+
+  --card-bg: var(--surface-raised);
+  --card-bg-subtle: var(--surface);
+  --card-border: var(--border);
+  --card-border-emphasis: var(--border-strong);
+  --card-head-bg: rgb(9 12 11 / 0.3);
+
+  --dialog-bg: var(--surface-overlay);
+  --dialog-border: var(--border-strong);
+  --dialog-shadow: 0 30px 90px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(0 0 0 / 0.4);
+  --dialog-scrim: rgb(5 8 7 / 0.84);
+
+  --table-head-bg: #141c17;
+  --table-row-border: var(--border-hairline);
+  --table-row-hover: var(--interactive-hover);
+
+  --tabs-text: var(--text-muted);
+  --tabs-text-hover: var(--text-secondary);
+  --tabs-text-active: var(--text-primary);
+  --tabs-indicator: var(--brand);
+  --tabs-rule: var(--border-hairline);
+
+  --badge-taboo-bg: rgb(134 86 90 / 0.13);
+  --badge-taboo-border: rgb(192 145 149 / 0.34);
+  --badge-taboo-text: var(--disturbed-text);
+  --badge-warning-bg: rgb(192 165 116 / 0.1);
+  --badge-warning-border: rgb(192 165 116 / 0.34);
+  --badge-warning-text: var(--warning-text);
+  --badge-sealed-bg: rgb(86 100 90 / 0.16);
+  --badge-sealed-border: rgb(86 100 90 / 0.4);
+  --badge-sealed-text: var(--mist);
+  --badge-ok-bg: rgb(147 168 130 / 0.12);
+  --badge-ok-border: rgb(147 168 130 / 0.38);
+  --badge-ok-text: var(--success-text);
+  --badge-pending-bg: rgb(164 185 138 / 0.07);
+  --badge-pending-border: rgb(164 185 138 / 0.3);
+  --badge-pending-text: var(--pale);
+
+  --nav-bg: var(--surface-raised);
+  --nav-text: var(--text-secondary);
+  --nav-text-active: var(--text-primary);
+  --nav-indicator: var(--brand);
+  --nav-rule: var(--border-hairline);
+
+  --shadow-sm: 0 1px 0 rgb(220 224 213 / 0.03) inset;
+  --shadow: 0 24px 70px rgb(0 0 0 / 0.62);
+  --shadow-panel: 0 1px 0 rgb(220 224 213 / 0.03) inset;
+  --shadow-mobile-bar: 0 -18px 44px rgb(0 0 0 / 0.36);
+  --stream-inset: inset 0 1px 2px rgb(0 0 0 / 0.24);
+  --status-rule: rgb(164 185 138 / 0.14);
+
+  /* ------------------------------------------------------------------
+     UNCANNY 6. Form — 形制
+     ------------------------------------------------------------------ */
+
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-full: 999px;
+
+  --font-heading:
+    "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Source Han Serif SC",
+    "Songti SC", "STSong", serif;
+  --font-display: var(--font-heading);
+}
+
+/* ==========================================================================
+   UNCANNY — light「白室 · 日间」
+   The same observation room under cold daylight: chalk surfaces, dark ink,
+   the same one-pixel seam. Not a warm paper theme.
+   ========================================================================== */
+[data-system="uncanny"][data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg-primary: #e5e9e1;
+  --color-bg-secondary: #dde2da;
+  --color-bg-elevated: #eef1ea;
+  --color-bg-overlay: #f4f6f0;
+  --color-bg-inset: #d3d9d0;
+
+  --color-text-primary: #0e1211;
+  --color-text-secondary: #2a352f;
+  --color-text-muted: #4a584e;
+  --color-text-disabled: #8a948a;
+  --color-text-inverse: #eef1ea;
+  --color-text-on-accent: #f2f5ee;
+
+  --color-border-subtle: #c7cfc4;
+  --color-border-default: #b1bcb0;
+  --color-border-emphasis: #8b998c;
+  --color-border-hairline: #c2cbc0;
+  --color-border-focus: #4f6440;
+
+  --color-accent-primary: #4f6440;
+  --color-accent-hover: #5d754c;
+  --color-accent-active: #405233;
+  --color-accent-dark: #35452a;
+  --color-accent-soft: rgb(79 100 64 / 0.1);
+  --color-accent-line: rgb(79 100 64 / 0.5);
+
+  --color-status-success: #48603c;
+  --color-status-success-text: #3e5533;
+  --color-status-warning: #6b5a2c;
+  --color-status-warning-text: #5f4f24;
+  --color-status-danger: #7a4a4e;
+  --color-status-danger-text: #6e4044;
+  --color-status-info: #3e5b61;
+  --color-status-info-text: #35525a;
+
+  --bg: var(--color-bg-primary);
+  --surface: var(--color-bg-secondary);
+  --surface-raised: var(--color-bg-elevated);
+  --surface-overlay: var(--color-bg-overlay);
+  --surface-inset: var(--color-bg-inset);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+  --text-disabled: var(--color-text-disabled);
+  --text-inverse: var(--color-text-inverse);
+  --text-on-brand: var(--color-text-on-accent);
+  --text-on-danger: #f7f3ee;
+  --border-subtle: var(--color-border-subtle);
+  --border: var(--color-border-default);
+  --border-hairline: var(--color-border-hairline);
+  --border-strong: var(--color-border-emphasis);
+  --border-brand: var(--color-accent-line);
+  --focus-ring: var(--color-border-focus);
+
+  --brand: var(--color-accent-primary);
+  --brand-hover: var(--color-accent-hover);
+  --brand-active: var(--color-accent-active);
+  --brand-soft: var(--color-accent-soft);
+  --brand-strong: var(--color-accent-primary);
+  --brand-text: #405233;
+  --on-brand: var(--color-text-on-accent);
+  --link: #3e5533;
+  --link-hover: #2f4427;
+
+  --interactive-hover: rgb(14 18 17 / 0.055);
+  --interactive-active: rgb(14 18 17 / 0.09);
+  --interactive-selected: rgb(79 100 64 / 0.08);
+  --selection-bg: rgb(79 100 64 / 0.18);
+
+  --success: var(--color-status-success-text);
+  --success-soft: #dde8d5;
+  --success-border: #9fb292;
+  --warning: var(--color-status-warning-text);
+  --warning-soft: #ece4cd;
+  --warning-border: #b3a06c;
+  --danger: var(--color-status-danger-text);
+  --danger-strong: #7a4a4e;
+  --danger-soft: #ecdcdc;
+  --danger-border: #b98a8d;
+  --info: var(--color-status-info-text);
+  --info-soft: #dce7e6;
+  --info-border: #94acb0;
+
+  --syntax-fg: #2a352f;
+  --syntax-comment: #4a584e;
+  --syntax-keyword: #4f6440;
+  --syntax-string: #5f4f24;
+  --syntax-number: #35525a;
+  --syntax-function: #0e1211;
+  --syntax-type: #35525a;
+  --syntax-property: #2a352f;
+  --syntax-operator: #4a584e;
+  --syntax-heading: #0e1211;
+  --syntax-link: #3e5533;
+  --syntax-invalid: #6e4044;
+
+  /* Atmosphere keeps its intensity; only the ink behind it changes. */
+  --atmos-wash:
+    radial-gradient(ellipse 68% 54% at 74% 4%, rgb(79 100 64 / 0.05), transparent 64%),
+    radial-gradient(ellipse 54% 46% at 10% 90%, rgb(62 91 97 / 0.045), transparent 70%),
+    radial-gradient(ellipse 92% 80% at 50% 44%, transparent 58%, rgb(14 18 17 / 0.1) 100%);
+  --atmos-grain-opacity: 0.035;
+  --atmos-vignette: 0.2;
+  --atmos-glow-soft: rgb(79 100 64 / 0.08);
+  --atmos-glow-strong: rgb(79 100 64 / 0.14);
+  --atmos-scanline:
+    repeating-linear-gradient(0deg, rgb(79 100 64 / 0.05) 0 1px, transparent 1px 4px);
+  --atmos-scanline-opacity: 0.22;
+  --atmos-line: rgb(79 100 64 / 0.18);
+  --atmos-keyline: rgb(14 18 17 / 0.06);
+  --atmos-tint: rgb(79 100 64 / 0.03);
+  --atmos-veil: rgb(14 18 17 / 0.035);
+  --atmos-rail-veil: rgb(14 18 17 / 0.025);
+  --atmos-bar-veil: rgb(79 100 64 / 0.05);
+  --atmos-topbar-veil-a: rgb(14 18 17 / 0.05);
+  --atmos-topbar-veil-b: rgb(14 18 17 / 0.16);
+  --atmos-panel-sheen: linear-gradient(180deg, rgb(79 100 64 / 0.035), transparent 60%);
+  --atmos-card-sheen: linear-gradient(180deg, rgb(79 100 64 / 0.04), transparent 55%);
+  --atmos-item-active-bg:
+    linear-gradient(90deg, rgb(79 100 64 / 0.06), transparent 74%),
+    var(--interactive-selected);
+  --atmos-skeleton: rgb(79 100 64 / 0.1);
+
+  --surface-texture:
+    repeating-linear-gradient(0deg, rgb(79 100 64 / 0.06) 0 1px, transparent 1px 4px);
+  --surface-texture-size: 100% 100%;
+
+  --sig-accent: var(--color-accent-primary);
+  --sig-accent-dark: #35452a;
+  --sig-border: rgb(79 100 64 / 0.55);
+  --sig-border-alt: rgb(62 91 97 / 0.42);
+  --sig-ink: #4f6440;
+  --sig-wash: rgb(79 100 64 / 0.07);
+  --sig-rule: rgb(79 100 64 / 0.05);
+  --sig-dot: #4f6440;
+  --sig-spine: linear-gradient(90deg, rgb(79 100 64 / 0.06), transparent 1px);
+  --sig-glow: radial-gradient(circle at 50% 50%, rgb(79 100 64 / 0.1), transparent 62%);
+
+  --seam: rgb(79 100 64 / 0.2);
+  --seam-active: rgb(79 100 64 / 0.55);
+  --text-faint: #7b877c;
+  --status-halo-muted: 0 0 0 3px rgb(74 88 78 / 0.08);
+  --status-halo-ok: 0 0 0 3px rgb(72 96 60 / 0.1);
+  --status-halo-warm: 0 0 0 3px rgb(107 90 44 / 0.1);
+
+  --button-primary-bg: var(--brand);
+  --button-primary-bg-hover: var(--brand-hover);
+  --button-primary-bg-active: var(--brand-active);
+  --button-primary-text: var(--on-brand);
+  --button-primary-border: rgb(244 247 241 / 0.28);
+  --button-primary-sheen: linear-gradient(180deg, rgb(244 247 241 / 0.14), transparent 42%);
+  --button-primary-sheen-hover: linear-gradient(180deg, rgb(244 247 241 / 0.18), transparent 42%);
+  --button-primary-keyline: inset 0 0 0 1px rgb(53 69 42 / 0.18);
+  --button-primary-drop: 0 1px 0 rgb(53 69 42 / 0.18);
+  --button-primary-disabled-bg: #d6dbd2;
+  --button-primary-disabled-text: #8a948a;
+  --button-primary-disabled-border: #c2cbc0;
+  --button-secondary-bg: rgb(238 241 234 / 0.55);
+  --button-secondary-text: var(--text-secondary);
+  --button-secondary-border: var(--border);
+  --button-secondary-hover-bg: var(--interactive-hover);
+  --button-secondary-hover-border: var(--border-strong);
+  --button-ghost-text: var(--text-secondary);
+  --button-ghost-hover-bg: var(--interactive-hover);
+  --button-danger-bg: #7a4a4e;
+  --button-danger-bg-hover: #8a565a;
+  --button-danger-bg-active: #663d41;
+  --button-danger-text: var(--text-on-danger);
+  --button-danger-border: rgb(244 247 241 / 0.24);
+  --button-danger-keyline: inset 0 0 0 1px rgb(53 69 42 / 0.18);
+
+  --input-bg: #f1f3ee;
+  --input-bg-hover: #f5f7f2;
+  --input-border: #b1bcb0;
+  --input-border-hover: #8b998c;
+  --input-border-focus: #4f6440;
+  --input-text: #0e1211;
+  --input-placeholder: #4a584e;
+  --input-caret: #4f6440;
+  --input-error: #6e4044;
+  --input-ring: rgb(79 100 64 / 0.14);
+  --input-inset-shadow: inset 0 1px 2px rgb(53 69 42 / 0.1);
+  --input-inset-shadow-soft: inset 0 1px 2px rgb(53 69 42 / 0.08);
+  --input-highlight: 0 1px 0 rgb(255 255 255 / 0.4);
+
+  --card-bg: #eef1ea;
+  --card-bg-subtle: #dde2da;
+  --card-border: #b1bcb0;
+  --card-border-emphasis: #8b998c;
+  --card-head-bg: rgb(229 233 225 / 0.42);
+
+  --dialog-bg: #f4f6f0;
+  --dialog-border: #8b998c;
+  --dialog-shadow: 0 30px 76px rgb(14 18 17 / 0.22), 0 0 0 1px rgb(14 18 17 / 0.04);
+  --dialog-scrim: rgb(14 18 17 / 0.42);
+
+  --table-head-bg: #dbe0d8;
+  --table-row-border: #c2cbc0;
+  --table-row-hover: rgb(14 18 17 / 0.045);
+
+  --tabs-text: var(--text-muted);
+  --tabs-text-hover: var(--text-secondary);
+  --tabs-text-active: var(--text-primary);
+  --tabs-indicator: #4f6440;
+  --tabs-rule: #c2cbc0;
+
+  --badge-taboo-bg: rgb(122 74 78 / 0.1);
+  --badge-taboo-border: rgb(122 74 78 / 0.32);
+  --badge-taboo-text: #6e4044;
+  --badge-warning-bg: rgb(107 90 44 / 0.1);
+  --badge-warning-border: rgb(107 90 44 / 0.3);
+  --badge-warning-text: #5f4f24;
+  --badge-sealed-bg: rgb(74 88 78 / 0.08);
+  --badge-sealed-border: rgb(74 88 78 / 0.3);
+  --badge-sealed-text: #4a584e;
+  --badge-ok-bg: rgb(72 96 60 / 0.1);
+  --badge-ok-border: rgb(72 96 60 / 0.32);
+  --badge-ok-text: #3e5533;
+  --badge-pending-bg: rgb(79 100 64 / 0.06);
+  --badge-pending-border: rgb(79 100 64 / 0.26);
+  --badge-pending-text: #405233;
+
+  --nav-bg: #eef1ea;
+  --nav-text: #2a352f;
+  --nav-text-active: #0e1211;
+  --nav-indicator: #4f6440;
+  --nav-rule: #c2cbc0;
+
+  --shadow-sm: 0 1px 0 rgb(255 255 255 / 0.35) inset;
+  --shadow: 0 22px 60px rgb(14 18 17 / 0.18);
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.34) inset;
+  --shadow-mobile-bar: 0 -18px 44px rgb(14 18 17 / 0.14);
+  --stream-inset: inset 0 1px 2px rgb(53 69 42 / 0.08);
+  --status-rule: rgb(79 100 64 / 0.2);
 }

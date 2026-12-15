@@ -32,6 +32,11 @@ export class SettingsDialog {
     await this.root.getByTestId(`settings-model-${model}`).click();
   }
 
+  /** Design-system family, independent from light/dark mode. */
+  async chooseSystem(system: 'folk' | 'uncanny'): Promise<void> {
+    await this.root.getByTestId(`settings-system-${system}`).click();
+  }
+
   async fillKey(key: string): Promise<void> {
     await this.root.getByTestId('settings-api-key').fill(key);
   }

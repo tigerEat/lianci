@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, type ComponentPublicInstance } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useVirtualList } from '../composables/useVirtualList';
 import type { HistoryEntry } from '../db/database';
 import { formatTime } from '../utils/format';
-import BrandMark from './BrandMark.vue';
 import Icon from './Icon.vue';
 
 const props = withDefaults(
@@ -25,11 +25,21 @@ defineEmits<{
 
 const { t, locale } = useI18n();
 
+const listRef = ref<HTMLElement | null>(null);
+const { virtualWindow, measureRow } = useVirtualList(listRef, () => props.entries.length);
+const visibleEntries = computed(() =>
+  props.entries.slice(virtualWindow.value.start, virtualWindow.value.end),
+);
+
 const countLabel = computed(() =>
   props.entries.length === 1
     ? t('history.countOne', { n: 1 })
     : t('history.count', { n: props.entries.length }),
 );
+
+function onRowRef(el: Element | ComponentPublicInstance | null): void {
+  measureRow(el instanceof HTMLElement ? el : null);
+}
 
 function format(createdAt: number): string {
   return formatTime(createdAt, locale.value);
@@ -38,10 +48,10 @@ function format(createdAt: number): string {
 
 <template>
   <div class="history-panel" :class="variant" data-testid="history-panel" :data-variant="variant">
-    <div class="history-head">
+    <div class="history-head pane-head">
       <div class="history-title-row">
-        <h2>{{ t('history.title') }}</h2>
-        <span class="history-count" data-testid="history-count">{{ countLabel }}</span>
+        <h2 class="pane-title">{{ t('history.title') }}</h2>
+        <span class="history-count pane-count" data-testid="history-count">{{ countLabel }}</span>
       </div>
       <button
         v-if="dismissible"
@@ -55,24 +65,35 @@ function format(createdAt: number): string {
       </button>
     </div>
 
-    <div v-if="entries.length" class="history-list" role="list">
+    <div v-if="entries.length" ref="listRef" class="history-list" role="list" data-testid="history-list">
       <div
-        v-for="entry in entries"
+        v-if="virtualWindow.topPad"
+        class="history-spacer"
+        :style="{ height: `${virtualWindow.topPad}px` }"
+        aria-hidden="true"
+      ></div>
+      <div
+        v-for="(entry, index) in visibleEntries"
         :key="entry.id"
+        :ref="onRowRef"
         class="history-item"
         data-testid="history-item"
         :data-history-id="entry.id"
         :data-active="entry.id === activeId ? 'true' : 'false'"
         :class="{ 'is-active': entry.id === activeId }"
         role="listitem"
+        :aria-setsize="entries.length"
+        :aria-posinset="virtualWindow.start + index + 1"
       >
-        <button type="button" class="history-open" data-testid="history-item-open" @click="$emit('select', entry)">
-          <span class="history-mark" aria-hidden="true"><BrandMark :size="9" /></span>
+        <button type="button" class="history-open" data-testid="history-item-open" :aria-current="entry.id === activeId ? 'true' : undefined" @click="$emit('select', entry)">
+          <span class="history-index" aria-hidden="true">{{
+            String(virtualWindow.start + index + 1).padStart(2, '0')
+          }}</span>
           <span class="history-main">
             <span class="history-meta">
               <time :datetime="new Date(entry.createdAt).toISOString()">{{ format(entry.createdAt) }}</time>
               <span aria-hidden="true">·</span>
-              <span>{{ t('models.' + entry.modelId) }}</span>
+              <span class="history-model">{{ t('models.' + entry.modelId) }}</span>
               <span
                 class="mode-badge"
                 :class="{ 'is-task': (entry.mode ?? 'expression') === 'task' }"
@@ -96,6 +117,12 @@ function format(createdAt: number): string {
           <Icon name="trash" :size="15" />
         </button>
       </div>
+      <div
+        v-if="virtualWindow.bottomPad"
+        class="history-spacer"
+        :style="{ height: `${virtualWindow.bottomPad}px` }"
+        aria-hidden="true"
+      ></div>
     </div>
 
     <div v-else class="history-empty" data-testid="history-empty">
@@ -113,6 +140,8 @@ function format(createdAt: number): string {
 
 <style scoped>
 .history-panel {
+  /* Row floor; useVirtualList calibrates the real height from the first row. */
+  --history-row-height: 88px;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -120,77 +149,96 @@ function format(createdAt: number): string {
 }
 
 .history-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
 }
 
 .history-title-row {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
 }
 
-h2 {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-
 .history-count {
-  color: var(--text-muted);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  opacity: 0.9;
 }
 
 .history-list {
+  /* height: 0 keeps the box from sizing to the windowed content. */
   flex: 1;
+  height: 0;
   min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
 .history-item {
+  position: relative;
   display: flex;
   align-items: stretch;
-  border-bottom: 1px solid var(--border);
+  /* A floor, not a clamp: wrapped meta or larger fonts must never hide text. */
+  min-height: var(--history-row-height);
+  border-bottom: 1px solid var(--table-row-border);
   transition: background-color var(--dur-fast) var(--ease);
 }
 
+.history-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 1px;
+  background: var(--brand);
+  opacity: 0;
+  transform: scaleY(0.55);
+  transform-origin: center;
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    transform var(--dur-base) var(--ease);
+}
+
 .history-item:hover {
-  background: var(--interactive-hover);
+  background: var(--table-row-hover);
 }
 
 .history-item.is-active {
-  background: var(--interactive-selected);
+  background: var(--atmos-item-active-bg);
+}
+
+.history-item.is-active::before {
+  opacity: 0.9;
+  transform: scaleY(1);
 }
 
 .history-open {
   display: flex;
   flex: 1;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
-  padding: 12px 4px 12px 16px;
+  padding: 13px 4px 13px 13px;
   border: 0;
   background: transparent;
   color: inherit;
   text-align: left;
 }
 
-.history-mark {
-  flex: 0 0 9px;
-  width: 9px;
-  margin-top: 3px;
-  color: var(--border-strong);
+.history-index {
+  flex: 0 0 18px;
+  width: 18px;
+  padding-top: 1px;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  opacity: 0.72;
 }
 
-.history-item.is-active .history-mark {
-  color: var(--brand-text);
+.history-item.is-active .history-index {
+  color: var(--danger);
+  opacity: 1;
 }
 
 .history-main {
@@ -201,33 +249,50 @@ h2 {
 .history-meta {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
+  min-width: 0;
+  overflow: hidden;
   color: var(--text-muted);
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: 10px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Only the model label may shrink; time and badges keep their size. */
+.history-model {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .reason-badge {
   padding: 0 4px;
-  border: 1px solid var(--border-strong);
-  border-radius: 3px;
-  font-size: 9.5px;
-  line-height: 1.4;
+  border: 1px solid var(--info-border);
+  border-radius: var(--radius-xs);
+  background: var(--info-soft);
+  color: var(--info);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.45;
 }
 
 .mode-badge {
   padding: 0 4px;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  color: var(--text-muted);
-  font-size: 9.5px;
-  line-height: 1.4;
+  border: 1px solid var(--badge-sealed-border);
+  border-radius: var(--radius-xs);
+  background: var(--badge-sealed-bg);
+  color: var(--badge-sealed-text);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.45;
 }
 
 .mode-badge.is-task {
-  border-color: var(--border-brand);
-  color: var(--brand-text);
+  border-color: var(--badge-taboo-border);
+  background: var(--badge-taboo-bg);
+  color: var(--badge-taboo-text);
 }
 
 .history-text {
@@ -235,10 +300,17 @@ h2 {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  margin-top: 4px;
-  font-size: 13px;
-  line-height: 1.45;
+  /* Reserve both clamped lines so one-line prompts keep the row rhythm. */
+  min-height: 2.9em;
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+.history-item.is-active .history-text {
+  color: var(--text-primary);
 }
 
 .history-delete {
@@ -250,7 +322,24 @@ h2 {
   border: 0;
   background: transparent;
   color: var(--text-muted);
-  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  opacity: 0;
+  transition:
+    color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+
+.history-item:hover .history-delete,
+.history-item:focus-within .history-delete,
+.history-delete:focus-visible {
+  opacity: 1;
+}
+
+/* Touch has no hover: keep the control visible at rest. */
+@media (hover: none) {
+  .history-delete {
+    opacity: 0.72;
+  }
 }
 
 .history-delete:hover {
@@ -259,33 +348,66 @@ h2 {
 }
 
 .history-empty {
-  padding: 28px 16px;
+  position: relative;
+  margin: 20px 14px;
+  padding: 24px 16px 22px;
+  border: 1px dashed var(--border-strong);
+  background: var(--atmos-card-sheen);
+}
+
+.history-empty::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 17px;
+  height: 17px;
+  border-top: 1px solid var(--sig-border);
+  border-right: 1px solid var(--sig-border);
+  opacity: 0.8;
 }
 
 .history-empty h3 {
-  margin: 0 0 6px;
-  font-size: 14px;
+  margin: 0 0 7px;
+  font-family: var(--font-heading);
+  font-size: 15px;
   font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .history-empty p {
   margin: 0;
   max-width: 34ch;
   color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: var(--text-sm);
+  line-height: 1.65;
 }
 
 .history-foot {
-  padding: 10px 16px;
+  padding: 12px 16px;
   border-top: 1px solid var(--border);
 }
 
 .sheet .history-head {
-  padding: 14px 16px 10px;
+  padding: 18px 18px 13px;
 }
 
 .sheet .history-item:last-child {
   border-bottom: 0;
+}
+
+@media (max-width: 767px) {
+  .history-head {
+    min-height: 56px;
+    padding: 17px 18px 13px;
+  }
+
+  .sheet .history-item {
+    min-height: 84px;
+  }
+
+  .history-delete {
+    opacity: 0.85;
+  }
 }
 </style>

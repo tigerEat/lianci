@@ -24,7 +24,7 @@ A local-first prompt refiner: take a raw prompt, choose expression optimization 
 
 ## Positioning
 
-One task, one screen, no account and no server: original and revised prompts sit together like a manuscript and its proof, the model's reasoning is available only when the user asks for deep thinking, and the whole record stays in the browser. The only network call is the user's own model request.
+One task, one screen, no account and no server: original and revised prompts sit together like a manuscript and its proof, the model's reasoning streams in only when the user asks for deep thinking, and the whole record stays in the browser. The only network call is the user's own model request.
 
 ## Operating Context
 
@@ -33,16 +33,16 @@ Desktop browser, local dev server or static build; the user's own API key; Chine
 ## Capabilities and Constraints
 
 - Single page: prompt mode (expression / task optimization) → original prompt input → model and key configuration → optimize → result display → automatic capture in IndexedDB.
-- Model access through a provider interface: DeepSeek-Flash first, offline Mock for demos; non-streaming; optional deep thinking with persisted reasoning. Each request precedes the user message with a `latest_reminder` user-metadata message (local date, localized weekday, location, `Web`, UI language); location is optional and may be empty.
+- Model access through a provider interface: DeepSeek-Flash first, offline Mock for demos; streamed over SSE, with the reasoning trace and the answer rendered chunk by chunk while the request runs, then the reasoning folded under the finished result. Each request precedes the user message with a `latest_reminder` user-metadata message (local date, localized weekday, location, `Web`, UI language); location is optional and may be empty.
 - IndexedDB via Dexie: `history` (`id`, `createdAt`, `modelId`, `mode?`, `original`, `optimized`, `reasoning?`) and `settings` (`apiKey`, `modelId`, `thinking`, `location`, `mode`); the API key is stored only when "remember key" is on. Older history rows are migrated to expression mode.
 - Light / dark / system theme; Chinese / English UI through vue-i18n; preferences in localStorage so the theme applies before first paint.
-- Success-only history; no error records. No search, export, edit, re-run, or Markdown rendering.
+- Success-only history; no error records. No search, export, edit, or re-run. The result can be read as rendered Markdown or as the raw source; copying always yields the source.
 - The expression and task-optimization system prompts are supplied at `src/prompts/optimizer.ts`; the v4 Chinese test cases and their baseline results are fixed under `docs/`. The task-optimization prompt is supplied text and must not be rewritten when wiring it in.
 - No backend, no analytics, no third-party scripts, no public deployment.
 
 ## Brand Commitments
 
-Product name: 炼词, with the descriptor 提示词优化器 / Prompt Optimizer; the wordmark is Chinese-only in both locales, and the provisional English alias "Hone" was dropped on 2026-12-06, the day of the rename. The name replaces 校样台 / Proof: the old name described the proofing desk and the printing trade, while the product refines the words themselves. The approved visual direction (2026-12-02 revision) is a night desk: zombie-green moss over an ink-green dark base, bone text, a cinnabar seal dot, and a stitched seam — Eastern supernatural / 幽冥 in mood, dark by default. The earlier warm-paper editorial direction is superseded.
+Product name: 炼词, with the descriptor 提示词优化器 / Prompt Optimizer; the wordmark is Chinese-only in both locales, and the provisional English alias "Hone" was dropped on 2026-12-06, the day of the rename. The name replaces 校样台 / Proof: the old name described the proofing desk and the printing trade, while the product refines the words themselves. The approved visual direction (2026-12-14 revision) is FOLK TABOO / 中式民俗禁忌: a sealed folk-taboo ledger with ink-black and dark-wood ground, aged-paper and bone-white information, one cinnabar seal and Songti display type. Dark is the signature; light is the same ledger read by daylight as an aged-paper variant. A second, switchable design system, UNCANNY (2026-12-14), adds a cold, low-saturation monitoring interface with pale gray-green accents and a deliberate one-pixel misregistration; FOLK TABOO remains the default signature and the switch is visual only. This supersedes the 2026-12-02 zombie-green night-desk direction.
 
 ## Evidence on Hand
 

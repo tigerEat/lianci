@@ -7,6 +7,7 @@ test.describe('[REG] 移动端布局与抽屉', { tag: ['@regression', '@p1'] },
     await app.goto();
 
     await expect(app.historyRailRoot).toBeHidden();
+    await expect(app.paneResizer).toBeHidden();
     await expect(app.historyToggle).toBeVisible();
     await expect(app.themeToggle).toBeHidden();
     await expect(app.localeToggle).toBeHidden();

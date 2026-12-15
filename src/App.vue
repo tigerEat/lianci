@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppHeader from './components/AppHeader.vue';
 import ConfirmDialog from './components/ConfirmDialog.vue';
@@ -9,6 +9,7 @@ import ResultPane from './components/ResultPane.vue';
 import SettingsDialog from './components/SettingsDialog.vue';
 import { useHistory } from './composables/useHistory';
 import { useOptimizer } from './composables/useOptimizer';
+import { usePaneResize } from './composables/usePaneResize';
 import { useSettings } from './composables/useSettings';
 import type { HistoryEntry } from './db/database';
 import { isPromptVariantReady, type PromptMode } from './prompts/optimizer';
@@ -35,12 +36,26 @@ const {
   clear: clearAllHistory,
 } = useHistory();
 
-const { phase, result, error, original, run, cancel, reset, setFromHistory } = useOptimizer();
+const { phase, result, error, original, liveReasoning, liveText, run, cancel, reset, setFromHistory } =
+  useOptimizer();
 
 const input = ref('');
 const settingsOpen = ref(false);
 const confirmOpen = ref(false);
 const historyDialogRef = ref<HTMLDialogElement | null>(null);
+const splitEl = ref<HTMLElement | null>(null);
+
+const {
+  style: splitStyle,
+  isDragging: isResizing,
+  aria: splitAria,
+  onPointerDown: onResizePointerDown,
+  onPointerMove: onResizePointerMove,
+  onPointerEnd: onResizePointerEnd,
+  onLostPointerCapture: onResizeLostCapture,
+  onKeydown: onResizeKeydown,
+  reset: resetSplit,
+} = usePaneResize(splitEl);
 
 const activeHistoryId = ref<string | null>(null);
 const resultAt = ref<number | null>(null);
@@ -66,8 +81,22 @@ const optimizing = computed(() => phase.value === 'loading');
 const keyMissing = computed(() => !isKeyReady.value);
 
 onMounted(async () => {
+  window.addEventListener('keydown', onWindowKeydown);
   await Promise.all([loadSettings(), loadHistory()]);
 });
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onWindowKeydown);
+});
+
+/** Esc stops an in-flight request; dialogs keep priority over the shortcut. */
+function onWindowKeydown(event: KeyboardEvent): void {
+  if (event.key !== 'Escape' || event.defaultPrevented) return;
+  if (phase.value !== 'loading') return;
+  if (document.querySelector('dialog[open]')) return;
+  event.preventDefault();
+  cancel();
+}
 
 watch(
   locale,
@@ -211,44 +240,75 @@ async function confirmClearHistory(): Promise<void> {
 
 <template>
   <div class="app-shell" data-testid="app-shell">
+    <div class="atmos-overlay" aria-hidden="true"></div>
     <AppHeader @open-settings="openSettings" @open-history="openHistory" />
 
     <p v-if="storageWarning" class="storage-banner" role="status" data-testid="storage-banner">
       {{ t('storage.warning') }}
     </p>
 
-    <main class="workspace" data-testid="workspace">
-      <PromptInput
-        :model-value="input"
-        :can-optimize="canOptimize"
-        :optimizing="optimizing"
-        :key-missing="keyMissing"
-        :mode="settings.mode"
-        :task-available="taskAvailable"
-        @update:model-value="updateInput"
-        @update:mode="changeMode"
-        @optimize="optimize"
-        @example="fillExample"
-        @clear="clearWorkspace"
-        @open-settings="openSettings"
-      />
+    <main class="workspace" :class="{ 'is-resizing': isResizing }" data-testid="workspace">
+      <div ref="splitEl" class="split-panes" :style="splitStyle">
+        <PromptInput
+          :model-value="input"
+          :can-optimize="canOptimize"
+          :optimizing="optimizing"
+          :key-missing="keyMissing"
+          :mode="settings.mode"
+          :task-available="taskAvailable"
+          @update:model-value="updateInput"
+          @update:mode="changeMode"
+          @optimize="optimize"
+          @example="fillExample"
+          @clear="clearWorkspace"
+          @open-settings="openSettings"
+        />
 
-      <ResultPane
-        :phase="phase"
-        :result="result"
-        :error="error"
-        :original="original"
-        :input="input"
-        :key-missing="keyMissing"
-        :model-id="settings.modelId"
-        :result-model-id="resultModelId"
-        :result-mode="resultMode"
-        :result-at="resultAt"
-        :save-status="saveStatus"
-        @retry="retry"
-        @cancel="cancelOptimize"
-        @open-settings="openSettings"
-      />
+        <div
+          class="pane-resizer"
+          :class="{ 'is-active': isResizing }"
+          role="separator"
+          tabindex="0"
+          aria-orientation="vertical"
+          :aria-label="t('layout.resizeHandle')"
+          :aria-valuemin="splitAria.min"
+          :aria-valuemax="splitAria.max"
+          :aria-valuenow="splitAria.now"
+          :aria-valuetext="
+            t('layout.resizeValue', {
+              input: splitAria.now,
+              result: 100 - splitAria.now,
+            })
+          "
+          data-testid="pane-resizer"
+          @pointerdown="onResizePointerDown"
+          @pointermove="onResizePointerMove"
+          @pointerup="onResizePointerEnd"
+          @pointercancel="onResizePointerEnd"
+          @lostpointercapture="onResizeLostCapture"
+          @keydown="onResizeKeydown"
+          @dblclick.prevent="resetSplit"
+        ></div>
+
+        <ResultPane
+          :phase="phase"
+          :result="result"
+          :error="error"
+          :original="original"
+          :input="input"
+          :key-missing="keyMissing"
+          :model-id="settings.modelId"
+          :result-model-id="resultModelId"
+          :result-mode="resultMode"
+          :result-at="resultAt"
+          :save-status="saveStatus"
+          :stream-reasoning="liveReasoning"
+          :stream-text="liveText"
+          @retry="retry"
+          @cancel="cancelOptimize"
+          @open-settings="openSettings"
+        />
+      </div>
 
       <aside class="history-rail" :aria-label="t('history.title')" data-testid="history-rail">
         <HistoryPanel
@@ -324,29 +384,80 @@ async function confirmClearHistory(): Promise<void> {
 }
 
 .workspace {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr) var(--layout-rail-w);
   flex: 1;
   min-height: 0;
-  background: var(--surface);
+  background-color: var(--surface);
+  background-image: var(--atmos-wash), var(--atmos-grain);
+  background-size: cover, 192px 192px;
+  background-blend-mode: normal, soft-light;
 }
 
-.workspace > * + * {
-  border-left: 1px solid var(--border);
+.split-panes {
+  /* usePaneResize supplies all three custom properties inline so JS bounds
+     and the CSS track share the same minimums. */
+  --pane-prompt-track: clamp(
+    var(--pane-prompt-min),
+    var(--pane-prompt-ratio),
+    calc(100% - var(--pane-result-min))
+  );
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--pane-prompt-track) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.split-panes > .result-pane,
+.history-rail {
+  border-left: 1px solid var(--border-hairline);
+}
+
+/* UNCANNY: each pane divider is echoed one pixel inside the seam, so the
+   grid never quite closes. Purely decorative, never on the content layer. */
+[data-system='uncanny'] .split-panes > .result-pane,
+[data-system='uncanny'] .history-rail {
+  box-shadow: inset 1px 0 0 var(--sig-rule);
+}
+
+.pane-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pane-prompt-track);
+  z-index: 4;
+  width: 18px;
+  transform: translateX(-50%);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.workspace.is-resizing,
+.workspace.is-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
 }
 
 .history-rail {
   min-height: 0;
   overflow: hidden;
-  border-left: 1px solid var(--border);
+  background: var(--atmos-rail-veil);
 }
 
 .storage-banner {
-  padding: 6px 24px;
+  padding: 7px 24px;
+  border-top: 1px solid var(--border-hairline);
   border-bottom: 1px solid var(--border);
-  background: var(--surface-raised);
+  background: var(--warning-soft);
   color: var(--warning);
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.03em;
   text-align: center;
 }
 
@@ -357,30 +468,35 @@ async function confirmClearHistory(): Promise<void> {
 .history-dialog {
   position: fixed;
   inset: 0 0 0 auto;
-  width: 380px;
+  width: 388px;
   max-width: 100%;
   height: 100dvh;
   max-height: 100dvh;
   margin: 0;
   padding: 0;
   border: 0;
-  border-left: 1px solid var(--border-strong);
-  background: var(--surface-raised);
+  border-left: 1px solid var(--dialog-border);
+  background-color: var(--dialog-bg);
+  background-image:
+    var(--sig-spine),
+    var(--atmos-grain);
+  background-size: 1px 100%, 192px 192px;
+  background-blend-mode: normal, soft-light;
   color: var(--text-primary);
-  box-shadow: var(--shadow);
+  box-shadow: var(--dialog-shadow);
   overflow: hidden;
-  animation: history-slide-in var(--dur-slow) var(--ease);
+  animation: history-slide-in var(--dur-panel) var(--ease);
 }
 
 .history-dialog::backdrop {
-  background: var(--scrim);
+  background: var(--dialog-scrim);
   animation: history-fade-in var(--dur-base) var(--ease);
 }
 
 @keyframes history-slide-in {
   from {
     opacity: 0.4;
-    transform: translateX(24px);
+    transform: translateX(22px);
   }
   to {
     opacity: 1;
@@ -397,15 +513,9 @@ async function confirmClearHistory(): Promise<void> {
   }
 }
 
-@media (min-width: 1280px) {
-  .history-rail {
-    border-left: 1px solid var(--border);
-  }
-}
-
 @media (max-width: 1279px) {
   .workspace {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .history-rail {
@@ -424,12 +534,22 @@ async function confirmClearHistory(): Promise<void> {
     display: flex;
     flex-direction: column;
     flex: none;
-    padding-bottom: 96px;
+    padding-bottom: 104px;
+    background-size: cover, 160px 160px;
   }
 
-  .workspace > * + * {
+  .split-panes {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .split-panes > .result-pane {
     border-left: 0;
     border-top: 1px solid var(--border);
+  }
+
+  .pane-resizer {
+    display: none;
   }
 
   .history-rail {
@@ -437,7 +557,7 @@ async function confirmClearHistory(): Promise<void> {
   }
 
   .storage-banner {
-    padding: 6px 16px;
+    padding: 7px 16px;
   }
 
   .mobile-actionbar {
@@ -448,10 +568,24 @@ async function confirmClearHistory(): Promise<void> {
     z-index: 15;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--border);
-    background: var(--surface-raised);
+    gap: 7px;
+    padding: 9px 16px calc(9px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-strong);
+    background-color: var(--surface-overlay);
+    background-image: var(--atmos-grain);
+    background-size: 192px 192px;
+    background-blend-mode: soft-light;
+    box-shadow: var(--shadow-mobile-bar);
+  }
+
+  .mobile-actionbar::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 16px;
+    width: 42px;
+    height: 1px;
+    background: var(--brand);
   }
 
   .mobile-hint {
@@ -459,7 +593,7 @@ async function confirmClearHistory(): Promise<void> {
     align-items: baseline;
     gap: 6px;
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
 
   .mobile-optimize {
@@ -470,17 +604,17 @@ async function confirmClearHistory(): Promise<void> {
   .history-dialog {
     inset: auto 0 0 0;
     width: 100%;
-    height: 80dvh;
+    height: 82dvh;
     border-left: 0;
-    border-top: 1px solid var(--border-strong);
-    border-radius: 12px 12px 0 0;
-    animation: history-sheet-in var(--dur-slow) var(--ease);
+    border-top: 1px solid var(--dialog-border);
+    border-radius: 4px 4px 0 0;
+    animation: history-sheet-in var(--dur-panel) var(--ease);
   }
 
   @keyframes history-sheet-in {
     from {
       opacity: 0.4;
-      transform: translateY(24px);
+      transform: translateY(22px);
     }
     to {
       opacity: 1;

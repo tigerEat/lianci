@@ -8,6 +8,9 @@ const CORS_HEADERS: Record<string, string> = {
   'access-control-max-age': '600',
 };
 
+/** Chunk size for synthesized SSE frames; mirrors a token-by-token stream. */
+const SSE_CHUNK = 12;
+
 export interface CapturedDeepSeekCall {
   url: string;
   method: string;
@@ -24,8 +27,10 @@ export interface DeepSeekReply {
   finishReason?: string;
   /** Error payload message returned for non-2xx statuses. */
   errorMessage?: string;
-  /** Raw response body, overrides the generated payload. */
+  /** Raw response body; overrides the generated frames. */
   rawBody?: string;
+  /** Content type override; defaults to SSE for 2xx and JSON otherwise. */
+  contentType?: string;
   /** Delay before fulfilling; useful for loading/cancel assertions. */
   delayMs?: number;
   /** Abort the request to exercise the network-error path. */
@@ -37,14 +42,28 @@ export interface DeepSeekSuccess {
   reasoning?: string;
   truncated?: boolean;
   delayMs?: number;
+  /** Per-frame delay for `streamSuccess`; frames are released gradually. */
+  chunkDelayMs?: number;
+}
+
+function chunk(value: string): string[] {
+  const codePoints = Array.from(value);
+  const parts: string[] = [];
+  for (let index = 0; index < codePoints.length; index += SSE_CHUNK) {
+    parts.push(codePoints.slice(index, index + SSE_CHUNK).join(''));
+  }
+  return parts;
 }
 
 /**
  * Intercepts DeepSeek traffic for the page. Tests never call the real API:
  * the fixture-level network guard aborts any external request that reaches it.
  *
- * Responses are queued in order; the last reply repeats if the app calls more
- * than expected. Every POST is captured for contract assertions.
+ * The app always requests `stream: true`, so successful replies are synthesized
+ * as `text/event-stream` frames; error replies keep the JSON body the real API
+ * returns before a stream starts. Responses are queued in order; the last reply
+ * repeats if the app calls more than expected. Every POST is captured for
+ * contract assertions.
  */
 export class DeepSeekMock {
   readonly calls: CapturedDeepSeekCall[] = [];
@@ -65,6 +84,52 @@ export class DeepSeekMock {
     await this.install();
     this.replies = [reply];
     this.replyIndex = 0;
+  }
+
+  /**
+   * Serves a success response through an in-page streaming fetch instead of
+   * `route.fulfill`, so tests can observe intermediate loading frames.
+   * `chunkDelayMs` controls the gap between SSE frames.
+   */
+  async streamSuccess(options: DeepSeekSuccess): Promise<void> {
+    const reply: DeepSeekReply = {
+      text: options.text,
+      reasoning: options.reasoning,
+      finishReason: options.truncated ? 'length' : 'stop',
+    };
+    const frames = this.buildFrames(reply);
+    const delayMs = options.chunkDelayMs ?? 0;
+
+    await this.page.addInitScript(
+      ({ frames: chunks, delayMs: gap }) => {
+        const originalFetch = window.fetch.bind(window);
+        const endpoint = 'https://api.deepseek.com/chat/completions';
+
+        window.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+          const url =
+            typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+          if (url !== endpoint) return originalFetch(input, init);
+
+          const encoder = new TextEncoder();
+          const stream = new ReadableStream<Uint8Array>({
+            async start(controller) {
+              for (const chunk of chunks) {
+                await new Promise((resolve) => window.setTimeout(resolve, gap));
+                controller.enqueue(encoder.encode(chunk));
+              }
+              controller.close();
+            },
+          });
+          return Promise.resolve(
+            new Response(stream, {
+              status: 200,
+              headers: { 'content-type': 'text/event-stream' },
+            }),
+          );
+        };
+      },
+      { frames, delayMs },
+    );
   }
 
   async sequence(replies: DeepSeekReply[]): Promise<void> {
@@ -108,8 +173,14 @@ export class DeepSeekMock {
     }
 
     const status = reply.status ?? 200;
-    const headers = { ...CORS_HEADERS, 'content-type': 'application/json' };
-    const body = reply.rawBody ?? JSON.stringify(this.buildPayload(reply, status));
+    const successful = status < 400;
+    const contentType =
+      reply.contentType ??
+      (reply.rawBody !== undefined || !successful ? 'application/json' : 'text/event-stream');
+    const headers = { ...CORS_HEADERS, 'content-type': contentType };
+    const body =
+      reply.rawBody ??
+      (successful ? this.buildEventStream(reply) : JSON.stringify(this.buildError(reply)));
 
     try {
       await route.fulfill({ status, headers, body });
@@ -136,21 +207,28 @@ export class DeepSeekMock {
     }
   }
 
-  private buildPayload(reply: DeepSeekReply, status: number): unknown {
-    if (status >= 400) {
-      return { error: { message: reply.errorMessage ?? `HTTP ${status}` } };
-    }
-    return {
-      choices: [
-        {
-          message: {
-            content: reply.text ?? '',
-            ...(reply.reasoning ? { reasoning_content: reply.reasoning } : {}),
-          },
-          finish_reason: reply.finishReason ?? 'stop',
-        },
-      ],
-      usage: { prompt_tokens: 100, completion_tokens: 50, total_tokens: 150 },
+  private buildFrames(reply: DeepSeekReply): string[] {
+    const frames: string[] = [];
+    const push = (payload: unknown): void => {
+      frames.push(`data: ${JSON.stringify(payload)}\n\n`);
     };
+
+    for (const part of chunk(reply.reasoning ?? '')) {
+      push({ choices: [{ delta: { reasoning_content: part } }] });
+    }
+    for (const part of chunk(reply.text ?? '')) {
+      push({ choices: [{ delta: { content: part } }] });
+    }
+    push({ choices: [{ delta: {}, finish_reason: reply.finishReason ?? 'stop' }] });
+    frames.push('data: [DONE]\n\n');
+    return frames;
+  }
+
+  private buildEventStream(reply: DeepSeekReply): string {
+    return this.buildFrames(reply).join('');
+  }
+
+  private buildError(reply: DeepSeekReply): unknown {
+    return { error: { message: reply.errorMessage ?? `HTTP ${reply.status}` } };
   }
 }

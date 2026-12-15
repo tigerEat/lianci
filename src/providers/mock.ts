@@ -1,5 +1,9 @@
 import type { PromptMode } from '../prompts/optimizer';
-import type { ModelProvider } from './types';
+import type { ModelProvider, OptimizeInput, StreamDelta } from './types';
+
+/** Characters per synthetic stream chunk; small enough to look live in the UI. */
+const STREAM_CHUNK = 8;
+const STREAM_INTERVAL_MS = 50;
 
 function delay(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -73,6 +77,51 @@ function buildSyntheticPrompt(prompt: string, isZh: boolean, mode: PromptMode): 
     : buildExpressionPrompt(prompt, isZh);
 }
 
+function buildSyntheticReasoning(prompt: string, isZh: boolean, mode: PromptMode): string {
+  if (isZh) {
+    return [
+      `这是一段离线 Mock 生成的合成思考过程（${mode === 'task' ? '任务优化' : '表达优化'}），仅用于演示界面；真实调用会返回 DeepSeek-Flash 的 reasoning_content。`,
+      '',
+      `识别到的原始要求：${prompt}`,
+      mode === 'task'
+        ? '处理：补足角色、背景、目标与输出要求；保留显式约束；不添加未提供的事实。'
+        : '处理：只调整表达与结构；保留显式约束；不添加未提供的事实。',
+    ].join('\n');
+  }
+
+  return [
+    `This is a synthetic reasoning trace from the offline Mock (${mode === 'task' ? 'task optimization' : 'expression'}). A real call would return DeepSeek-Flash reasoning_content.`,
+    '',
+    `Recognized request: ${prompt}`,
+    mode === 'task'
+      ? 'Approach: add role, context, goal and output requirements; keep explicit constraints; add no unsupported facts.'
+      : 'Approach: adjust expression and structure only; keep explicit constraints; add no unsupported facts.',
+  ].join('\n');
+}
+
+function splitChunks(value: string): string[] {
+  const codePoints = Array.from(value);
+  const parts: string[] = [];
+  for (let index = 0; index < codePoints.length; index += STREAM_CHUNK) {
+    parts.push(codePoints.slice(index, index + STREAM_CHUNK).join(''));
+  }
+  return parts;
+}
+
+/** Pushes a value to the UI chunk by chunk so the Mock exercises the streaming path. */
+async function emit(
+  value: string,
+  field: keyof StreamDelta,
+  input: OptimizeInput,
+  signal: AbortSignal,
+): Promise<void> {
+  if (!input.onDelta) return;
+  for (const part of splitChunks(value)) {
+    input.onDelta(field === 'reasoning' ? { reasoning: part } : { text: part });
+    await delay(STREAM_INTERVAL_MS, signal);
+  }
+}
+
 export const mockProvider: ModelProvider = {
   id: 'mock',
   labelKey: 'models.mock',
@@ -82,31 +131,13 @@ export const mockProvider: ModelProvider = {
     const isZh = /[\u4e00-\u9fff]/.test(input.prompt);
     const mode = input.mode ?? 'expression';
     const text = buildSyntheticPrompt(input.prompt, isZh, mode);
+    const reasoning = input.thinking
+      ? buildSyntheticReasoning(input.prompt, isZh, mode)
+      : undefined;
 
-    if (!input.thinking) {
-      return { text, truncated: false };
-    }
+    if (reasoning) await emit(reasoning, 'reasoning', input, signal);
+    await emit(text, 'text', input, signal);
 
-    return {
-      text,
-      truncated: false,
-      reasoning: isZh
-        ? [
-            `这是一段离线 Mock 生成的合成思考过程（${mode === 'task' ? '任务优化' : '表达优化'}），仅用于演示界面；真实调用会返回 DeepSeek-Flash 的 reasoning_content。`,
-            '',
-            `识别到的原始要求：${input.prompt}`,
-            mode === 'task'
-              ? '处理：补足角色、背景、目标与输出要求；保留显式约束；不添加未提供的事实。'
-              : '处理：只调整表达与结构；保留显式约束；不添加未提供的事实。',
-          ].join('\n')
-        : [
-            `This is a synthetic reasoning trace from the offline Mock (${mode === 'task' ? 'task optimization' : 'expression'}). A real call would return DeepSeek-Flash reasoning_content.`,
-            '',
-            `Recognized request: ${input.prompt}`,
-            mode === 'task'
-              ? 'Approach: add role, context, goal and output requirements; keep explicit constraints; add no unsupported facts.'
-              : 'Approach: adjust expression and structure only; keep explicit constraints; add no unsupported facts.',
-          ].join('\n'),
-    };
+    return { text, reasoning, truncated: false };
   },
 };

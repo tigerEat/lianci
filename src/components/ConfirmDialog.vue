@@ -56,31 +56,49 @@ function onConfirm(): void {
 
 <style scoped>
 .confirm-dialog {
-  width: 400px;
+  position: relative;
+  width: 412px;
   max-width: calc(100vw - 32px);
   margin: auto;
   padding: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
+  border: 1px solid var(--dialog-border);
+  border-top-color: var(--brand);
+  border-radius: var(--radius-xs);
+  background-color: var(--dialog-bg);
+  background-image: var(--atmos-grain);
+  background-size: 192px 192px;
+  background-blend-mode: soft-light;
   color: var(--text-primary);
-  box-shadow: var(--shadow);
-  animation: confirm-in var(--dur-base) var(--ease);
+  box-shadow: var(--dialog-shadow);
+  animation: confirm-in var(--dur-panel) var(--ease);
 }
 
 .confirm-dialog::backdrop {
-  background: var(--scrim);
+  background: var(--dialog-scrim);
   animation: confirm-fade var(--dur-base) var(--ease);
+}
+
+.confirm-dialog::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  border-top: 1px solid var(--sig-border);
+  border-right: 1px solid var(--sig-border);
+  transform: translate(var(--sig-frame-shift), calc(var(--sig-frame-shift) * -1));
+  pointer-events: none;
 }
 
 @keyframes confirm-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.99);
+    transform: translateY(7px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -94,28 +112,45 @@ function onConfirm(): void {
 }
 
 .confirm-body {
-  padding: 22px;
+  padding: 25px 24px 21px;
 }
 
 .confirm-body h2 {
-  margin: 0 0 8px;
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  margin: 0 0 10px;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.045em;
 }
 
 .confirm-body p {
   margin: 0;
+  max-width: 42ch;
   color: var(--text-muted);
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: var(--text-sm);
+  line-height: 1.72;
 }
 
 .confirm-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 20px;
+  margin-top: 22px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+@media (max-width: 767px) {
+  .confirm-dialog {
+    width: calc(100vw - 28px);
+  }
+
+  .confirm-body {
+    padding: 22px 20px 18px;
+  }
+
+  .confirm-actions .btn {
+    flex: 1;
+  }
 }
 </style>

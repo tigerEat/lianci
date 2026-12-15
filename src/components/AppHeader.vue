@@ -14,7 +14,7 @@ defineEmits<{
 
 const { t } = useI18n();
 const { state, isKeyReady } = useSettings();
-const { mode, cycle } = useTheme();
+const { mode, system, cycle, toggleSystem } = useTheme();
 
 const statusText = computed(() => {
   if (state.modelId === 'mock') return t('header.modelMock');
@@ -33,6 +33,10 @@ const themeIcon = computed(() => {
 });
 
 const themeLabel = computed(() => `${t('header.theme')} · ${t('header.themeMode.' + mode.value)}`);
+
+const systemLabel = computed(
+  () => `${t('header.system')} · ${t('header.systemMode.' + system.value)}`,
+);
 </script>
 
 <template>
@@ -58,6 +62,17 @@ const themeLabel = computed(() => `${t('header.theme')} · ${t('header.themeMode
         @click="$emit('open-history')"
       >
         <Icon name="history" />
+      </button>
+
+      <button
+        type="button"
+        class="text-btn system-toggle"
+        data-testid="system-toggle"
+        :aria-label="systemLabel"
+        :title="systemLabel"
+        @click="toggleSystem"
+      >
+        {{ system === 'folk' ? 'FOLK' : 'UNCANNY' }}
       </button>
 
       <button
@@ -105,79 +120,130 @@ const themeLabel = computed(() => `${t('header.theme')} · ${t('header.themeMode
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  height: 56px;
+  height: 62px;
   padding: 0 24px;
-  background: var(--surface-raised);
   border-bottom: 1px solid var(--border);
+  background-color: var(--surface-raised);
+  background-image:
+    linear-gradient(180deg, var(--atmos-topbar-veil-a), var(--atmos-topbar-veil-b)),
+    var(--surface-texture);
+  background-size: cover, var(--surface-texture-size);
+  background-blend-mode: normal, soft-light;
+  box-shadow: var(--shadow-panel);
+}
+
+.app-header::after {
+  content: '';
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--brand) 0,
+    var(--border-brand) 74px,
+    transparent 220px
+  );
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 11px;
   min-width: 0;
 }
 
 .brand-mark {
-  color: var(--brand-text);
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border: 1px solid var(--sig-border);
+  border-radius: var(--sig-frame-radius);
+  background: var(--sig-wash);
+  color: var(--sig-ink);
+  box-shadow: var(--sig-frame-shadow);
+  transform: rotate(var(--sig-rotation));
 }
 
 .brand-name {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
   white-space: nowrap;
 }
 
 .brand-descriptor {
-  margin-left: 3px;
-  padding-left: 9px;
+  margin-left: 2px;
+  padding-left: 12px;
   border-left: 1px solid var(--border-strong);
   color: var(--text-muted);
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.05em;
   white-space: nowrap;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   height: 28px;
   padding: 0 10px;
   border: 1px solid var(--border);
-  border-radius: 14px;
-  background: transparent;
+  border-radius: var(--radius-xs);
+  background: var(--atmos-bar-veil);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
 }
 
 .status-pill:hover {
   border-color: var(--border-strong);
+  background: var(--interactive-hover);
   color: var(--text-primary);
 }
 
 .status-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--text-muted);
+  box-shadow: var(--status-halo-muted);
 }
 
 .status-dot.is-ready {
   background: var(--success);
+  box-shadow: var(--status-halo-ok);
 }
 
 .status-dot.is-mock {
   background: var(--warning);
+  box-shadow: var(--status-halo-warm);
+}
+
+.locale-toggle {
+  margin-left: 2px;
+}
+
+.system-toggle {
+  letter-spacing: 0.12em;
 }
 
 .history-toggle {
@@ -196,11 +262,32 @@ const themeLabel = computed(() => `${t('header.theme')} · ${t('header.themeMode
   }
 }
 
+@media (max-width: 1023px) {
+  .system-toggle {
+    display: none;
+  }
+}
+
 @media (max-width: 767px) {
   .app-header {
-    height: 52px;
+    height: 54px;
     padding: 0 16px;
     gap: 10px;
+  }
+
+  .app-header::after {
+    left: 16px;
+    right: 16px;
+  }
+
+  .brand {
+    gap: 9px;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    padding: 4.5px;
   }
 
   .brand-descriptor,
@@ -211,7 +298,8 @@ const themeLabel = computed(() => `${t('header.theme')} · ${t('header.themeMode
   }
 
   .brand-name {
-    font-size: 13px;
+    font-size: 16px;
+    letter-spacing: 0.1em;
   }
 }
 </style>

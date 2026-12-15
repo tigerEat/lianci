@@ -38,10 +38,10 @@ test.describe('[REG] 设置与全局外观', { tag: ['@regression', '@p1'] }, ()
     await expect(prompts).toHaveCount(2);
     await prompts.nth(0).locator('summary').click();
     await expect(prompts.nth(0).locator('pre')).toBeVisible();
-    await expect(prompts.nth(0).locator('pre')).toContainText('提示词表达优化');
+    await expect(prompts.nth(0).locator('pre')).toContainText('提示词精简优化助手');
     await prompts.nth(1).locator('summary').click();
     await expect(prompts.nth(1).locator('pre')).toBeVisible();
-    await expect(prompts.nth(1).locator('pre')).toContainText('任务优化助手');
+    await expect(prompts.nth(1).locator('pre')).toContainText('认清问题本质与重塑表达助手');
     await settings.cancel();
   });
 
@@ -86,4 +86,32 @@ test.describe('[REG] 设置与全局外观', { tag: ['@regression', '@p1'] }, ()
     await expect(page).toHaveTitle(UI.en.documentTitle);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
+});
+
+test('[REG-24] 设计系统切换、与明暗主题独立、刷新后保持', { tag: ['@regression', '@p1'] }, async ({ app, page }) => {
+  await app.goto();
+  await expect(page.locator('html')).toHaveAttribute('data-system', 'folk');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await app.systemToggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-system', 'uncanny');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => localStorage.getItem('proof.system'))).toBe('uncanny');
+
+  // Switching the mode must not reset the design system.
+  await app.themeToggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-system', 'uncanny');
+  expect(await page.evaluate(() => localStorage.getItem('proof.theme'))).toBe('system');
+  await app.themeToggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-system', 'uncanny');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+  const settings = await app.openSettings();
+  await expect(settings.root.getByTestId('settings-system-uncanny')).toHaveClass(/selected/);
+  await settings.chooseSystem('folk');
+  await expect(page.locator('html')).toHaveAttribute('data-system', 'folk');
+  await settings.cancel();
 });
