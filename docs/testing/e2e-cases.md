@@ -123,7 +123,7 @@
 
 ## 未覆盖与人工项
 
-- 真实 DeepSeek 调用与模型质量：由 `pnpm verify` + `docs/test-design.md` 人工判分。
+- 真实 DeepSeek 调用与模型质量：当前不覆盖；仓库没有模型质量验收套件。
 - 真实 OpenAI / Anthropic / Qwen / Kimi 调用、浏览器 CORS 与模型输出质量：当前不覆盖，E2E 只验证请求契约。
 - 视觉品牌、动画、对比度、键盘逐项走查：人工验收；自动 a11y/视觉回归列入下一阶段。
 - Firefox/WebKit、真实网络错误、限流真实行为：当前不覆盖。

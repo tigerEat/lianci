@@ -18,15 +18,15 @@
 2. 用户能否用离线 Mock、DeepSeek、OpenAI、Anthropic、Qwen 与 Kimi 通道完成一次成功优化，并把结果正确落库、回放、删除？
 3. 设置、语言、主题、响应式与错误分支是否仍按产品约定工作？
 
-### 1.2 与现有提示词质量验收的分工
+### 1.2 与模型质量验收的分工
 
 | 层 | 工具 | 回答的问题 | 是否本次范围 |
 | --- | --- | --- | --- |
 | UI E2E | Playwright | 用户旅程、持久化、请求契约、错误呈现是否可用 | 是 |
-| 提示词结构断言 | `pnpm verify` / `docs/test-design.md` | 模型输出是否满足结构断言与五维质量量表 | 否，保持独立 |
+| 模型质量验收 | 暂无 | 真实模型输出是否达到提示词质量目标 | 否，仓库当前无验收套件 |
 | 单元/集成 | 暂无 | 纯函数、composable、DB 迁移的细粒度行为 | 否，列后续演进 |
 
-E2E 不调用真实 DeepSeek / OpenAI / Anthropic / Qwen / Kimi，也不判分模型输出质量；`docs/test-design.md` 的 9 例验收仍是 DeepSeek 表达版提示词的质量证据，且不覆盖 OpenAI / Anthropic / Qwen / Kimi。避免把“UI 测试通过”写成“提示词验收通过”。
+E2E 不调用真实 DeepSeek / OpenAI / Anthropic / Qwen / Kimi，也不判分模型输出质量；仓库当前没有表达优化版或任务优化版的验收套件，也不覆盖 OpenAI / Anthropic / Qwen / Kimi 的模型质量。避免把“UI 测试通过”写成“提示词验收通过”。
 
 ### 1.3 明确不做
 
