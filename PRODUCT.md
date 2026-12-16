@@ -20,7 +20,7 @@ Secondary: a reviewer opening the app for the first time, who must understand th
 
 ## Product Purpose
 
-A local-first prompt refiner: take a raw prompt, choose expression optimization or task optimization, call the selected model (DeepSeek-Flash, OpenAI, Anthropic, Qwen, or Kimi) with the user's own key and the matching custom system prompt, show the optimized version beside the original, and keep every successful before/after pair in browser storage so it survives refresh. Success means the full loop runs end-to-end, the current v4 Chinese test cases can be executed and judged, and mode, theme, language, and history all work.
+A local-first prompt refiner: take a raw prompt, choose expression optimization or task optimization, call the selected model (DeepSeek-Flash, OpenAI, Anthropic, Qwen, or Kimi) with the user's own key and the matching custom system prompt, show the optimized version beside the original, and keep every successful before/after pair in browser storage so it survives refresh. Success means the full loop runs end-to-end, mode, theme, language, and history all work, and UI flows are covered by Mock E2E; there is no current model-quality acceptance suite.
 
 ## Positioning
 
@@ -28,7 +28,7 @@ One task, one screen, no account and no server: original and revised prompts sit
 
 ## Operating Context
 
-Desktop browser, local dev server or static build; the user's own API key; Chinese-first with an English interface; the two custom system prompts are replaceable constants in `src/prompts/optimizer.ts`; the 12-case Chinese v4 verification script runs from the terminal with `DEEPSEEK_API_KEY`; no public deployment in this MVP.
+Desktop browser, local dev server or static build; the user's own API key; Chinese-first with an English interface; the two custom system prompts are replaceable constants in `src/prompts/optimizer.ts`; Playwright E2E covers UI, persistence, and request contracts with Mock responses; no public deployment in this MVP.
 
 ## Capabilities and Constraints
 
@@ -37,7 +37,7 @@ Desktop browser, local dev server or static build; the user's own API key; Chine
 - IndexedDB via Dexie: `history` (`id`, `createdAt`, `modelId`, `model?`, `mode?`, `original`, `optimized`, `reasoning?`) and `settings` (`apiKey` for DeepSeek, `apiKey:openai`, `apiKey:anthropic`, `apiKey:qwen`, `apiKey:kimi`, `model:openai`, `model:anthropic`, `model:qwen`, `model:kimi`, `modelId`, `thinking`, `mode`); each API key is stored only when "remember key" is on. Older history rows are migrated to expression mode.
 - Light / dark / system theme; Chinese / English UI through vue-i18n; preferences in localStorage so the theme applies before first paint.
 - Success-only history; no error records. No search, export, edit, or re-run. The result can be read as rendered Markdown or as the raw source; copying always yields the source.
-- The expression and task-optimization system prompts are supplied at `src/prompts/optimizer.ts`; the v4 Chinese test cases and their baseline results are fixed under `docs/`. The task-optimization prompt is supplied text and must not be rewritten when wiring it in. The verification suite still calls only DeepSeek-Flash and provides no quality evidence for OpenAI, Anthropic, Qwen, or Kimi.
+- The expression and task-optimization system prompts are supplied at `src/prompts/optimizer.ts`. The task-optimization prompt is supplied text and must not be rewritten when wiring it in. There is no current model-quality acceptance suite for either prompt or for any provider.
 - No backend, no analytics, no third-party scripts, no public deployment.
 
 ## Brand Commitments
@@ -46,7 +46,7 @@ Product name: 炼词, with the descriptor 提示词优化器 / Prompt Optimizer;
 
 ## Evidence on Hand
 
-The expression-mode custom prompt, the v4 Chinese test cases, and model runs exist under `docs/`; see `docs/acceptance-report.md` for the recorded v4 result and its prompt hash. The task-optimization prompt has no acceptance suite or recorded evidence. Mock outputs are synthetic and must be labeled as such in the UI. Do not fabricate model quality, benchmark, customer, or usage claims.
+The repository currently has no model-quality acceptance suite or recorded model-quality evidence for either prompt. Playwright E2E covers UI, persistence, and request contracts with Mock responses only. Mock outputs are synthetic and must be labeled as such in the UI. Do not fabricate model quality, benchmark, customer, or usage claims.
 
 ## Product Principles
 
@@ -54,7 +54,7 @@ The expression-mode custom prompt, the v4 Chinese test cases, and model runs exi
 2. The pair is the product: original and optimized must be readable together; reasoning is secondary and collapsed.
 3. Local-first trust: the key and the history stay in the browser; the only request is the user's model call.
 4. Extend by seam: provider, prompt, and storage are replaceable without touching the UI.
-5. Verify, don't claim: the 10-case script produces evidence; the interface never invents quality.
+5. Verify, don't claim: E2E covers the UI contract; model quality is not claimed without real runs and retained evidence.
 
 ## Accessibility & Inclusion
 

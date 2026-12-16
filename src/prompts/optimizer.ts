@@ -1,11 +1,10 @@
 // Custom system prompts. Two modes share one input → optimize → result loop:
-// - expression: improve wording only (shipped; the app and the v4 test suite
-//   target this one).
+// - expression: improve wording only.
 // - task: task optimization, whose prompt text is supplied by the project
 //   owner. While the constant is empty the mode stays disabled in the UI and
 //   is never sent to a provider.
-// The app and scripts/verify-prompt.ts import these constants, so the prompts
-// have a single source of truth here.
+// The app imports these constants, so the prompts have a single source of
+// truth here.
 export type PromptMode = "expression" | "task";
 
 export const OPTIMIZER_SYSTEM_PROMPT = String.raw`
