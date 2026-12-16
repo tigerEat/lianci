@@ -9,6 +9,7 @@
 - 主题：暗色（默认）/ 亮色 / 跟随系统；设计系统：FOLK TABOO（默认）/ UNCANNY 可切换；语言：中文 / English。
 - 视觉方向：FOLK TABOO / 中式民俗禁忌为默认签名（宋体标题、旧纸层级、朱砂印记）；UNCANNY / 诡异感为第二套体系（冷灰绿、苍白强调、错位刻线、低频氛围），两套共用同一组件与 token 词汇。
 - 设计系统：token 见 `src/styles/tokens.css`，组件、材质与两套体系切换见 `http://127.0.0.1:5176/design-system.html`。
+- 公网访问：<https://tigereat.github.io/prompt-optimizer/>（GitHub Pages，由 `master` 自动发布）。
 
 ## 运行
 
@@ -33,6 +34,13 @@ pnpm test:e2e:critical   # PR 门禁：冒烟 + @p0，共 9 条
 pnpm test:e2e            # 全量 49 条（桌面 + 移动）
 pnpm test:e2e:preview    # 先构建，再对生产预览跑全量
 ```
+
+## GitHub Pages 部署
+
+- 线上地址：<https://tigereat.github.io/prompt-optimizer/>。
+- `.github/workflows/deploy-pages.yml` 在 `master` 推送或手动触发时构建并发布 `dist/`。
+- 项目站点挂在 `/prompt-optimizer/` 下，工作流用 `VITE_BASE_PATH=/prompt-optimizer/` 执行 `pnpm build`；本地构建默认仍为根路径，不影响 dev、preview 与 E2E。
+- Pages 的 Source 已设为 GitHub Actions；无需 `gh-pages` 分支。
 
 ## 自动化测试（Playwright E2E）
 
@@ -68,8 +76,8 @@ Mock 输出是本地合成结果，界面会以“离线 Mock”标识，不会�
 
 - API Key 按提供方分别保存在本机浏览器 IndexedDB 的 `settings` 中；不加密；UI 明确提示。关闭“记住 Key”时删除该提供方已存 Key。
 - 外部请求只指向模型提供方端点：`https://api.deepseek.com/chat/completions`、`https://api.openai.com/v1/chat/completions`、`https://api.anthropic.com/v1/messages`、`https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1/chat/completions`、`https://api.moonshot.cn/v1/chat/completions`；请求只包含你的提示词，无分析脚本、无 CDN、无第三方字体。
-- 前端直连这些端点依赖各自 CORS 支持；DeepSeek 已实测可用，OpenAI / Anthropic / Qwen / Kimi 的浏览器直连在本次交付中未做真实调用验证，E2E 只验证请求契约。若未来公网部署，需要额外加 HTTPS、CSP（`connect-src` 仅上述五个端点）、隐私说明与零第三方脚本；本 MVP 不做。
-- 不做历史搜索/导出、提示词编辑、公网部署；结果区支持 Markdown 预览与原文切换，复制始终得到原文。
+- 前端直连这些端点依赖各自 CORS 支持；DeepSeek 已实测可用，OpenAI / Anthropic / Qwen / Kimi 的浏览器直连在本次交付中未做真实调用验证，E2E 只验证请求契约。GitHub Pages 提供 HTTPS；站点没有第三方脚本，目前未设置 CSP。
+- 不做历史搜索/导出、提示词编辑；结果区支持 Markdown 预览与原文切换，复制始终得到原文。
 
 ## 文档
 

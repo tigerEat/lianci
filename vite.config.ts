@@ -4,6 +4,9 @@ import vue from '@vitejs/plugin-vue';
 import { LANGUAGE_DEFINITIONS } from './src/utils/code-language.ts';
 
 export default defineConfig({
+  // GitHub Pages serves project sites from /<repository>/. CI overrides this
+  // with VITE_BASE_PATH; local dev, preview, and E2E keep the root base.
+  base: process.env.VITE_BASE_PATH || '/',
   plugins: [vue()],
   optimizeDeps: {
     // Shiki is loaded lazily on the first code block. Pre-bundle every shiki

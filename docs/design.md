@@ -30,7 +30,7 @@
 | 错误处理 | 结果区内联展示；401/402/429/超时/网络/空结果等映射；60s / 300s 超时；可取消；不自动重试 |
 | 自定义提示词 | 双模式：表达优化 + 任务优化（2026-12-06 接入）；两个系统提示词都在 `src/prompts/optimizer.ts`；App 从同一处读取 |
 | 品牌与方向 | 炼词；FOLK TABOO / 中式民俗禁忌（默认）与 UNCANNY / 诡异感两套可切换体系，共用语义 token；暗色默认 |
-| 交付 | 本地 `pnpm dev` 验收 + 静态构建；不公网部署；设计文档先行 |
+| 交付 | 本地 `pnpm dev` 验收 + 静态构建；GitHub Pages 自动发布（`/prompt-optimizer/`）；设计文档先行 |
 
 ---
 
@@ -47,7 +47,7 @@ MVP 的成功标准：
 5. UI 与关键流程由 E2E 守护；没有真实运行与证据时不写通过率。
 6. 首屏无需教程即可看懂：左边写，右边炼，历史在侧边。
 
-**非目标**（本 MVP 不做）：账号与云同步、公网部署、历史搜索/导出/重跑、多模型并排对比、提示词版本管理、团队协作。
+**非目标**（本 MVP 不做）：账号与云同步、历史搜索/导出/重跑、多模型并排对比、提示词版本管理、团队协作。静态构建通过 GitHub Pages 公网发布。
 
 ---
 
@@ -589,7 +589,7 @@ export class AppDatabase extends Dexie {
 
 - Key 不写日志、不进 URL、不进错误提示；DeepSeek / OpenAI / Qwen / Kimi 放 `Authorization` 头，Anthropic 放 `x-api-key` 头。
 - 外部请求只允许模型提供方端点：`https://api.deepseek.com/chat/completions`、`https://api.openai.com/v1/chat/completions`、`https://api.anthropic.com/v1/messages`、`https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1/chat/completions`、`https://api.moonshot.cn/v1/chat/completions`；无分析、无 CDN、无字体服务。
-- Key 在 IndexedDB 中是明文；UI 明确告知。若未来公网部署，需要 HTTPS + CSP（`connect-src` 仅上述三个端点）+ 隐私说明 + 零第三方脚本；本 MVP 不做。
+- Key 在 IndexedDB 中是明文；UI 明确告知。GitHub Pages 提供 HTTPS、零第三方脚本；当前未设置 CSP（`connect-src` 仅上述五个端点）。
 - OpenAI / Anthropic / Qwen / Kimi 的浏览器直连依赖各自 CORS；当前 E2E 使用路由拦截，真实调用需自行验证，失败会在结果区显示为 `network`。
 - 不在前端硬编码任何 Key。
 
@@ -661,7 +661,7 @@ export class AppDatabase extends Dexie {
 - **正式自定义提示词**：收到后替换 `src/prompts/optimizer.ts`；当前无模型质量验收套件。
 - **API Key**：如需恢复模型质量验收，需要 API Key 与新的验收方案。
 - **主要使用者**：PRODUCT.md 中为推断，若不符请纠正。
-- **公网部署**：明确不做；若以后要做，需补 HTTPS、CSP、隐私说明、零第三方脚本四条。
+- **公网部署**：已通过 GitHub Pages 发布到 `https://tigereat.github.io/prompt-optimizer/`，工作流见 `.github/workflows/deploy-pages.yml`；HTTPS 与零第三方脚本由站点保证，CSP 与隐私说明仍待补。
 - **样例数据**：线框图中的提示词与历史为合成示例，仅用于展示布局；实现时如有真实样例可替换。
 
 ---

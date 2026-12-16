@@ -28,7 +28,7 @@ One task, one screen, no account and no server: original and revised prompts sit
 
 ## Operating Context
 
-Desktop browser, local dev server or static build; the user's own API key; Chinese-first with an English interface; the two custom system prompts are replaceable constants in `src/prompts/optimizer.ts`; Playwright E2E covers UI, persistence, and request contracts with Mock responses; no public deployment in this MVP.
+Desktop browser, local dev server, static build, or the GitHub Pages deployment; the user's own API key; Chinese-first with an English interface; the two custom system prompts are replaceable constants in `src/prompts/optimizer.ts`; Playwright E2E covers UI, persistence, and request contracts with Mock responses.
 
 ## Capabilities and Constraints
 
@@ -38,7 +38,7 @@ Desktop browser, local dev server or static build; the user's own API key; Chine
 - Light / dark / system theme; Chinese / English UI through vue-i18n; preferences in localStorage so the theme applies before first paint.
 - Success-only history; no error records. No search, export, edit, or re-run. The result can be read as rendered Markdown or as the raw source; copying always yields the source.
 - The expression and task-optimization system prompts are supplied at `src/prompts/optimizer.ts`. The task-optimization prompt is supplied text and must not be rewritten when wiring it in. There is no current model-quality acceptance suite for either prompt or for any provider.
-- No backend, no analytics, no third-party scripts, no public deployment.
+- No backend, no analytics, no third-party scripts. The static build is published at https://tigereat.github.io/prompt-optimizer/ via GitHub Pages; the API key and history still stay in the browser.
 
 ## Brand Commitments
 
