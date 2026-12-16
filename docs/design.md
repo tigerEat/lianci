@@ -25,11 +25,11 @@
 
 | 决策 | 结果 |
 | --- | --- |
-| 调用架构 | 纯前端直连 `https://api.deepseek.com/chat/completions`，无后端、无代理 |
+| 调用架构 | 纯前端直连模型提供方官方端点（DeepSeek / OpenAI / Anthropic / Qwen / Kimi），无后端、无代理 |
 | 技术栈 | Vue 3 + Vite + TypeScript；不引 UI 组件库、Vue Router、Pinia |
 | 本地存储 | Dexie 4.4.7；库 `prompt-optimizer` v2；`history` + `settings` 两个 store |
-| API Key | 存 IndexedDB 的 `settings`；“记住 Key”默认开，关闭即删除；UI 注明仅本机、不加密 |
-| 模型 | `deepseek-flash`；SSE 流式（思考与结果逐块呈现）；深度思考默认关；思考内容展示并写入历史 |
+| API Key | 按提供方分别存 IndexedDB 的 `settings`；“记住 Key”默认开，关闭即删除该提供方 Key；UI 注明仅本机、不加密 |
+| 模型 | DeepSeek-Flash 固定；OpenAI / Anthropic / Qwen / Kimi 的 API 模型 ID 可在设置中修改；SSE 流式（思考与结果逐块呈现）；思考内容展示并写入历史；OpenAI Chat Completions 不返回思考过程，开关禁用 |
 | 界面结构 | 单页三区：输入 \| 结果 \| 历史；设置抽屉；确认对话框 |
 | 结果渲染 | markdown-it 解析 Markdown 为 Vue 节点（不渲染原始 HTML、不加载远程图片），Shiki 为代码块做语法高亮并按语言标注、逐块复制；代码块保留完整源码（含不同长度围栏嵌套），复制的是围栏之间的代码行（不含闭合围栏前的换行）并保留原文档换行符，流式未闭合围栏不破坏结构；与原文 `pre-wrap` 双视图切换，顶层复制始终得到原文 |
 | 历史记录 | 只存成功结果；`before / after / reasoning?`；点击回填；删除、清空；无搜索、导出、编辑 |
@@ -44,7 +44,7 @@
 
 ## 1. 产品目标与成功标准
 
-**一句话**：把一段原始提示词交给 DeepSeek-Flash 优化，左右对照原文与优化稿，并把每次成功的结果留在本机。
+**一句话**：把一段原始提示词交给所选模型（DeepSeek-Flash / OpenAI / Anthropic / Qwen / Kimi / 离线 Mock）优化，左右对照原文与优化稿，并把每次成功的结果留在本机。
 
 MVP 的成功标准：
 
@@ -55,7 +55,7 @@ MVP 的成功标准：
 5. 测试用例有可执行的验证脚本与可复核的报告；不伪造通过率。
 6. 首屏无需教程即可看懂：左边写，右边炼，历史在侧边。
 
-**非目标**（本 MVP 不做）：账号与云同步、公网部署、历史搜索/导出/重跑、多模型对比、提示词版本管理、团队协作。
+**非目标**（本 MVP 不做）：账号与云同步、公网部署、历史搜索/导出/重跑、多模型并排对比、提示词版本管理、团队协作。
 
 ---
 
@@ -79,7 +79,7 @@ MVP 的成功标准：
 | B. 输入区 | 接收原稿 | 标题、字数、textarea、示例、清空、优化按钮 |
 | C. 结果区 | 展示结果 | 标题、模型/时间、预览/原文切换、复制、空/加载/成功/错误、思考过程、保存状态 |
 | D. 历史区 | 回看与复用 | 列表、条目、删除、清空、空态 |
-| E. 设置抽屉 | 模型与 Key | 模型、API Key、记住 Key、深度思考、所在地、系统提示词预览、保存/取消 |
+| E. 设置抽屉 | 模型与 Key | 模型、API Key、记住 Key、深度思考、保存/取消 |
 | F. 确认对话框 | 保护破坏性操作 | 清空全部历史 |
 
 层级：工作台 < 抽屉遮罩 < 抽屉 < 确认对话框。设置用右侧抽屉（移动端全屏 sheet），清空历史用原生 `<dialog>` 确认。
@@ -127,11 +127,10 @@ MVP 的成功标准：
 ### 4.4 设置抽屉
 
 1. 标题“设置” + 关闭。
-2. **模型**：二选一分段控件——DeepSeek-Flash / 离线 Mock。选择 Mock 时，Key 区域折叠并注明“无需 Key”。
-3. **API Key**：密码输入 + 显示切换；下方“记住 Key”开关；说明文字“仅保存在本机浏览器，未加密”。已保存时显示掩码与“删除已保存的 Key”。
-4. **深度思考**：开关 + 一行说明“更慢；开启后可查看模型思考过程”。默认关。
-5. **系统提示词**：只读折叠区，说明“由 `src/prompts/optimizer.ts` 提供，替换文件后生效”。
-6. 底部固定：保存 / 取消。抽屉内是草稿；保存才写入 Dexie，取消丢弃草稿。
+2. **模型**：下拉选择框枚举 registry——DeepSeek-Flash / OpenAI / Anthropic / Qwen / Kimi / 离线 Mock。选择 Mock 时，Key 区域折叠并注明“无需 Key”；选择 OpenAI / Anthropic / Qwen / Kimi 时显示 API 模型输入（默认 `gpt-5-mini` / `claude-sonnet-4-5` / `qwen-plus` / `kimi-k2.6`，可修改），每提供方分别保存 Key 与模型。
+3. **API Key**：标签带必填标记 `*`；密码输入 + 显示切换；下方“记住 Key”开关；说明文字“仅保存在本机浏览器，未加密”。已保存时显示“删除已保存的 Key”。切换提供方时显示该提供方自己的 Key。
+4. **深度思考**：开关 + 一行说明“更慢；开启后可查看模型思考过程”。默认关；提供方不返回思考过程（OpenAI）时开关禁用并显示说明。
+5. 底部固定：保存 / 取消。抽屉内是草稿；保存才写入 Dexie，取消丢弃草稿。
 
 ### 4.5 历史
 
@@ -247,7 +246,7 @@ hover、focus-visible、active、disabled、selected、loading、error、success
 | `ProofMargin` | 校样边距 + 注册标记 | 静态、成功入场、错误隐藏（减少动效） |
 | `ReasoningPanel` | 思考过程折叠 | 折叠、展开、长文随结果区滚动；仅思考开启时有 |
 | `HistoryPanel` | 历史列表 | 空、有数据、当前项、删除悬停 |
-| `SettingsDialog` | 模型 / Key / 思考 / 所在地 / 提示词预览 | 草稿、已保存、Key 已存在、Mock |
+| `SettingsDialog` | 模型 / Key / 思考 | 草稿、已保存、Key 已存在、Mock |
 | `ConfirmDialog` | 清空确认 | 默认焦点取消、危险操作 |
 | `ThemeControl` | 亮 / 暗 / 系统 | 三态循环；跟随系统时监听媒体查询 |
 | `LocaleControl` | 中 / EN | 切换后同步 `<html lang>` |
@@ -292,9 +291,10 @@ prompt-optimizer/
    ├─ components/               # Header / Input / Result / History / Settings / Dialog / Controls
    ├─ composables/              # useTheme / useLocale / useSettings / useHistory / useOptimizer
    ├─ providers/
-   │  ├─ types.ts
-   │  ├─ registry.ts
-   │  ├─ deepseek.ts
+   │  ├─ types.ts / registry.ts / sse.ts
+   │  ├─ deepseek.ts / deepseek-core.ts
+   │  ├─ openai.ts / openai-core.ts
+   │  ├─ anthropic.ts / anthropic-core.ts
    │  └─ mock.ts
    ├─ db/
    │  ├─ database.ts
@@ -317,9 +317,9 @@ prompt-optimizer/
 ```
 用户输入 ─► PromptInput ─► App.vue 状态
                               │
-                 useOptimizer ├─► provider.optimize({ prompt, apiKey, thinking, onDelta }, signal)
-                              │        ├─ DeepSeekProvider ─► api.deepseek.com（SSE）
-                              │        └─ MockProvider（本地合成，逐块回放）
+                 useOptimizer ├─► provider.optimize({ prompt, apiKey, model, thinking, onDelta }, signal)
+                 │        ├─ DeepSeek / OpenAI / Anthropic / Qwen / Kimi Provider ─► 各自官方端点（SSE）
+                 │        └─ MockProvider（本地合成，逐块回放）
                               │        └─ onDelta ─► liveReasoning / liveText ─► 结果区流式区
                               │
                               ├─ 成功 ─► 结果状态 + useHistory.add(entry) ─► Dexie
@@ -335,8 +335,8 @@ prompt-optimizer/
 ### 9.4 Provider 接口
 
 ```ts
-export type ProviderId = 'deepseek-flash' | 'mock';
-export type ModelId = 'deepseek-flash' | 'mock';
+export const PROVIDER_IDS = ['deepseek-flash', 'openai', 'anthropic', 'qwen', 'kimi', 'mock'] as const;
+export type ProviderId = (typeof PROVIDER_IDS)[number];
 
 export interface StreamDelta {
   text?: string;      // 优化稿的增量
@@ -346,9 +346,8 @@ export interface StreamDelta {
 export interface OptimizeInput {
   prompt: string;
   apiKey?: string;
+  model?: string;      // 可配置模型提供方的 API 模型 ID
   thinking: boolean;
-  locale: 'zh-CN' | 'en'; // latest_reminder 的 language 字段
-  location?: string;      // latest_reminder 的 location 字段；可空
   onDelta?: (delta: StreamDelta) => void; // 流式增量；忽略即退化为一次性返回
 }
 
@@ -362,13 +361,26 @@ export interface ModelProvider {
   readonly id: ProviderId;
   readonly labelKey: string;
   readonly requiresApiKey: boolean;
+  readonly defaultModel?: string;   // 可编辑的默认 API 模型；固定模型提供方省略
+  readonly supportsThinking: boolean; // 是否返回可展示的思考过程
   optimize(input: OptimizeInput, signal: AbortSignal): Promise<OptimizeResult>;
 }
 ```
 
-注册表 `providers/registry.ts` 暴露 `providers: ModelProvider[]` 与 `getProvider(id)`；UI 只依赖接口，不依赖 DeepSeek 细节。新增模型 = 新增一个 provider 文件 + 注册一行。`onDelta` 是可选回调：DeepSeek 逐帧解析 SSE 后调用，Mock 按固定节奏回放；组件只消费 `liveReasoning` / `liveText`，不接触传输格式。
+注册表 `providers/registry.ts` 暴露 `listProviders()` 与 `getProvider(id)`；设置界面从 registry 枚举提供方，不硬编码模型列表。每个提供方由 `provider.ts`（组装提示词）与 `*-core.ts` 组成；OpenAI-compatible 提供方（OpenAI / Qwen / Kimi）共用 `chat-completions-core.ts` 发起 `fetch` 与读取 SSE，各自的 `*-core.ts` 只固定端点与专有请求字段；新增带 Key 的提供方还要在 `repository.ts` 增加其 `apiKey:...` / `model:...` 设置键映射。`sse.ts` 统一读取 `text/event-stream` 的 `data:` 行。
+
+`onDelta` 是可选回调：DeepSeek 解析 `reasoning_content` / `content`，OpenAI / Qwen / Kimi 解析 `content`（兼容 `reasoning_content`），Anthropic 解析 `thinking_delta` / `text_delta`，Mock 按固定节奏回放；组件只消费 `liveReasoning` / `liveText`，不接触传输格式。
 
 ### 9.5 请求与响应
+
+共同约定：
+
+- system prompt 来自 `PROMPT_VARIANTS`，是 App 控制的静态文本；用户输入只在 `<task_data>` 信封内，由 `buildOptimizerUserContent()` 组装。
+- 固定发送 `stream: true`；成功响应通常为 `text/event-stream`，代理返回普通 JSON 时仍按各提供方的消息结构兜底解析。空内容或只有空白视为 `empty` 错误。
+- HTTP 错误通过 `mapHttpStatus()` 映射为受控错误码；响应体里的 `error.message` 作为详情，不包含 API Key。
+- 超时仍由 `App.vue` 按 60s（非思考）/ 300s（思考）控制，取消走 `AbortController` 并恢复上一结果。
+
+#### DeepSeek
 
 ```http
 POST https://api.deepseek.com/chat/completions
@@ -381,7 +393,6 @@ Content-Type: application/json
   "model": "deepseek-flash",
   "messages": [
     { "role": "system", "content": "<OPTIMIZER_SYSTEM_PROMPT>" },
-    { "role": "latest_reminder", "content": "2026-12-03,星期四,上海,Web,中文" },
     { "role": "user", "content": "<用户原始提示词>" }
   ],
   "thinking": { "type": "disabled" },
@@ -389,7 +400,6 @@ Content-Type: application/json
 }
 ```
 
-- 用户元信息用独立角色 `latest_reminder` 发送，内容格式 `日期,星期,所在地,平台,语言`（例如 `2026-12-03,星期四,上海,Web,中文`）；必须紧挨在其所属的 user 消息之前，否则 API 返回 400。日期取本机当天，星期跟随界面语言，平台固定 `Web`，所在地来自设置（留空则字段为空）。格式见 [DeepSeek 文档](https://api-docs.deepseek.com/zh-cn/guides/latest_reminder/)。
 - 深度思考开启时：`"thinking": { "type": "enabled" }`；响应为 `text/event-stream`，逐帧读取 `choices[0].delta.reasoning_content`（思考）与 `delta.content`（正文），最后累积成完整文本；非流式 JSON 响应仍可兜底解析 `message.content` / `message.reasoning_content`。
 - 不发送 `temperature`、`max_tokens`；`stream` 固定为 `true`，使用 API 默认采样。思考模式不支持 temperature，不传是正确做法。
 - SSE 帧格式 `data: {...}`，以 `data: [DONE]` 结束；忽略 `:` 开头的注释与空行。帧内出现 `error.message` 视为失败（映射 `server`），内容不是合法 JSON 也按 `server` 处理；读到一半连接中断按 `network` 处理。
@@ -397,25 +407,128 @@ Content-Type: application/json
 - 响应为空或只有空白 → 视为 `empty` 错误。
 - 浏览器不能读取 `x-ds-trace-id`（未暴露 CORS 头）；错误详情使用响应体里的 `error.message`（通常包含 request_id）。
 
+#### OpenAI
+
+```http
+POST https://api.openai.com/v1/chat/completions
+Authorization: Bearer <key>
+Content-Type: application/json
+```
+
+```json
+{
+  "model": "gpt-5-mini",
+  "messages": [
+    { "role": "system", "content": "<OPTIMIZER_SYSTEM_PROMPT>" },
+    { "role": "user", "content": "<重要说明 + task_data>" }
+  ],
+  "stream": true
+}
+```
+
+- 模型 ID 来自设置，默认 `gpt-5-mini`，可修改。
+- SSE `choices[0].delta.content` 累积为正文，兼容 `delta.reasoning_content` / `reasoning` 字段；以 `data: [DONE]` 结束。`finish_reason === 'length'` → `truncated`，`content_filter` 且无正文 → `filtered`。
+- 当前仅使用 Chat Completions，不发送 `thinking` / `reasoning_effort`，因此设置中的深度思考开关对 OpenAI 禁用；模型自身的默认推理行为不变。
+
+#### Qwen（千问 AI 平台 / OpenAI-compatible）
+
+```http
+POST https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1/chat/completions
+Authorization: Bearer <key>
+Content-Type: application/json
+```
+
+```json
+{
+  "model": "qwen-plus",
+  "messages": [
+    { "role": "system", "content": "<OPTIMIZER_SYSTEM_PROMPT>" },
+    { "role": "user", "content": "<重要说明 + task_data>" }
+  ],
+  "stream": true,
+  "enable_thinking": false
+}
+```
+
+- 模型 ID 来自设置，默认 `qwen-plus`，可修改。使用千问 AI 平台的 OpenAI-compatible 端点；system 与 user 消息形状与 OpenAI 相同。
+- `enable_thinking` 是顶层请求字段，跟随设置中的深度思考开关（`true` / `false`）；SSE 的 `reasoning_content` 累积为思考过程，`content` 累积为正文。仅思考或默认开启思考的模型族对 `enable_thinking=false` 的处理可能不同，换模型时需核对官方文档。
+- 使用 `cn-beijing` 地域的 `/compatible-mode/v1/chat/completions` 路径。同域的 `/api/v1/chat/completions` 对浏览器预检返回 401 且不带 CORS 响应头，浏览器会直接报 CORS 错误。
+
+#### Kimi（Moonshot）
+
+```http
+POST https://api.moonshot.cn/v1/chat/completions
+Authorization: Bearer <key>
+Content-Type: application/json
+```
+
+```json
+{
+  "model": "kimi-k2.6",
+  "messages": [
+    { "role": "system", "content": "<OPTIMIZER_SYSTEM_PROMPT>" },
+    { "role": "user", "content": "<重要说明 + task_data>" }
+  ],
+  "stream": true,
+  "thinking": { "type": "disabled" }
+}
+```
+
+- 模型 ID 来自设置，默认 `kimi-k2.6`，可修改。使用 Moonshot 的 OpenAI-compatible 端点；system 与 user 消息形状与 OpenAI 相同。
+- `thinking.type` 跟随深度思考开关（`enabled` / `disabled`）；SSE 的 `reasoning_content` 累积为思考过程，`content` 累积为正文。K3 系列改用 `reasoning_effort` 且始终思考，替换模型 ID 时需确认参数约束；当前实现面向 K2.6 一类的 `thinking.type` 模型。
+- 国内站 Key 只能用于 `api.moonshot.cn`；国际站 Key 与端点不互通，本机客户端固定使用国内站端点。
+
+#### Anthropic
+
+```http
+POST https://api.anthropic.com/v1/messages
+x-api-key: <key>
+anthropic-version: 2023-06-01
+anthropic-dangerous-direct-browser-access: true
+Content-Type: application/json
+```
+
+```json
+{
+  "model": "claude-sonnet-4-5",
+  "max_tokens": 8192,
+  "system": "<OPTIMIZER_SYSTEM_PROMPT>",
+  "messages": [
+    { "role": "user", "content": "<重要说明 + task_data>" }
+  ],
+  "stream": true,
+  "thinking": { "type": "enabled", "budget_tokens": 4096 }
+}
+```
+
+- 模型 ID 来自设置，默认 `claude-sonnet-4-5`，可修改；`max_tokens` 固定 8192。
+- 深度思考开启时增加 `thinking` 块，`budget_tokens` 4096 小于 `max_tokens`；关闭时省略该字段。system prompt 走顶层 `system`，不含用户输入。
+- SSE 事件按 `type` 处理：`content_block_delta` 的 `text_delta` → 正文、`thinking_delta` → 思考；`message_delta` 的 `stop_reason === 'max_tokens'` → `truncated`，`refusal` 且无正文 → `filtered`；`error` 事件映射为 `server`，`message_stop` 结束。
+- 浏览器直连需要 `anthropic-dangerous-direct-browser-access: true`，这是 Anthropic 官方要求；CORS 直连本次未做真实调用验证。
+
 ### 9.6 本地存储（Dexie）
 
 ```ts
 import Dexie, { type Table } from 'dexie';
 
-export type ProviderId = 'deepseek-flash' | 'mock';
+export type ProviderId = 'deepseek-flash' | 'openai' | 'anthropic' | 'qwen' | 'kimi' | 'mock';
 export type PromptMode = 'expression' | 'task';
 
 export interface HistoryEntry {
   id: string;              // crypto.randomUUID()
   createdAt: number;       // Date.now()
   modelId: ProviderId;
+  model?: string;          // 用户可配置模型时记录具体 API 模型 ID
   mode?: PromptMode;       // 旧记录迁移为 'expression'
   original: string;
   optimized: string;
   reasoning?: string;
 }
 
-export type SettingKey = 'apiKey' | 'modelId' | 'thinking' | 'location' | 'mode';
+export type SettingKey =
+  | 'apiKey' | 'apiKey:openai' | 'apiKey:anthropic' | 'apiKey:qwen' | 'apiKey:kimi'
+  | 'model:openai' | 'model:anthropic' | 'model:qwen' | 'model:kimi'
+  | 'modelId' | 'thinking' | 'mode';
 export interface SettingRecord {
   key: SettingKey;
   value: string | boolean;
@@ -445,10 +558,11 @@ export class AppDatabase extends Dexie {
 }
 ```
 
-- `repository.ts` 提供：`addHistory`、`listHistory`（按 `createdAt` 倒序）、`deleteHistory`、`clearHistory`、`getSettings`、`saveSettings`、`deleteSetting`。
-- Key 只在“记住 Key”开启时写入；关闭时立即 `settings.delete('apiKey')`。
+- `repository.ts` 提供历史读写（`insertHistory` / `listHistory` / `removeHistory` / `clearHistory`）与设置读写（`readSettings` / `writeSettings` / `deleteApiKey` / `writeMode`）。
+- API Key 按提供方分别保存：DeepSeek 继续使用兼容键 `apiKey`，OpenAI / Anthropic / Qwen / Kimi 使用 `apiKey:openai` / `apiKey:anthropic` / `apiKey:qwen` / `apiKey:kimi`；只在“记住 Key”开启时写入，关闭时立即删除当前提供方的已存 Key，不影响其他提供方。
+- OpenAI / Anthropic / Qwen / Kimi 的模型覆盖存 `model:openai` / `model:anthropic` / `model:qwen` / `model:kimi`；未写时回退 provider 的 `defaultModel`。新增键只扩大设置表已有的 key/value 空间，不新增索引，因此不需要提升 Dexie version。
 - Dexie 打开失败：顶部显示一行警告，应用仍可用（本次会话内存态），不阻塞优化。
-- `reasoning` 与 `mode` 均为非索引字段；Dexie v2 只做数据迁移，不新增索引。
+- `reasoning`、`mode`、`model` 均为非索引字段；Dexie v2 只做数据迁移，不新增索引。
 
 ### 9.7 提示词文件
 
@@ -461,8 +575,8 @@ export const OPTIMIZER_SYSTEM_PROMPT = String.raw`
 
 - App 与验证脚本引用同一个常量，避免两处漂移。
 - 正式提示词到位后，替换常量内容；10 个测试用例同步定稿。
-- system message 放提示词，latest_reminder message 放用户元信息，user message 放用户原稿；不拼接额外指令。
-- 验证脚本同样在每条 user 消息前发送 `latest_reminder`（中文界面、所在地留空），并在报告中记录实际发送值。
+- system message 放提示词；各提供方只发送 system 与 user 消息；用户原稿始终在 `<task_data>` 内。
+- 验证脚本仍只调用 DeepSeek；它不覆盖 OpenAI / Anthropic / Qwen / Kimi 的输出质量。
 
 ### 9.8 i18n、主题与首屏
 
@@ -473,7 +587,7 @@ export const OPTIMIZER_SYSTEM_PROMPT = String.raw`
 
 ### 9.9 错误映射
 
-`providers/deepseek.ts` 把 HTTP 状态与网络异常映射成受控错误码；UI 用 `errors.<code>` 文案展示，服务端原文放在“详情”里。
+各 provider 的 `*-core.ts` 把 HTTP 状态、网络异常与流式解析失败映射成受控错误码；UI 用 `errors.<code>` 文案展示，服务端原文放在“详情”里。
 
 | 输入 | 错误码 | 处理 |
 | --- | --- | --- |
@@ -488,15 +602,16 @@ export const OPTIMIZER_SYSTEM_PROMPT = String.raw`
 | AbortController 超时 | `timeout` | 非思考 60s / 思考 300s |
 | 用户取消 | `aborted` | 恢复上一结果，不报错 |
 | 空内容 | `empty` | 视为失败，不写历史 |
-| `finish_reason=length` | `truncated` | 警告，仍展示并保存 |
-| `content_filter` | `filtered` | 安全策略提示，不写历史 |
+| `finish_reason=length` / `stop_reason=max_tokens` | `truncated` | 警告，仍展示并保存 |
+| `content_filter` / `refusal` 且无正文 | `filtered` | 安全策略提示，不写历史 |
 | Dexie 写入失败 | `storage` | 结果仍展示，提示未保存 |
 
 ### 9.10 安全边界
 
-- Key 不写日志、不进 URL、不进错误提示；只放 Authorization 头。
-- 唯一外部请求是 `https://api.deepseek.com/chat/completions`；无分析、无 CDN、无字体服务。
-- Key 在 IndexedDB 中是明文；UI 明确告知。若未来公网部署，需要 HTTPS + CSP（`connect-src` 仅 DeepSeek）+ 隐私说明 + 零第三方脚本；本 MVP 不做。
+- Key 不写日志、不进 URL、不进错误提示；DeepSeek / OpenAI / Qwen / Kimi 放 `Authorization` 头，Anthropic 放 `x-api-key` 头。
+- 外部请求只允许模型提供方端点：`https://api.deepseek.com/chat/completions`、`https://api.openai.com/v1/chat/completions`、`https://api.anthropic.com/v1/messages`、`https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1/chat/completions`、`https://api.moonshot.cn/v1/chat/completions`；无分析、无 CDN、无字体服务。
+- Key 在 IndexedDB 中是明文；UI 明确告知。若未来公网部署，需要 HTTPS + CSP（`connect-src` 仅上述三个端点）+ 隐私说明 + 零第三方脚本；本 MVP 不做。
+- OpenAI / Anthropic / Qwen / Kimi 的浏览器直连依赖各自 CORS；当前 E2E 使用路由拦截，真实调用需自行验证，失败会在结果区显示为 `network`。
 - 不在前端硬编码任何 Key。
 
 ---
@@ -557,14 +672,16 @@ export const OPTIMIZER_SYSTEM_PROMPT = String.raw`
 - [ ] 配置 Key 后可优化；结果、reasoning（开启深度思考时）正确展示。
 - [ ] 刷新后历史、记住的 Key、主题、语言都保留。
 - [ ] 历史点击回填、单条删除、清空全部（确认）正常。
-- [ ] 关闭“记住 Key”后，已保存 Key 被删除，刷新需重填。
+- [ ] 关闭“记住 Key”后，该提供方已保存 Key 被删除，刷新需重填。
 - [ ] Mock 模式无 Key 可用，界面明确标注“离线 Mock”。
+- [ ] 设置可切换 DeepSeek-Flash / OpenAI / Anthropic / Qwen / Kimi / Mock；OpenAI / Anthropic / Qwen / Kimi 显示可编辑模型 ID，切换提供方时显示该提供方自己的 Key 与模型。
+- [ ] OpenAI / Anthropic / Qwen / Kimi 的请求契约、流式结果与刷新持久化由 Mock E2E 覆盖；真实调用与输出质量尚未验证。
 - [ ] 401/402/429/网络/超时/空结果/截断映射正确；失败不写历史。
 - [ ] 取消请求后恢复上一结果，输入保留。
 - [ ] 主题三态正常，系统模式跟随 OS，首屏无闪烁。
 - [ ] 中/英切换无缺失 key，英文下布局不溢出。
 - [ ] 1440 / 1024 / 390 三个宽度无横向滚动、无遮挡；键盘焦点可见；`prefers-reduced-motion` 生效。
-- [ ] 唯一外部请求是 `api.deepseek.com`；Key 不出现在日志/URL/错误文案。
+- [ ] 外部请求只指向 `api.deepseek.com`、`api.openai.com`、`api.anthropic.com`、`cn-beijing.maas.qianwenaiapi.com`、`api.moonshot.cn`；Key 不出现在日志/URL/错误文案。
 - [ ] 拿到 Key 后执行 `pnpm verify`，生成报告；结构断言通过，人工评分如实填写。
 
 ---
@@ -600,7 +717,7 @@ export const OPTIMIZER_SYSTEM_PROMPT = String.raw`
 | 02 优化中 | 骨架、取消、按钮禁用、输入保留 |
 | 03 成功 | 结果、复制、思考过程折叠、保存状态、历史当前项 |
 | 04 错误 | 401 错误块、详情折叠、重试 / 去设置 |
-| 05 设置 | 模型、Key、记住 Key、深度思考、系统提示词预览、保存/取消 |
+| 05 设置 | 模型、Key、记住 Key、深度思考、保存/取消 |
 | 06 历史 | 列表结构、当前项、删除、清空确认对话框 |
 | 07 移动端 | 单列布局、吸底操作条、历史/设置 sheet、主题语言收进设置 |
 | 08 令牌 | 亮暗色板、字号、间距、控件状态、校样标记签名动作 |

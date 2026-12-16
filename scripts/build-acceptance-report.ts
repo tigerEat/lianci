@@ -43,7 +43,7 @@ interface RunPayload {
   model: string;
   thinking: boolean;
   promptHash: string;
-  reminder: string;
+  reminder?: string;
   meta: {
     version: string;
     scope: string;
@@ -280,7 +280,7 @@ async function main(): Promise<void> {
   lines.push(`- 执行时间：${run.startedAt} — ${run.finishedAt}`);
   lines.push(`- 模型：\`${run.model}\`；thinking：${run.thinking ? 'on' : 'off'}`);
   lines.push(`- system prompt 哈希（sha256）：\`${run.promptHash}\``);
-  lines.push(`- latest_reminder：\`${run.reminder}\``);
+  if (run.reminder) lines.push(`- latest_reminder：\`${run.reminder}\``);
   lines.push(`- 评分方式：${scores.evaluator}；${scores.method}`);
   lines.push(`- 单例通过规则：${scores.casePassRule ?? defaultCasePassRule(run)}`);
   if (scores.testNote) {

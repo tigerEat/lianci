@@ -12,7 +12,7 @@ Vue 3 + Vite + TypeScript; Dexie 4 for IndexedDB; vue-i18n for zh-CN / en; hand-
 
 ## Users
 
-Primary: the project owner — a prompt engineer / AI product builder working locally on a desktop browser, iterating on prompt wording and checking the result against the original. They supply their own DeepSeek API key and, later, the final custom system prompt.
+Primary: the project owner — a prompt engineer / AI product builder working locally on a desktop browser, iterating on prompt wording and checking the result against the original. They supply their own DeepSeek, OpenAI, Anthropic, Qwen, or Kimi API key and, later, the final custom system prompt.
 
 Secondary: a reviewer opening the app for the first time, who must understand the input → optimize → result → history loop without a walkthrough. The offline Mock provider exists so this can happen without a key.
 
@@ -20,7 +20,7 @@ Secondary: a reviewer opening the app for the first time, who must understand th
 
 ## Product Purpose
 
-A local-first prompt refiner: take a raw prompt, choose expression optimization or task optimization, call DeepSeek-Flash with the user's own key and the matching custom system prompt, show the optimized version beside the original, and keep every successful before/after pair in browser storage so it survives refresh. Success means the full loop runs end-to-end, the current v4 Chinese test cases can be executed and judged, and mode, theme, language, and history all work.
+A local-first prompt refiner: take a raw prompt, choose expression optimization or task optimization, call the selected model (DeepSeek-Flash, OpenAI, Anthropic, Qwen, or Kimi) with the user's own key and the matching custom system prompt, show the optimized version beside the original, and keep every successful before/after pair in browser storage so it survives refresh. Success means the full loop runs end-to-end, the current v4 Chinese test cases can be executed and judged, and mode, theme, language, and history all work.
 
 ## Positioning
 
@@ -33,11 +33,11 @@ Desktop browser, local dev server or static build; the user's own API key; Chine
 ## Capabilities and Constraints
 
 - Single page: prompt mode (expression / task optimization) → original prompt input → model and key configuration → optimize → result display → automatic capture in IndexedDB.
-- Model access through a provider interface: DeepSeek-Flash first, offline Mock for demos; streamed over SSE, with the reasoning trace and the answer rendered chunk by chunk while the request runs, then the reasoning folded under the finished result. Each request precedes the user message with a `latest_reminder` user-metadata message (local date, localized weekday, location, `Web`, UI language); location is optional and may be empty.
-- IndexedDB via Dexie: `history` (`id`, `createdAt`, `modelId`, `mode?`, `original`, `optimized`, `reasoning?`) and `settings` (`apiKey`, `modelId`, `thinking`, `location`, `mode`); the API key is stored only when "remember key" is on. Older history rows are migrated to expression mode.
+- Model access through a provider interface: DeepSeek-Flash, OpenAI, Anthropic, Qwen, and Kimi, plus offline Mock for demos; streamed over SSE, with the reasoning trace (when the provider returns one) and the answer rendered chunk by chunk while the request runs, then the reasoning folded under the finished result. OpenAI, Anthropic, Qwen, and Kimi model IDs are editable in settings.
+- IndexedDB via Dexie: `history` (`id`, `createdAt`, `modelId`, `model?`, `mode?`, `original`, `optimized`, `reasoning?`) and `settings` (`apiKey` for DeepSeek, `apiKey:openai`, `apiKey:anthropic`, `apiKey:qwen`, `apiKey:kimi`, `model:openai`, `model:anthropic`, `model:qwen`, `model:kimi`, `modelId`, `thinking`, `mode`); each API key is stored only when "remember key" is on. Older history rows are migrated to expression mode.
 - Light / dark / system theme; Chinese / English UI through vue-i18n; preferences in localStorage so the theme applies before first paint.
 - Success-only history; no error records. No search, export, edit, or re-run. The result can be read as rendered Markdown or as the raw source; copying always yields the source.
-- The expression and task-optimization system prompts are supplied at `src/prompts/optimizer.ts`; the v4 Chinese test cases and their baseline results are fixed under `docs/`. The task-optimization prompt is supplied text and must not be rewritten when wiring it in.
+- The expression and task-optimization system prompts are supplied at `src/prompts/optimizer.ts`; the v4 Chinese test cases and their baseline results are fixed under `docs/`. The task-optimization prompt is supplied text and must not be rewritten when wiring it in. The verification suite still calls only DeepSeek-Flash and provides no quality evidence for OpenAI, Anthropic, Qwen, or Kimi.
 - No backend, no analytics, no third-party scripts, no public deployment.
 
 ## Brand Commitments

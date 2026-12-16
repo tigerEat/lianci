@@ -9,7 +9,6 @@ async function seedDeepSeek(app: AppPage, thinking = false): Promise<void> {
       modelId: 'deepseek-flash',
       apiKey: DEEPSEEK.apiKey,
       thinking,
-      location: DEEPSEEK.location,
       mode: 'expression',
     },
   });
@@ -40,14 +39,11 @@ test.describe('[FLOW] 关键业务流程', { tag: ['@business', '@p0'] }, () => 
     expect(body.model).toBe(DEEPSEEK.model);
     expect(body.stream).toBe(true);
     expect(body.thinking).toEqual({ type: 'enabled' });
-    expect(body.messages.map((message) => message.role)).toEqual(['system', 'latest_reminder', 'user']);
+    expect(body.messages.map((message) => message.role)).toEqual(['system', 'user']);
     expect(body.messages[0].content).toContain('提示词精简优化助手');
-    expect(body.messages[1].content).toMatch(
-      /^\d{4}-\d{2}-\d{2},星期[一二三四五六日],上海,Web,中文$/,
-    );
-    expect(body.messages[2].content).toContain('<task_data>');
-    expect(body.messages[2].content).toContain(PROMPTS.expression);
-    expect(body.messages[2].content).not.toContain(DEEPSEEK.apiKey);
+    expect(body.messages[1].content).toContain('<task_data>');
+    expect(body.messages[1].content).toContain(PROMPTS.expression);
+    expect(body.messages[1].content).not.toContain(DEEPSEEK.apiKey);
 
     await expect(app.reasoning).toBeVisible();
     await expect(app.reasoningText).toBeHidden();

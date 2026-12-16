@@ -1,11 +1,11 @@
 # 炼词 — Playwright E2E 测试方案
 
-- 状态：已落地。Playwright 1.65、45 条用例、桌面 + 移动两个项目。
+- 状态：已落地。Playwright 1.65、49 条用例、桌面 + 移动两个项目。
 - 用例代码：[tests/e2e](../../tests/e2e/README.md)
 - 逐条用例清单：[e2e-cases.md](e2e-cases.md)
 - 配置文件：[playwright.config.ts](../../playwright.config.ts)
 - CI：[.github/workflows/e2e.yml](../../.github/workflows/e2e.yml)
-- 本地最近一次验证（2026-12-15）：开发服务器全量 45/45 通过；`@smoke|@p0` 门禁 9/9。上一轮 FLOW-01 / REG-21 的提示词断言已更新到当前 `src/prompts/optimizer.ts` 文本，并新增 REG-24（设计系统切换）；本轮新增 REG-13～REG-16（Markdown 代码块高亮、嵌套围栏复制与流式未闭合围栏）与 REG-53、REG-54（双栏拖拽/键盘调整）。`preview` 生产构建本次未重跑。
+- 本地最近一次验证（2026-12-16）：开发服务器全量 49/49 通过；`@smoke|@p0` 门禁 9/9。本轮新增 FLOW-11、FLOW-12、FLOW-13、FLOW-14（OpenAI / Anthropic / Qwen / Kimi 配置与请求契约，均使用路由 Mock），并更新 FLOW-10 对离线 Mock 思考文案的断言。`preview` 生产构建本次未重跑。
   GitHub Actions 首次远端执行需在提交后确认，文档不预写远端结果。
 
 ## 1. 目标与边界
@@ -15,7 +15,7 @@
 用浏览器级自动化守住“输入 → 优化 → 结果 → 历史”的核心闭环，并在每次改动后回答三个问题：
 
 1. 首次打开、关键控件与空状态是否还在？
-2. 用户能否用离线 Mock 和 DeepSeek 两种通道完成一次成功优化，并把结果正确落库、回放、删除？
+2. 用户能否用离线 Mock、DeepSeek、OpenAI、Anthropic、Qwen 与 Kimi 通道完成一次成功优化，并把结果正确落库、回放、删除？
 3. 设置、语言、主题、响应式与错误分支是否仍按产品约定工作？
 
 ### 1.2 与现有提示词质量验收的分工
@@ -26,11 +26,11 @@
 | 提示词结构断言 | `pnpm verify` / `docs/test-design.md` | 模型输出是否满足结构断言与五维质量量表 | 否，保持独立 |
 | 单元/集成 | 暂无 | 纯函数、composable、DB 迁移的细粒度行为 | 否，列后续演进 |
 
-E2E 不调用真实 DeepSeek，也不判分模型输出质量；`docs/test-design.md` 的 9 例验收仍是模型能力的唯一质量证据。避免把“UI 测试通过”写成“提示词验收通过”。
+E2E 不调用真实 DeepSeek / OpenAI / Anthropic / Qwen / Kimi，也不判分模型输出质量；`docs/test-design.md` 的 9 例验收仍是 DeepSeek 表达版提示词的质量证据，且不覆盖 OpenAI / Anthropic / Qwen / Kimi。避免把“UI 测试通过”写成“提示词验收通过”。
 
 ### 1.3 明确不做
 
-- 不验证真实模型质量、真实 API Key、真实账户余额或 DeepSeek 服务可用性。
+- 不验证真实模型质量、真实 API Key、真实账户余额或 DeepSeek / OpenAI / Anthropic / Qwen / Kimi 服务可用性。
 - 不做跨浏览器矩阵（当前只跑 Chromium）；不做视觉像素对比、性能压测、安全扫描。
 - 不覆盖未实现能力：历史搜索/导出/编辑/重跑、公网部署。
 - 不替代人工验收：视觉方向、文案语气、模型质量仍需人工判断。
@@ -44,9 +44,10 @@ E2E 不调用真实 DeepSeek，也不判分模型输出质量；`docs/test-desig
 | 核心闭环断开 | 产品不可用 | SMK-02、FLOW-01、FLOW-03、FLOW-08 |
 | 历史/设置持久化丢失 | 用户数据丢失 | SMK-02、FLOW-05、FLOW-07、FLOW-08 |
 | DeepSeek 请求契约漂移 | 真实调用失败或越权 | FLOW-01 |
+| OpenAI / Anthropic / Qwen / Kimi 配置或请求契约漂移 | 新提供方调用失败或 Key 发错位置 | FLOW-11～FLOW-14 |
 | 错误被静默吞掉 | 用户无从恢复 | FLOW-02、REG-30～REG-39 |
 | 历史状态错乱 | 误以为已保存 | FLOW-02、FLOW-03、FLOW-05、REG-04、REG-11 |
-| Key / 数据泄露 | 隐私与信任 | FLOW-01、FLOW-08、全局网络隔离 |
+| Key / 数据泄露 | 隐私与信任 | FLOW-01、FLOW-08、FLOW-11～FLOW-14、全局网络隔离 |
 | i18n/主题/响应式回退 | 可访问性与演示失败 | SMK-03、REG-22、REG-23、REG-50～REG-52 |
 | 本地存储不可用 | 白屏或数据假成功 | REG-60 |
 
@@ -55,7 +56,7 @@ E2E 不调用真实 DeepSeek，也不判分模型输出质量；`docs/test-desig
 | 优先级 | 定义 | 门禁 | 当前数量 |
 | --- | --- | --- | --- |
 | P0 | 核心闭环、数据安全、关键设置；失败即阻断交付 | PR 门禁（`@smoke` + `@p0`） | 9 |
-| P1 | 重要回归与常用分支；失败需在合并前或当晚修复 | master、nightly、发布前 | 28 |
+| P1 | 重要回归与常用分支；失败需在合并前或当晚修复 | master、nightly、发布前 | 32 |
 | P2 | 低频边界、容错与可维护性；允许夜间发现 | nightly、发布前 | 8 |
 
 标签与优先级同时存在：`@smoke` 是最小快速集，`@p0` 是业务阻断级；PR 门禁取并集。
@@ -65,9 +66,9 @@ E2E 不调用真实 DeepSeek，也不判分模型输出质量；`docs/test-desig
 | 套件 | 标签 | 用例数 | 内容 | 何时跑 |
 | --- | --- | --- | --- | --- |
 | 冒烟 | `@smoke` | 3 | 首屏、Mock 闭环与刷新留存、语言/主题 | 每次 PR、每次本地改动 |
-| 关键业务 | `@business` | 10 | DeepSeek 契约、流式呈现、失败重试、取消、任务模式、历史、Key 生命周期、设置持久化 | PR 的 P0 子集；master/nightly 全量 |
+| 关键业务 | `@business` | 14 | DeepSeek 契约、OpenAI / Anthropic / Qwen / Kimi 配置与请求契约、流式呈现、失败重试、取消、任务模式、历史、Key 生命周期、设置持久化 | PR 的 P0 子集；master/nightly 全量 |
 | 回归 | `@regression` | 32 | 输入、结果状态、Markdown 预览、代码块高亮/嵌套复制、设置、错误映射、英文/主题、移动端、双栏宽度、存储降级 | master/nightly、发布前 |
-| 全量 | 无 | 45 | 桌面 42 + 移动 3 | master、nightly、发布前 |
+| 全量 | 无 | 49 | 桌面 46 + 移动 3 | master、nightly、发布前 |
 
 ## 3. 用例组织与命名规范
 
@@ -178,9 +179,9 @@ tests/e2e/
 | `pnpm test:e2e:install` | 安装 Chromium（首次） |
 | `pnpm test:e2e:smoke` | 3 条冒烟 |
 | `pnpm test:e2e:critical` | PR 门禁：`@smoke` + `@p0`，9 条 |
-| `pnpm test:e2e:business` | 10 条关键业务 |
+| `pnpm test:e2e:business` | 14 条关键业务 |
 | `pnpm test:e2e:regression` | 32 条回归（含移动端） |
-| `pnpm test:e2e` | 全量 45 条 |
+| `pnpm test:e2e` | 全量 49 条 |
 | `pnpm test:e2e:preview` | build 后对生产构建跑全量 |
 | `pnpm test:e2e:ui` / `:headed` | UI 模式 / 有头调试 |
 | `pnpm test:e2e:report` | 打开 HTML 报告 |
@@ -209,9 +210,9 @@ tests/e2e/
 | 触发 | 套件 | 目标 |
 | --- | --- | --- |
 | `pull_request` → `master` | `pnpm test:e2e:critical`（9 条） | 阻断核心回归，目标 ≤ 3 分钟 |
-| `push` → `master` | 全量 45 条 | 合并后回归 |
-| 每日 18:00 UTC（02:00 北京） | 全量 45 条 | 夜间回归与 Flake 观察 |
-| `workflow_dispatch` | 全量 45 条 | 手动验证 |
+| `push` → `master` | 全量 49 条 | 合并后回归 |
+| 每日 18:00 UTC（02:00 北京） | 全量 49 条 | 夜间回归与 Flake 观察 |
+| `workflow_dispatch` | 全量 49 条 | 手动验证 |
 
 步骤：checkout → pnpm/Node 22 → `pnpm install --frozen-lockfile` → 缓存并安装
 Chromium → `pnpm typecheck:e2e` → `pnpm build` → 按事件运行套件 → 上传
@@ -242,6 +243,7 @@ Chromium → `pnpm typecheck:e2e` → `pnpm build` → 按事件运行套件 →
 | 修改文案 / i18n key | 同步 `data/test-data.ts` 的中英文断言；跑 `REG-23` |
 | 修改 Dexie schema | 更新 `support/storage.ts` 的版本与 store；补持久化/迁移断言 |
 | 修改 DeepSeek 请求 | 更新 `DeepSeekMock`、`FLOW-01` 契约断言 |
+| 修改 OpenAI / Anthropic / Qwen / Kimi 请求 | 更新 `ProviderMock`、`FLOW-11`～`FLOW-14` 契约断言 |
 | 修改断点/布局 | 更新 `mobile.spec.ts` 或新增视口用例 |
 | 修改错误映射 | 更新 `REG-30～REG-39` 表格 |
 | 新增外部请求 | 先向 owner 申请；更新网络守卫、Mock 与隐私说明 |
@@ -295,7 +297,7 @@ Chromium → `pnpm typecheck:e2e` → `pnpm build` → 按事件运行套件 →
 pnpm install
 pnpm test:e2e:install
 pnpm test:e2e:critical        # 9 条，先确认门禁
-pnpm test:e2e                 # 45 条全量
+pnpm test:e2e                 # 49 条全量
 pnpm test:e2e:preview         # 生产构建全量
 pnpm test:e2e:report          # 查看 HTML 报告
 ```

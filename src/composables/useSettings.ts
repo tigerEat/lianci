@@ -1,5 +1,7 @@
 import { computed, reactive, ref } from 'vue';
 import type { ProviderId } from '../providers/types';
+import { PROVIDER_IDS } from '../providers/types';
+import { getProvider } from '../providers/registry';
 import type { PromptMode } from '../prompts/optimizer';
 import { ensureDatabase } from '../db/database';
 import { deleteApiKey, readSettings, writeMode, writeSettings } from '../db/repository';
@@ -7,15 +9,36 @@ import { deleteApiKey, readSettings, writeMode, writeSettings } from '../db/repo
 const state = reactive({
   modelId: 'deepseek-flash' as ProviderId,
   thinking: false,
-  apiKey: '',
-  location: '',
   mode: 'expression' as PromptMode,
 });
 
+/** Session API keys by provider; a remembered key is also written to IndexedDB. */
+const credentials = reactive<Partial<Record<ProviderId, string>>>({});
+const storedKeys = reactive<Partial<Record<ProviderId, boolean>>>({});
+/** User overrides for the API model of providers that allow choosing one. */
+const models = reactive<Partial<Record<ProviderId, string>>>({});
+
 const ready = ref(false);
-const hasStoredKey = ref(false);
 const storageError = ref(false);
-const isKeyReady = computed(() => state.modelId === 'mock' || state.apiKey.trim().length > 0);
+
+function apiKeyFor(providerId: ProviderId): string {
+  return credentials[providerId] ?? '';
+}
+
+function modelFor(providerId: ProviderId): string {
+  const provider = getProvider(providerId);
+  if (!provider.defaultModel) return '';
+  return models[providerId]?.trim() || provider.defaultModel;
+}
+
+function hasStoredKeyFor(providerId: ProviderId): boolean {
+  return storedKeys[providerId] === true;
+}
+
+const isKeyReady = computed(() => {
+  const provider = getProvider(state.modelId);
+  return !provider.requiresApiKey || apiKeyFor(state.modelId).trim().length > 0;
+});
 
 let memoryOnly = false;
 let loadPromise: Promise<void> | null = null;
@@ -34,11 +57,15 @@ async function load(): Promise<void> {
       const stored = await readSettings();
       if (stored.modelId) state.modelId = stored.modelId;
       if (typeof stored.thinking === 'boolean') state.thinking = stored.thinking;
-      if (stored.location) state.location = stored.location;
       if (stored.mode) state.mode = stored.mode;
-      if (stored.apiKey) {
-        state.apiKey = stored.apiKey;
-        hasStoredKey.value = true;
+      for (const providerId of PROVIDER_IDS) {
+        const key = stored.apiKeys?.[providerId];
+        if (key) {
+          credentials[providerId] = key;
+          storedKeys[providerId] = true;
+        }
+        const model = stored.models?.[providerId];
+        if (model) models[providerId] = model;
       }
     } catch {
       storageError.value = true;
@@ -55,39 +82,43 @@ async function save(draft: {
   thinking: boolean;
   key: string;
   remember: boolean;
-  location: string;
+  model?: string;
 }): Promise<void> {
+  const provider = getProvider(draft.modelId);
   const key = draft.key.trim();
+  const model = provider.defaultModel ? (draft.model ?? '').trim() : null;
+  const remembered = provider.requiresApiKey && draft.remember && key.length > 0;
+
   state.modelId = draft.modelId;
   state.thinking = draft.thinking;
-  state.apiKey = key;
-  state.location = draft.location.trim();
+  credentials[draft.modelId] = key;
+  if (model) models[draft.modelId] = model;
 
   if (memoryOnly) {
-    hasStoredKey.value = draft.remember && key.length > 0;
+    storedKeys[draft.modelId] = remembered;
     return;
   }
 
   try {
     await writeSettings({
-      modelId: state.modelId,
-      thinking: state.thinking,
-      apiKey: draft.remember && key ? key : null,
-      location: state.location,
+      modelId: draft.modelId,
+      thinking: draft.thinking,
+      apiKey: provider.requiresApiKey && draft.remember && key ? key : null,
+      model,
     });
-    hasStoredKey.value = draft.remember && key.length > 0;
+    storedKeys[draft.modelId] = remembered;
   } catch (error) {
     storageError.value = true;
     throw error;
   }
 }
 
-async function clearStoredKey(): Promise<void> {
-  hasStoredKey.value = false;
-  state.apiKey = '';
+async function clearStoredKey(providerId: ProviderId): Promise<void> {
+  storedKeys[providerId] = false;
+  credentials[providerId] = '';
   if (memoryOnly) return;
   try {
-    await deleteApiKey();
+    await deleteApiKey(providerId);
   } catch {
     storageError.value = true;
   }
@@ -108,9 +139,11 @@ export function useSettings() {
   return {
     state,
     ready,
-    hasStoredKey,
     storageError,
     isKeyReady,
+    apiKeyFor,
+    modelFor,
+    hasStoredKeyFor,
     load,
     save,
     clearStoredKey,

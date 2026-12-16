@@ -4,8 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useSettings } from '../composables/useSettings';
 import { useTheme, type ThemeMode } from '../composables/useTheme';
 import { setLocale, type Locale } from '../i18n';
-import { buildLatestReminder, toReminderLocale } from '../prompts/latest-reminder';
-import { PROMPT_MODES, PROMPT_VARIANTS } from '../prompts/optimizer';
+import { getProvider, listProviders } from '../providers/registry';
 import type { ProviderId } from '../providers/types';
 import Icon from './Icon.vue';
 
@@ -14,8 +13,16 @@ const emit = defineEmits<{
 }>();
 
 const { t, locale } = useI18n();
-const { state, hasStoredKey, storageError, save, clearStoredKey } = useSettings();
-const { mode, system, setTheme, setSystem } = useTheme();
+const {
+  state,
+  storageError,
+  save,
+  clearStoredKey,
+  apiKeyFor,
+  modelFor,
+  hasStoredKeyFor,
+} = useSettings();
+const { mode, setTheme } = useTheme();
 
 const dialogRef = ref<HTMLDialogElement | null>(null);
 const showKey = ref(false);
@@ -24,26 +31,22 @@ const error = ref('');
 
 const draft = reactive<{
   modelId: ProviderId;
+  model: string;
   thinking: boolean;
   key: string;
   remember: boolean;
-  location: string;
 }>({
   modelId: state.modelId,
+  model: modelFor(state.modelId),
   thinking: state.thinking,
-  key: state.apiKey,
-  remember: hasStoredKey.value && state.apiKey.trim().length > 0,
-  location: state.location,
+  key: apiKeyFor(state.modelId),
+  remember:
+    hasStoredKeyFor(state.modelId) && apiKeyFor(state.modelId).trim().length > 0,
 });
 
-const reminderPreview = computed(() =>
-  buildLatestReminder({
-    locale: toReminderLocale(locale.value),
-    location: draft.location,
-  }),
-);
-
-const promptVariants = PROMPT_MODES.map((promptMode) => PROMPT_VARIANTS[promptMode]);
+const providers = listProviders();
+const selectedProvider = computed(() => getProvider(draft.modelId));
+const draftHasStoredKey = computed(() => hasStoredKeyFor(draft.modelId));
 
 watch(
   () => draft.modelId,
@@ -66,8 +69,12 @@ function onBackdrop(event: MouseEvent): void {
 
 async function onSave(): Promise<void> {
   const key = draft.key.trim();
-  if (draft.modelId === 'deepseek-flash' && !key) {
+  if (selectedProvider.value.requiresApiKey && !key) {
     error.value = t('settings.keyRequired');
+    return;
+  }
+  if (selectedProvider.value.defaultModel && !draft.model.trim()) {
+    error.value = t('settings.modelRequired');
     return;
   }
 
@@ -76,10 +83,10 @@ async function onSave(): Promise<void> {
   try {
     await save({
       modelId: draft.modelId,
+      model: draft.model,
       thinking: draft.thinking,
       key,
       remember: draft.remember,
-      location: draft.location,
     });
     close();
   } catch {
@@ -90,13 +97,20 @@ async function onSave(): Promise<void> {
 }
 
 async function onDeleteKey(): Promise<void> {
-  await clearStoredKey();
+  await clearStoredKey(draft.modelId);
   draft.key = '';
   draft.remember = false;
 }
 
 function chooseModel(modelId: ProviderId): void {
   draft.modelId = modelId;
+  draft.key = apiKeyFor(modelId);
+  draft.model = modelFor(modelId);
+  draft.remember = hasStoredKeyFor(modelId) && draft.key.trim().length > 0;
+}
+
+function onModelSelect(event: Event): void {
+  chooseModel((event.target as HTMLSelectElement).value as ProviderId);
 }
 
 function chooseTheme(theme: ThemeMode): void {
@@ -127,30 +141,47 @@ function chooseLocale(next: Locale): void {
 
       <div class="settings-body">
         <section class="setting">
-          <span class="setting-label">{{ t('settings.model') }}</span>
-          <div class="segmented" role="group" :aria-label="t('settings.model')">
-            <button
-              type="button"
-              data-testid="settings-model-deepseek"
-              :class="{ selected: draft.modelId === 'deepseek-flash' }"
-              @click="chooseModel('deepseek-flash')"
+          <label class="setting-label" for="model-select">{{ t('settings.model') }}</label>
+          <select
+            id="model-select"
+            data-testid="settings-model-select"
+            class="text-field model-select"
+            :value="draft.modelId"
+            @change="onModelSelect"
+          >
+            <option
+              v-for="provider in providers"
+              :key="provider.id"
+              :value="provider.id"
             >
-              DeepSeek-Flash
-            </button>
-            <button
-              type="button"
-              data-testid="settings-model-mock"
-              :class="{ selected: draft.modelId === 'mock' }"
-              @click="chooseModel('mock')"
-            >
-              {{ t('models.mock') }}
-            </button>
-          </div>
+              {{ t(provider.labelKey) }}
+            </option>
+          </select>
           <p v-if="draft.modelId === 'mock'" class="note">{{ t('settings.mockNote') }}</p>
         </section>
 
-        <section v-if="draft.modelId === 'deepseek-flash'" class="setting">
-          <label class="setting-label" for="api-key">{{ t('settings.apiKey') }}</label>
+        <section v-if="selectedProvider.defaultModel" class="setting">
+          <label class="setting-label" for="api-model">{{ t('settings.apiModel') }}</label>
+          <input
+            id="api-model"
+            data-testid="settings-model-name"
+            v-model="draft.model"
+            class="text-field"
+            type="text"
+            maxlength="100"
+            autocomplete="off"
+            spellcheck="false"
+            :placeholder="selectedProvider.defaultModel"
+          />
+          <p class="note">{{ t('settings.apiModelNote') }}</p>
+        </section>
+
+        <section v-if="selectedProvider.requiresApiKey" class="setting">
+          <label class="setting-label" for="api-key">
+            {{ t('settings.apiKey') }}
+            <span class="required-mark" data-testid="settings-api-key-required" aria-hidden="true">*</span>
+            <span class="sr-only">{{ t('settings.required') }}</span>
+          </label>
           <div class="key-field">
             <input
               id="api-key"
@@ -179,7 +210,7 @@ function chooseLocale(next: Locale): void {
             <span>{{ t('settings.remember') }}</span>
           </label>
           <p class="note">{{ t('settings.keyNote') }}</p>
-          <button v-if="hasStoredKey" type="button" class="link-btn danger-link" data-testid="settings-delete-key" @click="onDeleteKey">
+          <button v-if="draftHasStoredKey" type="button" class="link-btn danger-link" data-testid="settings-delete-key" @click="onDeleteKey">
             {{ t('settings.deleteKey') }}
           </button>
         </section>
@@ -192,56 +223,17 @@ function chooseLocale(next: Locale): void {
               data-testid="settings-thinking"
               type="checkbox"
               class="switch"
+              :disabled="!selectedProvider.supportsThinking"
               :aria-label="t('settings.thinking')"
             />
           </div>
-          <p class="note">{{ t('settings.thinkingNote') }}</p>
-        </section>
-
-        <section class="setting">
-          <label class="setting-label" for="location">{{ t('settings.location') }}</label>
-          <input
-            id="location"
-            data-testid="settings-location"
-            v-model="draft.location"
-            class="text-field"
-            type="text"
-            maxlength="80"
-            autocomplete="off"
-            spellcheck="false"
-            :placeholder="t('settings.locationPlaceholder')"
-          />
-          <p class="note">{{ t('settings.locationNote') }}</p>
-          <p class="note reminder-preview" data-testid="settings-reminder-preview">
-            {{ t('settings.reminderPreview') }} <code>{{ reminderPreview }}</code>
+          <p class="note">
+            {{
+              selectedProvider.supportsThinking
+                ? t('settings.thinkingNote')
+                : t('settings.thinkingUnsupported')
+            }}
           </p>
-        </section>
-
-        <section class="setting">
-          <details v-for="variant in promptVariants" :key="variant.mode" class="prompt-preview" data-testid="settings-prompt-preview">
-            <summary>
-              <span>{{ t('settings.prompt') }} · {{ t('mode.' + variant.mode) }}</span>
-              <span class="readonly">{{ t('settings.promptReadOnly') }}</span>
-            </summary>
-            <p class="note">{{ t('settings.promptNote') }}</p>
-            <pre v-if="variant.systemPrompt.trim()">{{ variant.systemPrompt }}</pre>
-            <p v-else class="note">
-              {{ t('settings.promptPending', { mode: t('mode.' + variant.mode) }) }}
-            </p>
-          </details>
-        </section>
-
-        <section class="setting system-section">
-          <span class="setting-label">{{ t('settings.system') }}</span>
-          <div class="segmented" role="group" :aria-label="t('settings.system')" data-testid="settings-system">
-            <button type="button" data-testid="settings-system-folk" :class="{ selected: system === 'folk' }" @click="setSystem('folk')">
-              {{ t('settings.systemFolk') }}
-            </button>
-            <button type="button" data-testid="settings-system-uncanny" :class="{ selected: system === 'uncanny' }" @click="setSystem('uncanny')">
-              {{ t('settings.systemUncanny') }}
-            </button>
-          </div>
-          <p class="note">{{ t('settings.systemNote') }}</p>
         </section>
 
         <section class="setting appearance-section">
@@ -408,6 +400,12 @@ function chooseLocale(next: Locale): void {
   letter-spacing: 0.06em;
 }
 
+.required-mark {
+  margin-left: 3px;
+  color: var(--brand);
+  font-weight: 600;
+}
+
 .segmented {
   display: flex;
   align-items: flex-end;
@@ -521,6 +519,10 @@ function chooseLocale(next: Locale): void {
     box-shadow var(--dur-fast) var(--ease);
 }
 
+.model-select {
+  cursor: pointer;
+}
+
 .text-field:hover {
   border-color: var(--input-border-hover);
 }
@@ -531,13 +533,6 @@ function chooseLocale(next: Locale): void {
   box-shadow:
     var(--input-inset-shadow-soft),
     0 0 0 3px var(--input-ring);
-}
-
-.reminder-preview code {
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  overflow-wrap: anywhere;
 }
 
 .check-row {
@@ -618,42 +613,9 @@ function chooseLocale(next: Locale): void {
   outline-offset: 2px;
 }
 
-.prompt-preview + .prompt-preview {
-  margin-top: 12px;
-}
-
-.prompt-preview summary {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  cursor: pointer;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-}
-
-.prompt-preview summary::marker {
-  color: var(--text-muted);
-}
-
-.readonly {
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-}
-
-.prompt-preview pre {
-  margin: 10px 0 0;
-  padding: 10px;
-  max-height: 160px;
-  overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
-  background: var(--surface-inset);
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  line-height: 1.65;
-  white-space: pre-wrap;
+.switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
 .form-error,

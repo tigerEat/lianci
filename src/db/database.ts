@@ -6,6 +6,8 @@ export interface HistoryEntry {
   id: string;
   createdAt: number;
   modelId: ProviderId;
+  /** API model ID when the provider lets the user choose one. */
+  model?: string;
   /** Prompt mode used for this result; older rows are treated as expression. */
   mode?: PromptMode;
   original: string;
@@ -13,7 +15,19 @@ export interface HistoryEntry {
   reasoning?: string;
 }
 
-export type SettingKey = 'apiKey' | 'modelId' | 'thinking' | 'location' | 'mode';
+export type SettingKey =
+  | 'apiKey'
+  | 'apiKey:openai'
+  | 'apiKey:anthropic'
+  | 'apiKey:qwen'
+  | 'apiKey:kimi'
+  | 'model:openai'
+  | 'model:anthropic'
+  | 'model:qwen'
+  | 'model:kimi'
+  | 'modelId'
+  | 'thinking'
+  | 'mode';
 
 export interface SettingRecord {
   key: SettingKey;

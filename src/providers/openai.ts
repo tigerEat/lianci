@@ -1,0 +1,37 @@
+import { AppError } from '../utils/errors';
+import { PROMPT_VARIANTS, buildOptimizerUserContent } from '../prompts/optimizer';
+import { requestOpenAI } from './openai-core';
+import { resolvePromptMode } from './prompt-request';
+import type { ModelProvider } from './types';
+
+const DEFAULT_MODEL = 'gpt-5-mini';
+
+export const openaiProvider: ModelProvider = {
+  id: 'openai',
+  labelKey: 'models.openai',
+  requiresApiKey: true,
+  defaultModel: DEFAULT_MODEL,
+  // Chat Completions does not stream a reasoning trace, so the toggle stays disabled.
+  supportsThinking: false,
+  async optimize(input, signal) {
+    const apiKey = input.apiKey?.trim();
+    if (!apiKey) throw new AppError('auth');
+
+    const model = input.model?.trim() || DEFAULT_MODEL;
+    const mode = resolvePromptMode(input);
+    const result = await requestOpenAI({
+      apiKey,
+      model,
+      systemPrompt: PROMPT_VARIANTS[mode].systemPrompt,
+      userContent: buildOptimizerUserContent(input.prompt, mode),
+      signal,
+      onDelta: input.onDelta,
+    });
+
+    return {
+      text: result.text,
+      reasoning: result.reasoning,
+      truncated: result.truncated,
+    };
+  },
+};

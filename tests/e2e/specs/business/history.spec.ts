@@ -67,7 +67,7 @@ test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => 
 
   test('[FLOW-07] 刷新后历史、模式与设置仍在', async ({ app, page }) => {
     await seedAppState(app.page, {
-      settings: { modelId: 'mock', thinking: true, location: '杭州' },
+      settings: { modelId: 'mock', thinking: true },
       history: [HISTORY_SEED.expression],
     });
     await app.expectStatus(UI.zh.statusMock);
@@ -79,7 +79,6 @@ test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => 
     await expect(app.historyRail.items.first()).toContainText(PROMPTS.historyOriginal);
 
     const settings = await app.openSettings();
-    await expect(settings.root.getByTestId('settings-location')).toHaveValue('杭州');
     await expect(settings.root.getByTestId('settings-thinking')).toBeChecked();
     await settings.cancel();
   });

@@ -13,7 +13,6 @@ import { usePaneResize } from './composables/usePaneResize';
 import { useSettings } from './composables/useSettings';
 import type { HistoryEntry } from './db/database';
 import { isPromptVariantReady, type PromptMode } from './prompts/optimizer';
-import { toReminderLocale } from './prompts/latest-reminder';
 import { getProvider } from './providers/registry';
 import type { ProviderId } from './providers/types';
 
@@ -24,6 +23,8 @@ const {
   isKeyReady,
   storageError: settingsStorageError,
   load: loadSettings,
+  apiKeyFor,
+  modelFor,
   setMode: persistMode,
 } = useSettings();
 
@@ -60,6 +61,7 @@ const {
 const activeHistoryId = ref<string | null>(null);
 const resultAt = ref<number | null>(null);
 const resultModelId = ref<ProviderId>('deepseek-flash');
+const resultModelName = ref('');
 const resultMode = ref<PromptMode>('expression');
 const saveStatus = ref<'none' | 'saved' | 'failed' | 'fromHistory'>('none');
 
@@ -138,16 +140,16 @@ async function optimize(): Promise<void> {
 
   const prompt = input.value.trim();
   const modelId = settings.modelId;
+  const modelName = modelFor(modelId);
   const mode = settings.mode;
   const provider = getProvider(modelId);
   const response = await run({
     provider,
     prompt,
-    apiKey: settings.apiKey,
+    apiKey: apiKeyFor(modelId),
+    model: modelName || undefined,
     thinking: settings.thinking,
     mode,
-    locale: toReminderLocale(locale.value),
-    location: settings.location,
     timeoutMs: settings.thinking ? 300000 : 60000,
   });
 
@@ -157,6 +159,7 @@ async function optimize(): Promise<void> {
     id: newId(),
     createdAt: Date.now(),
     modelId,
+    model: modelName || undefined,
     mode,
     original: prompt,
     optimized: response.text,
@@ -166,6 +169,7 @@ async function optimize(): Promise<void> {
   const saved = await addHistory(entry);
   resultAt.value = entry.createdAt;
   resultModelId.value = modelId;
+  resultModelName.value = modelName;
   resultMode.value = mode;
   saveStatus.value = saved ? 'saved' : 'failed';
   activeHistoryId.value = saved ? entry.id : null;
@@ -207,6 +211,7 @@ function loadFromHistory(entry: HistoryEntry): void {
   setFromHistory(entry);
   resultAt.value = entry.createdAt;
   resultModelId.value = entry.modelId;
+  resultModelName.value = entry.model ?? '';
   resultMode.value = entry.mode ?? 'expression';
   saveStatus.value = 'fromHistory';
   activeHistoryId.value = entry.id;
@@ -298,7 +303,9 @@ async function confirmClearHistory(): Promise<void> {
           :input="input"
           :key-missing="keyMissing"
           :model-id="settings.modelId"
+          :model-name="modelFor(settings.modelId)"
           :result-model-id="resultModelId"
+          :result-model-name="resultModelName"
           :result-mode="resultMode"
           :result-at="resultAt"
           :save-status="saveStatus"

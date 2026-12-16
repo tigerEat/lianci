@@ -1,5 +1,4 @@
 import { AppError } from '../utils/errors';
-import { buildLatestReminder } from '../prompts/latest-reminder';
 import {
   PROMPT_VARIANTS,
   buildOptimizerUserContent,
@@ -12,6 +11,7 @@ export const deepseekProvider: ModelProvider = {
   id: 'deepseek-flash',
   labelKey: 'models.deepseek',
   requiresApiKey: true,
+  supportsThinking: true,
   async optimize(input, signal) {
     const apiKey = input.apiKey?.trim();
     if (!apiKey) throw new AppError('auth');
@@ -24,10 +24,6 @@ export const deepseekProvider: ModelProvider = {
     const result = await requestDeepSeek({
       apiKey,
       systemPrompt: PROMPT_VARIANTS[mode].systemPrompt,
-      latestReminder: buildLatestReminder({
-        locale: input.locale,
-        location: input.location,
-      }),
       userContent: buildOptimizerUserContent(input.prompt, mode),
       thinking: input.thinking,
       signal,

@@ -1,8 +1,8 @@
-# E2E 用例清单（v1 · 45 条）
+# E2E 用例清单（v1 · 49 条）
 
 - 方案与规范：[e2e-strategy.md](e2e-strategy.md)
 - 代码：[tests/e2e](../../tests/e2e/README.md)
-- 最近本地结果：45/45 通过（2026-12-15，Chromium headless，桌面 42 + 移动 3）。本轮新增 REG-13～REG-16（代码块语言与高亮、四级/五级围栏嵌套复制、流式未闭合代码块）与 REG-53、REG-54（双栏拖拽/键盘调整）。
+- 最近本地结果：49/49 通过（2026-12-16，Chromium headless，桌面 46 + 移动 3）。本轮新增 FLOW-11～FLOW-14（OpenAI / Anthropic / Qwen / Kimi 配置、请求契约与刷新持久化）。
 - 维护方式：用例增删改必须同步本表；ID 不复用。
 
 ## 统计
@@ -10,9 +10,9 @@
 | 套件 | 数量 | 优先级 | 默认门禁 |
 | --- | --- | --- | --- |
 | 冒烟 `@smoke` | 3 | P0 | PR |
-| 关键业务 `@business` | 10 | P0 × 6、P1 × 4 | PR（P0）、master/nightly |
+| 关键业务 `@business` | 14 | P0 × 6、P1 × 8 | PR（P0）、master/nightly |
 | 回归 `@regression` | 32 | P1 × 24、P2 × 8 | master/nightly |
-| 合计 | 45 | P0 × 9、P1 × 28、P2 × 8 | — |
+| 合计 | 49 | P0 × 9、P1 × 32、P2 × 8 | — |
 
 ## 冒烟测试（3）
 
@@ -22,20 +22,24 @@
 | SMK-02 | P0 | `smoke/app-boot.spec.ts` | 离线 Mock 闭环 | 切 Mock → 输入 → 优化 → 结果与模式标记 → 保存成功 → 历史 1 条 → 刷新后仍在、结果为空白态 |
 | SMK-03 | P0 | `smoke/app-boot.spec.ts` | 语言与主题 | 中→英、标题/lang 更新；dark→system→light；刷新后语言与主题保持 |
 
-## 关键业务流程（10）
+## 关键业务流程（14）
 
 | ID | 优先级 | 文件 | 场景 | 关键断言 |
 | --- | --- | --- | --- | --- |
-| FLOW-01 | P0 | `business/optimize-deepseek.spec.ts` | DeepSeek 请求契约 | `Authorization`、model、stream、thinking、messages 角色顺序、reminder 格式、`<task_data>` 原文、结果与思考过程、历史 R 标记 |
+| FLOW-01 | P0 | `business/optimize-deepseek.spec.ts` | DeepSeek 请求契约 | `Authorization`、model、stream、thinking、messages 角色顺序（system / user）、`<task_data>` 原文、结果与思考过程、历史 R 标记 |
 | FLOW-02 | P0 | `business/optimize-deepseek.spec.ts` | 失败→重试 | 500 错误文案与详情、失败不写历史、重试成功写 1 条、请求 2 次 |
 | FLOW-03 | P0 | `business/optimize-deepseek.spec.ts` | 取消 | 首次取消回到空态且无历史；成功后再取消恢复上次结果，历史不重复 |
 | FLOW-04 | P0 | `business/optimize-deepseek.spec.ts` | 任务优化 | 模式按钮状态、结果 chip“任务优化”、Mock 任务输出、历史“任务”标记、刷新后模式保持 |
 | FLOW-05 | P1 | `business/history.spec.ts` | 历史操作 | 2 条排序与计数、点击回填/结果/meta/激活态、单条删除、清空取消、清空确认、空态 |
 | FLOW-06 | P1 | `business/history.spec.ts` | 落库与复制 | IndexedDB 记录字段完整；复制按钮反馈；剪贴板内容与落库结果一致（兼容 CRLF） |
-| FLOW-07 | P1 | `business/history.spec.ts` | 刷新持久化 | 历史条目、Mock 模式、thinking、location 在刷新后保持 |
+| FLOW-07 | P1 | `business/history.spec.ts` | 刷新持久化 | 历史条目、Mock 模式、thinking 在刷新后保持 |
 | FLOW-08 | P0 | `business/settings.spec.ts` | Key 生命周期 | Mock 切换、DeepSeek 缺 Key 校验、保存/记住/刷新回填、删除已存 Key、状态胶囊变化 |
-| FLOW-09 | P0 | `business/settings.spec.ts` | 思考与所在地 | reminder 预览含所在地、Mock 结果展示思考、历史 R、刷新后设置保持 |
+| FLOW-09 | P0 | `business/settings.spec.ts` | 思考设置 | Mock 结果展示思考、历史 R、刷新后设置保持 |
 | FLOW-10 | P1 | `business/streaming.spec.ts` | 流式呈现 | 请求未完成即显示“思考过程（实时）”与流式正文；加载文案随思考/生成切换；结束后 live 区消失、思考转折叠、结果落库 1 条 |
+| FLOW-11 | P1 | `business/providers.spec.ts` | OpenAI 配置与契约 | 设置显示默认模型并可修改；思考开关禁用；保存后请求带 Bearer、模型、system / user 消息与 `<task_data>`；结果与历史标注模型；刷新后 Key / 模型 / 记住状态保持 |
+| FLOW-12 | P1 | `business/providers.spec.ts` | Anthropic 配置与契约 | 设置显示默认模型；开启深度思考；请求带 `x-api-key`、版本头、直连头、system、user、`thinking` 与 `max_tokens`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
+| FLOW-13 | P1 | `business/providers.spec.ts` | Qwen 配置与契约 | 设置显示默认模型并可修改；开启深度思考；请求带 Bearer、模型、system / user 消息、`<task_data>` 与 `enable_thinking`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
+| FLOW-14 | P1 | `business/providers.spec.ts` | Kimi 配置与契约 | 设置显示默认模型并可修改；开启深度思考；请求带 Bearer、模型、system / user 消息、`<task_data>` 与 `thinking.type`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
 
 ## 回归测试（32）
 
@@ -71,11 +75,11 @@
 
 | ID | 优先级 | 文件 | 场景 | 关键断言 |
 | --- | --- | --- | --- | --- |
-| REG-20 | P1 | `regression/settings.spec.ts` | 取消设置 | 草稿不落盘；重开仍为 DeepSeek、thinking 关、location 空 |
-| REG-21 | P1 | `regression/settings.spec.ts` | Key/预览 | Key 密码/明文切换；reminder 空/有所在地格式；两个系统提示词只读展开 |
+| REG-20 | P1 | `regression/settings.spec.ts` | 取消设置 | 草稿不落盘；重开仍为 DeepSeek、thinking 关 |
+| REG-21 | P1 | `regression/settings.spec.ts` | Key 可见性 | Key 标签带必填 `*`；Key 密码/明文切换；设置中不显示系统提示词预览 |
 | REG-22 | P1 | `regression/settings.spec.ts` | 主题 | dark→system→light；跟随系统在刷新后于浅色媒体下生效；localStorage 与刷新保持 |
 | REG-23 | P1 | `regression/settings.spec.ts` | 英文与单复数 | 英文标题/lang；2 items → 1 item；刷新后英文保持 |
-| REG-24 | P1 | `regression/settings.spec.ts` | 设计系统切换 | folk→uncanny；`proof.system` 持久化；明暗独立，刷新保持；设置内切换 |
+| REG-24 | P1 | `regression/settings.spec.ts` | 设计系统切换 | folk→uncanny；`proof.system` 持久化；明暗独立，刷新保持；设置中不显示设计系统切换 |
 
 ### 错误映射（10）
 
@@ -113,11 +117,13 @@
 | SMK-01 / SMK-03 / REG-01 / REG-02 / REG-20～REG-22 / REG-24 / REG-53 / REG-54 | 默认（DeepSeek 无 Key） | 无 |
 | SMK-02 / FLOW-03 / FLOW-04 / FLOW-06 / FLOW-09 / FLOW-10 / REG-03 / REG-04 / REG-11 / REG-50 | UI 或 `seedAppState` 切 Mock | 离线 Mock（首包 700ms，之后逐块回放） |
 | FLOW-01 / FLOW-02 / FLOW-08 / REG-10 / REG-30～REG-39 | `seedAppState` 写入 DeepSeek + 假 Key | `api.success` / `api.sequence`（SSE 分块帧） |
+| FLOW-11～FLOW-14 | 通过设置界面填写 OpenAI / Anthropic / Qwen / Kimi 假 Key 与模型 | `ProviderMock.success`（OpenAI-compatible 或 Anthropic 原生 SSE 帧） |
 | FLOW-05 / FLOW-07 / REG-23 / REG-52 | 造 1～2 条历史（FLOW-07 另含设置） | 无调用 |
 | REG-60 | `IDBFactory.open` 抛错 | 离线 Mock |
 
 ## 未覆盖与人工项
 
 - 真实 DeepSeek 调用与模型质量：由 `pnpm verify` + `docs/test-design.md` 人工判分。
+- 真实 OpenAI / Anthropic / Qwen / Kimi 调用、浏览器 CORS 与模型输出质量：当前不覆盖，E2E 只验证请求契约。
 - 视觉品牌、动画、对比度、键盘逐项走查：人工验收；自动 a11y/视觉回归列入下一阶段。
 - Firefox/WebKit、真实网络错误、限流真实行为：当前不覆盖。

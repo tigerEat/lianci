@@ -1,7 +1,18 @@
-import type { ReminderLocale } from '../prompts/latest-reminder';
 import type { PromptMode } from '../prompts/optimizer';
 
-export type ProviderId = 'deepseek-flash' | 'mock';
+export const PROVIDER_IDS = [
+  'deepseek-flash',
+  'openai',
+  'anthropic',
+  'qwen',
+  'kimi',
+  'mock',
+] as const;
+export type ProviderId = (typeof PROVIDER_IDS)[number];
+
+export function isProviderId(value: unknown): value is ProviderId {
+  return typeof value === 'string' && (PROVIDER_IDS as readonly string[]).includes(value);
+}
 
 /** Incremental chunk pushed to the UI while an optimization streams in. */
 export interface StreamDelta {
@@ -14,13 +25,11 @@ export interface StreamDelta {
 export interface OptimizeInput {
   prompt: string;
   apiKey?: string;
+  /** API model ID for providers that expose one (DeepSeek-Flash is fixed). */
+  model?: string;
   thinking: boolean;
   /** Which system prompt variant to run; defaults to expression. */
   mode?: PromptMode;
-  /** Interface language, sent as the `language` field of latest_reminder. */
-  locale: ReminderLocale;
-  /** Optional location, sent as the `location` field of latest_reminder. */
-  location?: string;
   /** Receives every chunk as it arrives; providers without streaming may ignore it. */
   onDelta?: (delta: StreamDelta) => void;
 }
@@ -35,5 +44,9 @@ export interface ModelProvider {
   readonly id: ProviderId;
   readonly labelKey: string;
   readonly requiresApiKey: boolean;
+  /** Default API model, shown and editable in settings; absent when fixed. */
+  readonly defaultModel?: string;
+  /** Whether deep thinking produces a reasoning trace this app can stream. */
+  readonly supportsThinking: boolean;
   optimize(input: OptimizeInput, signal: AbortSignal): Promise<OptimizeResult>;
 }

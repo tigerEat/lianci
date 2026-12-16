@@ -78,9 +78,9 @@ function buildSyntheticPrompt(prompt: string, isZh: boolean, mode: PromptMode): 
 }
 
 function buildSyntheticReasoning(prompt: string, isZh: boolean, mode: PromptMode): string {
-  if (isZh) {
-    return [
-      `这是一段离线 Mock 生成的合成思考过程（${mode === 'task' ? '任务优化' : '表达优化'}），仅用于演示界面；真实调用会返回 DeepSeek-Flash 的 reasoning_content。`,
+    if (isZh) {
+      return [
+        `这是一段离线 Mock 生成的合成思考过程（${mode === 'task' ? '任务优化' : '表达优化'}），仅用于演示界面；真实调用会返回所选模型的思考内容。`,
       '',
       `识别到的原始要求：${prompt}`,
       mode === 'task'
@@ -90,7 +90,7 @@ function buildSyntheticReasoning(prompt: string, isZh: boolean, mode: PromptMode
   }
 
   return [
-    `This is a synthetic reasoning trace from the offline Mock (${mode === 'task' ? 'task optimization' : 'expression'}). A real call would return DeepSeek-Flash reasoning_content.`,
+    `This is a synthetic reasoning trace from the offline Mock (${mode === 'task' ? 'task optimization' : 'expression'}). A real call would return the selected model's reasoning content.`,
     '',
     `Recognized request: ${prompt}`,
     mode === 'task'
@@ -126,6 +126,7 @@ export const mockProvider: ModelProvider = {
   id: 'mock',
   labelKey: 'models.mock',
   requiresApiKey: false,
+  supportsThinking: true,
   async optimize(input, signal) {
     await delay(700, signal);
     const isZh = /[\u4e00-\u9fff]/.test(input.prompt);

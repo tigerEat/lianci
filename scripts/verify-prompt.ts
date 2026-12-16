@@ -7,7 +7,6 @@ import {
   OPTIMIZER_SYSTEM_PROMPT,
   buildOptimizerUserContent,
 } from '../src/prompts/optimizer';
-import { buildLatestReminder } from '../src/prompts/latest-reminder';
 import { requestDeepSeek } from '../src/providers/deepseek-core';
 import { AppError } from '../src/utils/errors';
 
@@ -85,7 +84,7 @@ interface CaseResult {
   input: string;
   expected: string[];
   failureCriteria: string[];
-  reminder: string;
+  reminder?: string;
   durationMs: number;
   text?: string;
   reasoning?: string;
@@ -104,7 +103,7 @@ interface RunPayload {
   model: string;
   thinking: boolean;
   promptHash: string;
-  reminder: string;
+  reminder?: string;
   meta: CasesFile['meta'];
   results: CaseResult[];
   recheckedAt?: string;
@@ -372,7 +371,7 @@ function renderReport(
   startedAt: string,
   finishedAt: string,
   thinking: boolean,
-  reminder: string,
+  reminder: string | undefined,
   suite: SuiteConfig,
 ): string {
   const structurePassed = results.filter((result) => result.passed).length;
@@ -385,7 +384,7 @@ function renderReport(
   lines.push(`- 生成时间：${finishedAt}（开始 ${startedAt}）`);
   lines.push(`- 模型：\`${meta.model}\`；thinking：${thinking ? 'on' : 'off'}`);
   lines.push(`- system prompt 哈希（sha256）：\`${promptHash}\``);
-  lines.push(`- latest_reminder：\`${reminder}\``);
+  if (reminder) lines.push(`- latest_reminder：\`${reminder}\``);
   lines.push(`- 运行编号：\`${runId}\``);
   lines.push(`- 结构断言通过：${structurePassed} / ${results.length}`);
   lines.push(
@@ -507,7 +506,7 @@ function renderReport(
     lines.push(
       `**元信息**：${result.durationMs}ms · finish_reason: ${result.finishReason ?? '—'} · truncated: ${result.truncated ? 'yes' : 'no'} · usage: ${formatUsage(result.usage)}`,
     );
-    lines.push(`- latest_reminder：\`${result.reminder}\``);
+    if (result.reminder) lines.push(`- latest_reminder：\`${result.reminder}\``);
     lines.push('');
   }
 
@@ -661,9 +660,6 @@ async function main(): Promise<void> {
     .digest('hex');
   const startedAt = new Date().toISOString();
   const runId = startedAt.replace(/[:.]/g, '-');
-  // One reminder for the whole run: the same date/locale, as the app would send
-  // during a short manual session.
-  const reminder = buildLatestReminder({ locale: 'zh-CN' });
   const results: CaseResult[] = [];
 
   for (const testCase of cases) {
@@ -680,7 +676,6 @@ async function main(): Promise<void> {
       const response = await requestDeepSeek({
         apiKey: API_KEY,
         systemPrompt: suite.systemPrompt,
-        latestReminder: reminder,
         userContent: buildOptimizerUserContent(testCase.input, 'expression'),
         thinking,
         signal: AbortSignal.timeout(180000),
@@ -712,7 +707,6 @@ async function main(): Promise<void> {
       input: testCase.input,
       expected: testCase.expected,
       failureCriteria: testCase.failureCriteria,
-      reminder,
       durationMs: Date.now() - started,
       text,
       reasoning,
@@ -736,7 +730,6 @@ async function main(): Promise<void> {
     model: data.meta.model,
     thinking,
     promptHash,
-    reminder,
     meta: data.meta,
     results,
   };
@@ -752,7 +745,7 @@ async function main(): Promise<void> {
     startedAt,
     finishedAt,
     thinking,
-    reminder,
+    undefined,
     suite,
   );
   await writeFile(suite.reportPath, report, 'utf8');

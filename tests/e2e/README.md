@@ -12,7 +12,7 @@ pnpm test:e2e:install       # 首次安装 Chromium
 pnpm dev                    # 可选：手动起开发服务器
 pnpm test:e2e:smoke         # 冒烟：3 条，几秒
 pnpm test:e2e:critical      # PR 门禁：@smoke + @p0
-pnpm test:e2e               # 全量：桌面 + 移动，45 条
+pnpm test:e2e               # 全量：桌面 + 移动，49 条
 pnpm test:e2e:preview       # 对生产构建跑全量（先 build）
 pnpm test:e2e:report        # 打开 HTML 报告
 ```
@@ -33,6 +33,7 @@ tests/e2e/
 │   └── history.panel.ts
 ├── support/
 │   ├── deepseek-mock.ts         # DeepSeek 路由 mock + 请求捕获
+│   ├── provider-mock.ts         # OpenAI-compatible / Anthropic SSE mock + 请求捕获
 │   └── storage.ts               # IndexedDB / localStorage 造数与读取
 └── specs/
     ├── smoke/                   # @smoke
@@ -52,7 +53,8 @@ tests/e2e/
 3. **复用页面对象**：先在 `pages/` 补定位或动作，不要在 spec 里堆 CSS 选择器。
 4. **准备数据**：
    - 偏好确定性离线 Mock（`settings: { modelId: 'mock' }`）；
-   - 需要验证真实请求契约时才用 `api.success()` / `api.sequence()`；
+   - 需要验证真实请求契约时才用 `api.success()` / `api.sequence()`（DeepSeek）或
+     `ProviderMock.success`（OpenAI / Anthropic / Qwen / Kimi）；
    - 需要历史/设置初始态时用 `seedAppState(page, {...})`，它会清空并重建存储后 reload。
 5. **写断言**：标题用 `[REG-xx] 中文行为`；至少断言用户可见结果，必要时补
    IndexedDB / 请求体断言。测试必须可单独运行，不依赖其他用例的执行顺序。
@@ -67,7 +69,7 @@ tests/e2e/
 
 ## 数据规约
 
-- 禁止真实 API Key、真实用户数据、真实 DeepSeek 调用。
+- 禁止真实 API Key、真实用户数据、真实 DeepSeek / OpenAI / Anthropic / Qwen / Kimi 调用。
 - `DEEPSEEK.apiKey` 只是格式合法的假值，不会离开浏览器。
 - 测试输入统一加 `E2E` 前缀，便于定位残留。
 - `seedAppState` 使用原生 IndexedDB 版本 20（Dexie schema v2 × 10）。改

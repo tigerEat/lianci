@@ -44,6 +44,11 @@ function onRowRef(el: Element | ComponentPublicInstance | null): void {
 function format(createdAt: number): string {
   return formatTime(createdAt, locale.value);
 }
+
+function modelLabel(id: HistoryEntry['modelId'], model?: string): string {
+  const base = t('models.' + id);
+  return model ? `${base} · ${model}` : base;
+}
 </script>
 
 <template>
@@ -93,7 +98,7 @@ function format(createdAt: number): string {
             <span class="history-meta">
               <time :datetime="new Date(entry.createdAt).toISOString()">{{ format(entry.createdAt) }}</time>
               <span aria-hidden="true">·</span>
-              <span class="history-model">{{ t('models.' + entry.modelId) }}</span>
+              <span class="history-model">{{ modelLabel(entry.modelId, entry.model) }}</span>
               <span
                 class="mode-badge"
                 :class="{ 'is-task': (entry.mode ?? 'expression') === 'task' }"

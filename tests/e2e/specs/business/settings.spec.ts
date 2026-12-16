@@ -12,7 +12,7 @@ test.describe('[FLOW] 设置与持久化', { tag: ['@business', '@p0'] }, () => 
     await app.expectStatus(UI.zh.statusMock);
 
     settings = await app.openSettings();
-    await settings.chooseModel('deepseek');
+    await settings.chooseModel('deepseek-flash');
     await settings.saveButton.click();
     await settings.expectError(UI.zh.settingsKeyRequired);
     await expect(settings.root).toBeVisible();
@@ -35,13 +35,11 @@ test.describe('[FLOW] 设置与持久化', { tag: ['@business', '@p0'] }, () => 
     await app.expectStatus(UI.zh.statusNoKey);
   });
 
-  test('[FLOW-09] 深度思考与所在地从界面保存并影响结果', async ({ app, page }) => {
+  test('[FLOW-09] 深度思考从界面保存并影响结果', async ({ app, page }) => {
     await app.goto();
     let settings = await app.openSettings();
     await settings.chooseModel('mock');
     await settings.setThinking(true);
-    await settings.fillLocation('上海');
-    await expect(settings.root.getByTestId('settings-reminder-preview')).toContainText(',上海,Web,中文');
     await settings.save();
     await app.expectStatus(UI.zh.statusMock);
 
@@ -54,7 +52,6 @@ test.describe('[FLOW] 设置与持久化', { tag: ['@business', '@p0'] }, () => 
     await app.expectStatus(UI.zh.statusMock);
     settings = await app.openSettings();
     await expect(settings.root.getByTestId('settings-thinking')).toBeChecked();
-    await expect(settings.root.getByTestId('settings-location')).toHaveValue('上海');
     await settings.cancel();
   });
 });

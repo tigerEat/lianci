@@ -931,12 +931,6 @@ details.prompt-preview pre {
                     <p class="note" data-zh="更慢；开启后可查看模型思考过程，并随历史保存。" data-en="Slower. Shows the model's reasoning and stores it with history.">更慢；开启后可查看模型思考过程，并随历史保存。</p>
                   </section>
                   <p class="note mock-note" data-zh="离线 Mock 不需要 API Key。" data-en="Offline Mock needs no API key.">离线 Mock 不需要 API Key。</p>
-                  <section class="setting">
-                    <details class="prompt-preview">
-                      <summary><span data-zh="系统提示词" data-en="System prompt">系统提示词</span><span data-zh="只读" data-en="Read-only">只读</span></summary>
-                      <pre data-zh="（由 src/prompts/optimizer.ts 提供；替换文件后生效）" data-en="(Provided by src/prompts/optimizer.ts; replace the file to update)">（由 src/prompts/optimizer.ts 提供；替换文件后生效）</pre>
-                    </details>
-                  </section>
                 </div>
                 <div class="drawer-foot">
                   <button type="button" class="btn-secondary" data-close-overlay data-zh="取消" data-en="Cancel">取消</button>
@@ -1311,9 +1305,7 @@ details.prompt-preview pre {
         zhB: '开启才写入 IndexedDB；关闭即删除已存 Key。', enB: 'Stored only when on; turning it off deletes the saved key.' },
       { n: 4, x: 70.8, y: 36, zhT: '深度思考', enT: 'Deep thinking',
         zhB: '默认关；更慢，开启后结果区出现思考过程。', enB: 'Off by default; slower, and adds reasoning to the result.' },
-      { n: 5, x: 70.8, y: 52, zhT: '系统提示词', enT: 'System prompt',
-        zhB: '只读预览；替换 src/prompts/optimizer.ts 生效。', enB: 'Read-only; replace src/prompts/optimizer.ts to change it.' },
-      { n: 6, x: 70.8, y: 94, zhT: '保存', enT: 'Save',
+      { n: 5, x: 70.8, y: 94, zhT: '保存', enT: 'Save',
         zhB: '抽屉内是草稿；保存才落库，取消丢弃。', enB: 'The drawer edits a draft; save commits, cancel discards.' }
     ],
     history: [

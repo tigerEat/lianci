@@ -1,6 +1,12 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-export type SettingsModel = 'deepseek' | 'mock';
+export type SettingsModel =
+  | 'deepseek-flash'
+  | 'openai'
+  | 'anthropic'
+  | 'qwen'
+  | 'kimi'
+  | 'mock';
 
 /** Page object for the right-side settings drawer. */
 export class SettingsDialog {
@@ -29,12 +35,11 @@ export class SettingsDialog {
   }
 
   async chooseModel(model: SettingsModel): Promise<void> {
-    await this.root.getByTestId(`settings-model-${model}`).click();
+    await this.root.getByTestId('settings-model-select').selectOption(model);
   }
 
-  /** Design-system family, independent from light/dark mode. */
-  async chooseSystem(system: 'folk' | 'uncanny'): Promise<void> {
-    await this.root.getByTestId(`settings-system-${system}`).click();
+  async fillModelName(model: string): Promise<void> {
+    await this.root.getByTestId('settings-model-name').fill(model);
   }
 
   async fillKey(key: string): Promise<void> {
@@ -47,10 +52,6 @@ export class SettingsDialog {
 
   async setThinking(thinking: boolean): Promise<void> {
     await this.root.getByTestId('settings-thinking').setChecked(thinking);
-  }
-
-  async fillLocation(location: string): Promise<void> {
-    await this.root.getByTestId('settings-location').fill(location);
   }
 
   async toggleKeyVisibility(): Promise<void> {

@@ -8,7 +8,6 @@ test.describe('[REG] 结果区状态', { tag: ['@regression', '@p2'] }, () => {
       settings: {
         modelId: 'deepseek-flash',
         apiKey: DEEPSEEK.apiKey,
-        location: DEEPSEEK.location,
       },
     });
     await app.expectStatus(UI.zh.statusReady);
@@ -36,7 +35,6 @@ test.describe('[REG] 结果区状态', { tag: ['@regression', '@p2'] }, () => {
       settings: {
         modelId: 'deepseek-flash',
         apiKey: DEEPSEEK.apiKey,
-        location: DEEPSEEK.location,
       },
     });
     await app.expectStatus(UI.zh.statusReady);
@@ -87,7 +85,6 @@ test.describe('[REG] 结果区状态', { tag: ['@regression', '@p2'] }, () => {
       settings: {
         modelId: 'deepseek-flash',
         apiKey: DEEPSEEK.apiKey,
-        location: DEEPSEEK.location,
       },
     });
     await app.expectStatus(UI.zh.statusReady);
@@ -126,7 +123,6 @@ test.describe('[REG] 结果区状态', { tag: ['@regression', '@p2'] }, () => {
       settings: {
         modelId: 'deepseek-flash',
         apiKey: DEEPSEEK.apiKey,
-        location: DEEPSEEK.location,
       },
     });
     await app.expectStatus(UI.zh.statusReady);
@@ -165,7 +161,6 @@ test.describe('[REG] 结果区状态', { tag: ['@regression', '@p2'] }, () => {
       settings: {
         modelId: 'deepseek-flash',
         apiKey: DEEPSEEK.apiKey,
-        location: DEEPSEEK.location,
       },
     });
     await app.expectStatus(UI.zh.statusReady);
@@ -198,7 +193,6 @@ test.describe('[REG] 结果区状态', { tag: ['@regression', '@p2'] }, () => {
       settings: {
         modelId: 'deepseek-flash',
         apiKey: DEEPSEEK.apiKey,
-        location: DEEPSEEK.location,
       },
     });
     await app.expectStatus(UI.zh.statusReady);

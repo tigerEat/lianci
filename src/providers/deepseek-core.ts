@@ -1,4 +1,5 @@
 import { AppError, mapHttpStatus } from '../utils/errors';
+import { readSseData } from './sse';
 import type { StreamDelta } from './types';
 
 const ENDPOINT = 'https://api.deepseek.com/chat/completions';
@@ -7,8 +8,6 @@ const MODEL = 'deepseek-flash';
 export interface DeepSeekRequest {
   apiKey: string;
   systemPrompt: string;
-  /** DeepSeek user metadata, sent as a latest_reminder message before the user message. */
-  latestReminder?: string;
   /** Full user-turn content, assembled by the prompt layer (notes + data block). */
   userContent: string;
   thinking: boolean;
@@ -58,32 +57,15 @@ interface StreamAccumulator {
   usage?: unknown;
 }
 
-/**
- * Reads a `text/event-stream` body until `[DONE]` or EOF. Every reasoning or
- * content delta is forwarded to the caller as soon as it is parsed.
- */
+/** Reads DeepSeek SSE frames and forwards every reasoning or content delta. */
 async function readEventStream(
   response: Response,
   onDelta?: (delta: StreamDelta) => void,
 ): Promise<StreamAccumulator> {
-  const reader = response.body?.getReader();
-  if (!reader) throw new AppError('server', 'The response body was empty.');
-
-  const decoder = new TextDecoder();
   const state: StreamAccumulator = { text: '', reasoning: '' };
-  let buffer = '';
-  let finished = false;
-
-  const handleLine = (line: string): void => {
-    const trimmed = line.replace(/\r$/, '');
-    // SSE comments (`: keep-alive`) and blank separators carry no data.
-    if (!trimmed || trimmed.startsWith(':') || !trimmed.startsWith('data:')) return;
-
-    const data = trimmed.slice(5).trim();
-    if (!data) return;
+  await readSseData(response, (data) => {
     if (data === '[DONE]') {
-      finished = true;
-      return;
+      return true;
     }
 
     let chunk: DeepSeekStreamChunk;
@@ -109,33 +91,7 @@ async function readEventStream(
       onDelta?.({ text: delta.content });
     }
     if (choice.finish_reason) state.finishReason = choice.finish_reason;
-  };
-
-  try {
-    while (!finished) {
-      const result = await reader.read();
-      if (result.done) break;
-      buffer += decoder.decode(result.value, { stream: true });
-
-      let index = buffer.indexOf('\n');
-      while (index !== -1 && !finished) {
-        handleLine(buffer.slice(0, index));
-        buffer = buffer.slice(index + 1);
-        index = buffer.indexOf('\n');
-      }
-    }
-    if (!finished && buffer) handleLine(buffer);
-  } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') throw error;
-    if (error instanceof AppError) throw error;
-    throw new AppError('network', error instanceof Error ? error.message : '');
-  } finally {
-    try {
-      await reader.cancel();
-    } catch {
-      /* the stream is already closed or the request was aborted */
-    }
-  }
+  });
 
   return state;
 }
@@ -143,12 +99,8 @@ async function readEventStream(
 export async function requestDeepSeek(request: DeepSeekRequest): Promise<DeepSeekResult> {
   const messages: Array<{ role: string; content: string }> = [
     { role: 'system', content: request.systemPrompt },
+    { role: 'user', content: request.userContent },
   ];
-  // The API requires latest_reminder to immediately precede its user message.
-  if (request.latestReminder) {
-    messages.push({ role: 'latest_reminder', content: request.latestReminder });
-  }
-  messages.push({ role: 'user', content: request.userContent });
 
   const body = {
     model: MODEL,

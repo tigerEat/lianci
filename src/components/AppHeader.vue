@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useSettings } from '../composables/useSettings';
 import { useTheme } from '../composables/useTheme';
 import { toggleLocale } from '../i18n';
+import { getProvider } from '../providers/registry';
 import BrandMark from './BrandMark.vue';
 import Icon from './Icon.vue';
 
@@ -17,8 +18,11 @@ const { state, isKeyReady } = useSettings();
 const { mode, system, cycle, toggleSystem } = useTheme();
 
 const statusText = computed(() => {
-  if (state.modelId === 'mock') return t('header.modelMock');
-  return isKeyReady.value ? t('header.modelReady') : t('header.modelNoKey');
+  const model = t(getProvider(state.modelId).labelKey);
+  if (state.modelId === 'mock') return t('header.modelMock', { model });
+  return isKeyReady.value
+    ? t('header.modelReady', { model })
+    : t('header.modelNoKey', { model });
 });
 
 const statusClass = computed(() => {

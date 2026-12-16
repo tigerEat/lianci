@@ -2,7 +2,6 @@ import { ref } from 'vue';
 import type { HistoryEntry } from '../db/database';
 import type { ModelProvider, OptimizeResult } from '../providers/types';
 import type { PromptMode } from '../prompts/optimizer';
-import type { ReminderLocale } from '../prompts/latest-reminder';
 import { AppError } from '../utils/errors';
 
 export type OptimizePhase = 'idle' | 'loading' | 'success' | 'error';
@@ -18,10 +17,9 @@ interface RunOptions {
   provider: ModelProvider;
   prompt: string;
   apiKey?: string;
+  model?: string;
   thinking: boolean;
   mode?: PromptMode;
-  locale: ReminderLocale;
-  location?: string;
   timeoutMs: number;
 }
 
@@ -98,10 +96,9 @@ async function run(options: RunOptions): Promise<OptimizeResult | null> {
       {
         prompt: options.prompt,
         apiKey: options.apiKey,
+        model: options.model,
         thinking: options.thinking,
         mode: options.mode,
-        locale: options.locale,
-        location: options.location,
         onDelta: (delta) => {
           if (token !== generation) return;
           if (delta.reasoning) liveReasoning.value += delta.reasoning;

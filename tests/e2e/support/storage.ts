@@ -1,13 +1,18 @@
 import type { Page } from '@playwright/test';
 
-export type SeedModelId = 'deepseek-flash' | 'mock';
+export type SeedModelId =
+  | 'deepseek-flash'
+  | 'openai'
+  | 'anthropic'
+  | 'qwen'
+  | 'kimi'
+  | 'mock';
 export type SeedPromptMode = 'expression' | 'task';
 
 export interface SeedSettings {
   modelId?: SeedModelId;
   thinking?: boolean;
   apiKey?: string;
-  location?: string;
   mode?: SeedPromptMode;
 }
 
@@ -15,6 +20,7 @@ export interface SeedHistoryEntry {
   id: string;
   createdAt: number;
   modelId: SeedModelId;
+  model?: string;
   mode?: SeedPromptMode;
   original: string;
   optimized: string;

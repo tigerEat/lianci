@@ -8,40 +8,29 @@ test.describe('[REG] 设置与全局外观', { tag: ['@regression', '@p1'] }, ()
     let settings = await app.openSettings();
     await settings.chooseModel('mock');
     await settings.setThinking(true);
-    await settings.fillLocation('上海');
     await settings.cancel();
     await app.expectStatus(UI.zh.statusNoKey);
 
     settings = await app.openSettings();
-    await expect(settings.root.getByTestId('settings-model-deepseek')).toHaveClass(/selected/);
-    await expect(settings.root.getByTestId('settings-model-mock')).not.toHaveClass(/selected/);
+    const modelSelect = settings.root.getByTestId('settings-model-select');
+    await expect(modelSelect).toHaveValue('deepseek-flash');
+    await expect(modelSelect.locator('option[value="mock"]')).toHaveCount(1);
     await expect(settings.root.getByTestId('settings-thinking')).not.toBeChecked();
-    await expect(settings.root.getByTestId('settings-location')).toHaveValue('');
     await settings.cancel();
   });
 
-  test('[REG-21] Key 可见性、reminder 预览与系统提示词只读预览', async ({ app }) => {
+  test('[REG-21] Key 可见性', async ({ app }) => {
     await app.goto();
     const settings = await app.openSettings();
     const keyInput = settings.root.getByTestId('settings-api-key');
 
     await expect(keyInput).toHaveAttribute('type', 'password');
+    await expect(settings.root.getByTestId('settings-api-key-required')).toBeVisible();
     await keyInput.fill('sk-e2e-visibility');
     await settings.toggleKeyVisibility();
     await expect(keyInput).toHaveAttribute('type', 'text');
 
-    await expect(settings.root.getByTestId('settings-reminder-preview')).toContainText(',,Web,中文');
-    await settings.fillLocation('上海');
-    await expect(settings.root.getByTestId('settings-reminder-preview')).toContainText(',上海,Web,中文');
-
-    const prompts = settings.root.getByTestId('settings-prompt-preview');
-    await expect(prompts).toHaveCount(2);
-    await prompts.nth(0).locator('summary').click();
-    await expect(prompts.nth(0).locator('pre')).toBeVisible();
-    await expect(prompts.nth(0).locator('pre')).toContainText('提示词精简优化助手');
-    await prompts.nth(1).locator('summary').click();
-    await expect(prompts.nth(1).locator('pre')).toBeVisible();
-    await expect(prompts.nth(1).locator('pre')).toContainText('认清问题本质与重塑表达助手');
+    await expect(settings.root.getByTestId('settings-prompt-preview')).toHaveCount(0);
     await settings.cancel();
   });
 
@@ -110,8 +99,6 @@ test('[REG-24] 设计系统切换、与明暗主题独立、刷新后保持', { 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
   const settings = await app.openSettings();
-  await expect(settings.root.getByTestId('settings-system-uncanny')).toHaveClass(/selected/);
-  await settings.chooseSystem('folk');
-  await expect(page.locator('html')).toHaveAttribute('data-system', 'folk');
+  await expect(settings.root.getByTestId('settings-system')).toHaveCount(0);
   await settings.cancel();
 });

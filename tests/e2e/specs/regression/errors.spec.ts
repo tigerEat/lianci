@@ -89,7 +89,6 @@ test.describe('[REG] 深链错误映射与不写历史', { tag: ['@regression', 
       settings: {
         modelId: 'deepseek-flash',
         apiKey: DEEPSEEK.apiKey,
-        location: DEEPSEEK.location,
       },
     });
     await app.expectStatus(UI.zh.statusReady);

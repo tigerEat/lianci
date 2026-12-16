@@ -1,11 +1,11 @@
 # 炼词
 
-基于自定义 Prompt 的提示词优化器：输入原始提示词，调用 DeepSeek-Flash 优化，左右对照原稿与优化稿，并把每次成功结果保存在浏览器本地。
+基于自定义 Prompt 的提示词优化器：输入原始提示词，调用所选模型（DeepSeek-Flash、OpenAI、Anthropic、Qwen 或 Kimi）优化，左右对照原稿与优化稿，并把每次成功结果保存在浏览器本地。
 
 - 纯前端：Vue 3 + Vite + TypeScript，无后端。
 - 本地存储：Dexie 4 / IndexedDB，存历史与设置。
-- 模型：首期 `deepseek-flash`；可扩展的 `ModelProvider` 接口；离线 Mock。
-- 流式：SSE 逐块返回；开启深度思考时思考过程先流出，优化稿随后逐字出现，结束后折叠留档。
+- 模型：`deepseek-flash`、OpenAI、Anthropic、Qwen、Kimi（除 DeepSeek 外模型 ID 均可在设置中修改）；可扩展的 `ModelProvider` 接口；离线 Mock。
+- 流式：SSE 逐块返回；开启深度思考且模型返回思考过程时，思考先流出，优化稿随后逐字出现，结束后折叠留档。
 - 主题：暗色（默认）/ 亮色 / 跟随系统；设计系统：FOLK TABOO（默认）/ UNCANNY 可切换；语言：中文 / English。
 - 视觉方向：FOLK TABOO / 中式民俗禁忌为默认签名（宋体标题、旧纸层级、朱砂印记）；UNCANNY / 诡异感为第二套体系（冷灰绿、苍白强调、错位刻线、低频氛围），两套共用同一组件与 token 词汇。
 - 设计系统：token 见 `src/styles/tokens.css`，组件、材质与两套体系切换见 `http://127.0.0.1:5176/design-system.html`。
@@ -34,15 +34,15 @@ pnpm report     # 根据 docs/scores.json 生成 docs/acceptance-report.md
 pnpm test:e2e:install    # 首次安装 Playwright Chromium
 pnpm test:e2e:smoke      # 3 条冒烟（离线 Mock，不需要 Key）
 pnpm test:e2e:critical   # PR 门禁：冒烟 + @p0，共 9 条
-pnpm test:e2e            # 全量 45 条（桌面 + 移动）
+pnpm test:e2e            # 全量 49 条（桌面 + 移动）
 pnpm test:e2e:preview    # 先构建，再对生产预览跑全量
 ```
 
 ## 自动化测试（Playwright E2E）
 
-以 Playwright 覆盖“输入 → 优化 → 结果 → 历史”闭环，共 45 条：冒烟 3、关键业务 10、回归 32；桌面 1440×900 与移动 390×844 两个项目。
+以 Playwright 覆盖“输入 → 优化 → 结果 → 历史”闭环，共 49 条：冒烟 3、关键业务 14、回归 32；桌面 1440×900 与移动 390×844 两个项目。
 
-- 全部走本地 Mock 或路由拦截，不读取真实 API Key、不请求 DeepSeek、不产生费用。
+- 全部走本地 Mock 或路由拦截，不读取真实 API Key、不请求 DeepSeek / OpenAI / Anthropic / Qwen / Kimi、不产生费用。
 - CI 见 `.github/workflows/e2e.yml`：PR 跑 9 条 critical，master 与每日 02:00（北京时间）跑全量，产物保留 14 天。
 - 方案、优先级、环境、数据、报告与维护制度：`docs/testing/e2e-strategy.md`；逐条清单：`docs/testing/e2e-cases.md`；代码说明：`tests/e2e/README.md`。
 - E2E 只验证 UI 与持久化；模型输出质量仍按 `docs/test-design.md` 的 9 例（表达版）流程判分，E2E 不能替代模型验收。
@@ -50,20 +50,12 @@ pnpm test:e2e:preview    # 先构建，再对生产预览跑全量
 ## 使用
 
 1. 右上角状态胶囊或齿轮打开设置。
-2. 选择 `DeepSeek-Flash` 并填写 API Key（可勾选“记住 Key”），或选择“离线 Mock”免 Key 演示。
-3. 可选开启“深度思考”（更慢；开启后结果区出现思考过程，并随历史保存）；也可填写“所在地”（用于 `latest_reminder` 用户元信息，可留空）。
+2. 选择 `DeepSeek-Flash`、`OpenAI`、`Anthropic`、`Qwen` 或 `Kimi` 并填写各自的 API Key（可勾选“记住 Key”，各提供方分别保存）；除 DeepSeek 外还可填写 API 模型 ID。或选择“离线 Mock”免 Key 演示。
+3. 可选开启“深度思考”（更慢；模型返回思考过程时结果区会显示并随历史保存；OpenAI 当前不返回思考过程，开关不可用）。
 4. 左侧顶部先选「表达优化」或「任务优化」，粘贴提示词，点击“优化”或按 `⌘/Ctrl + Enter`；右侧实时流出思考过程与优化稿（可在 Markdown 预览与原始文本间切换），完成后可复制、展开折叠的思考过程；成功结果自动写入历史，并标注所用版本。
-5. 顶栏切换设计系统（宽屏）、主题/语言；移动端在设置里切换。历史在桌面右侧，平板/手机点顶栏历史图标打开。
+5. 顶栏切换设计系统（宽屏）、主题/语言；移动端可在设置里切换主题/语言。历史在桌面右侧，平板/手机点顶栏历史图标打开。
 
 Mock 输出是本地合成结果，界面会以“离线 Mock”标识，不会伪装成真实模型结果。
-
-## 用户元信息（latest_reminder）
-
-每次 DeepSeek 请求会在 user 消息前发送一条 `latest_reminder` 消息，格式为 `日期,星期,所在地,平台,语言`，例如 `2026-12-03,星期四,上海,Web,中文`，让回答更贴合当天时间与用户的语言环境。
-
-- 日期取本机当天，星期与语言跟随界面语言（中文 / English），平台固定为 `Web`。
-- 所在地在设置里可选填写；留空时该字段为空（API 允许），不会猜测位置。
-- 设置抽屉里会预览将要发送的内容。格式见 [DeepSeek 文档](https://api-docs.deepseek.com/zh-cn/guides/latest_reminder/)。
 
 ## 自定义提示词
 
@@ -129,9 +121,9 @@ $env:DEEPSEEK_API_KEY="sk-..."; pnpm verify
 
 ## 安全与边界
 
-- API Key 只保存在本机浏览器 IndexedDB 的 `settings` 中；不加密；UI 明确提示。关闭“记住 Key”时删除已存 Key。
-- 唯一外部请求是 `https://api.deepseek.com/chat/completions`；请求包含你的提示词与 `latest_reminder` 用户元信息（日期、星期、所在地、平台、语言；所在地可在设置中留空），无分析脚本、无 CDN、无第三方字体。
-- 前端直连 DeepSeek 依赖其 CORS 支持；已实测可用。若未来公网部署，需要额外加 HTTPS、CSP（`connect-src` 仅 DeepSeek）、隐私说明与零第三方脚本；本 MVP 不做。
+- API Key 按提供方分别保存在本机浏览器 IndexedDB 的 `settings` 中；不加密；UI 明确提示。关闭“记住 Key”时删除该提供方已存 Key。
+- 外部请求只指向模型提供方端点：`https://api.deepseek.com/chat/completions`、`https://api.openai.com/v1/chat/completions`、`https://api.anthropic.com/v1/messages`、`https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1/chat/completions`、`https://api.moonshot.cn/v1/chat/completions`；请求只包含你的提示词，无分析脚本、无 CDN、无第三方字体。
+- 前端直连这些端点依赖各自 CORS 支持；DeepSeek 已实测可用，OpenAI / Anthropic / Qwen / Kimi 的浏览器直连在本次交付中未做真实调用验证，E2E 只验证请求契约。若未来公网部署，需要额外加 HTTPS、CSP（`connect-src` 仅上述五个端点）、隐私说明与零第三方脚本；本 MVP 不做。
 - 不做历史搜索/导出、提示词编辑、公网部署；结果区支持 Markdown 预览与原文切换，复制始终得到原文。
 
 ## 文档

@@ -18,7 +18,9 @@ const props = defineProps<{
   input: string;
   keyMissing: boolean;
   modelId: ProviderId;
+  modelName?: string;
   resultModelId: ProviderId;
+  resultModelName?: string;
   resultMode: PromptMode;
   resultAt: number | null;
   saveStatus: 'none' | 'saved' | 'failed' | 'fromHistory';
@@ -63,7 +65,12 @@ watch(
   },
 );
 
-const modelLabel = computed(() => t('models.' + props.resultModelId));
+function withModelName(id: ProviderId, name?: string): string {
+  const base = t('models.' + id);
+  return name ? `${base} · ${name}` : base;
+}
+
+const modelLabel = computed(() => withModelName(props.resultModelId, props.resultModelName));
 
 const displayTime = computed(() =>
   props.resultAt !== null ? formatTime(props.resultAt, locale.value) : '',
@@ -71,7 +78,7 @@ const displayTime = computed(() =>
 
 const metaText = computed(() => {
   // The loading row already names the activity; the head names the model.
-  if (props.phase === 'loading') return t('models.' + props.modelId);
+  if (props.phase === 'loading') return withModelName(props.modelId, props.modelName);
   if (props.phase === 'error') {
     return props.error?.status ? `HTTP ${props.error.status}` : t('result.metaError');
   }
