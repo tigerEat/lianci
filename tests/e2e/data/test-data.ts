@@ -84,7 +84,7 @@ export const HISTORY_SEED = {
 
 export const UI = {
   zh: {
-    documentTitle: '炼词 — 提示词优化器',
+    documentTitle: '小炉子 — 提示词优化器',
     statusNoKey: '未配置 Key',
     statusReady: '已配置',
     statusMock: '离线 Mock',
@@ -109,7 +109,7 @@ export const UI = {
     storageWarning: '本地存储不可用，历史与设置只在当前会话保留。',
   },
   en: {
-    documentTitle: '炼词 — Prompt Optimizer',
+    documentTitle: '小炉子 — Prompt Optimizer',
     inputTitle: 'Original prompt',
     resultEmptyTitle: 'Write on the left. Refine on the right.',
     noHistory: 'No history yet',

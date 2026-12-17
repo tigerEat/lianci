@@ -1,4 +1,4 @@
-# 炼词 — 设计说明与面板方案
+# 小炉子 — 设计说明与面板方案
 
 > 状态：设计已确认；MVP 实现已落地（2026-12-02）
 > 日期：2026-12-02
@@ -9,7 +9,7 @@
 >
 > **2026-12-06 双模式**：新增任务优化版系统提示词（由提供方给定，接入时保持原文）；输入区可在“表达优化 / 任务优化”间切换，选择持久化为 `settings.mode`；历史记录新增 `mode` 字段（Dexie v2 迁移，旧记录视为表达版）；结果区与历史项标注所用版本。
 >
-> **2026-12-06 更名**：产品由「校样台 / Proof」更名为「炼词」；锁版只用中文名，不配英文。第 6–8 节保留旧名与当时的决策记录，当前实现以 [DESIGN.md](../DESIGN.md) 与本文其余章节为准。
+> **品牌**：产品名为「小炉子」，锁版只用中文名，不配英文；当前实现以 [DESIGN.md](../DESIGN.md) 与本文其余章节为准。
 >
 > **2026-12-16 测试资产清理**：移除表达优化版的验收套件、评分、报告、运行记录与归档，并删除 `verify` / `cases` / `report` 脚本与命令；产品代码与 E2E 不受影响。表达优化版与任务优化版当前都没有模型质量验收套件。
 
@@ -19,7 +19,7 @@
 | --- | --- |
 | 调用架构 | 纯前端直连模型提供方官方端点（DeepSeek / OpenAI / Anthropic / Qwen / Kimi），无后端、无代理 |
 | 技术栈 | Vue 3 + Vite + TypeScript；不引 UI 组件库、Vue Router、Pinia |
-| 本地存储 | Dexie 4.4.7；库 `lianci` v2；`history` + `settings` 两个 store |
+| 本地存储 | Dexie 4.4.7；库 `tiny-prompt-stove` v2；`history` + `settings` 两个 store |
 | API Key | 按提供方分别存 IndexedDB 的 `settings`；“记住 Key”默认开，关闭即删除该提供方 Key；UI 注明仅本机、不加密 |
 | 模型 | DeepSeek-Flash 固定；OpenAI / Anthropic / Qwen / Kimi 的 API 模型 ID 可在设置中修改；SSE 流式（思考与结果逐块呈现）；思考内容展示并写入历史；OpenAI Chat Completions 不返回思考过程，开关禁用 |
 | 界面结构 | 单页三区：输入 \| 结果 \| 历史；设置抽屉；确认对话框 |
@@ -29,8 +29,8 @@
 | 国际化 | vue-i18n；默认跟随浏览器；中 / 英；localStorage |
 | 错误处理 | 结果区内联展示；401/402/429/超时/网络/空结果等映射；60s / 300s 超时；可取消；不自动重试 |
 | 自定义提示词 | 双模式：表达优化 + 任务优化（2026-12-06 接入）；两个系统提示词都在 `src/prompts/optimizer.ts`；App 从同一处读取 |
-| 品牌与方向 | 炼词；FOLK TABOO / 中式民俗禁忌（默认）与 UNCANNY / 诡异感两套可切换体系，共用语义 token；暗色默认 |
-| 交付 | 本地 `pnpm dev` 验收 + 静态构建；GitHub Pages 自动发布（`/lianci/`）；设计文档先行 |
+| 品牌与方向 | 小炉子；FOLK TABOO / 中式民俗禁忌（默认）与 UNCANNY / 诡异感两套可切换体系，共用语义 token；暗色默认 |
+| 交付 | 本地 `pnpm dev` 验收 + 静态构建；GitHub Pages 自动发布（`/tiny-prompt-stove/`）；设计文档先行 |
 
 ---
 
@@ -84,7 +84,7 @@ MVP 的成功标准：
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ A  炼词             提示词优化器   [DeepSeek-Flash · 已配置]   ⌗  ☼  中/EN  ⚙ │
+│ A  小炉子           提示词优化器   [DeepSeek-Flash · 已配置]   ⌗  ☼  中/EN  ⚙ │
 ├──────────────────────────────────────────────┬─────────────────┬─────────────┤
 │ B 原始提示词                      1,284 字   │ C 优化结果 [复制]│ D 历史记录 12│
 │ ┌──────────────────────────────────────────┐ │ ┌─────────────┐ │ ─────────── │
@@ -173,9 +173,9 @@ MVP 的成功标准：
 
 ---
 
-## 6. 视觉方向：校样台 / Proof
+## 6. 视觉方向：印刷校样（历史记录）
 
-**主张**：这是一张校样台，不是一面 AI 卡片墙。原稿与校样是同一件东西的两半，工具本身退到后面；唯一的表情是“校样标记 + 校样边距”，朱红只用来标记动作与当前版本。
+**主张**：早期方案以印刷校样为隐喻，不是一面 AI 卡片墙。原稿与校样是同一件东西的两半，工具本身退到后面；唯一的表情是“校样标记 + 校样边距”，朱红只用来标记动作与当前版本。
 
 - **世界**：印刷校样 / 编辑修订。只借四样东西——字体气质、色板、密度、一个签名动作；布局、导航、控件全部用标准 Web 形态。
 - **拒绝**：奶油底 + 高对比衬线标题 + 陶土红的通用编辑风；仿纸张纹理；卡片网格；渐变与玻璃；把“校样”做成复古道具。
@@ -262,7 +262,7 @@ hover、focus-visible、active、disabled、selected、loading、error、success
 ### 9.2 目录结构（计划）
 
 ```
-lianci/
+tiny-prompt-stove/
 ├─ PRODUCT.md
 ├─ docs/
 │  ├─ design.md
@@ -526,7 +526,7 @@ export class AppDatabase extends Dexie {
   settings!: Table<SettingRecord, string>;
 
   constructor() {
-    super('lianci');
+    super('tiny-prompt-stove');
     this.version(1).stores({
       history: 'id, createdAt',
       settings: 'key',
@@ -661,7 +661,7 @@ export class AppDatabase extends Dexie {
 - **正式自定义提示词**：收到后替换 `src/prompts/optimizer.ts`；当前无模型质量验收套件。
 - **API Key**：如需恢复模型质量验收，需要 API Key 与新的验收方案。
 - **主要使用者**：PRODUCT.md 中为推断，若不符请纠正。
-- **公网部署**：已通过 GitHub Pages 发布到 `https://tigereat.github.io/lianci/`，工作流见 `.github/workflows/deploy-pages.yml`；HTTPS 与零第三方脚本由站点保证，CSP 与隐私说明仍待补。
+- **公网部署**：已通过 GitHub Pages 发布到 `https://tigereat.github.io/tiny-prompt-stove/`，工作流见 `.github/workflows/deploy-pages.yml`；HTTPS 与零第三方脚本由站点保证，CSP 与隐私说明仍待补。
 - **样例数据**：线框图中的提示词与历史为合成示例，仅用于展示布局；实现时如有真实样例可替换。
 
 ---

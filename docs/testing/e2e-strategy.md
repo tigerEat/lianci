@@ -1,4 +1,4 @@
-# 炼词 — Playwright E2E 测试方案
+# 小炉子 — Playwright E2E 测试方案
 
 - 状态：已落地。Playwright 1.65、49 条用例、桌面 + 移动两个项目。
 - 用例代码：[tests/e2e](../../tests/e2e/README.md)

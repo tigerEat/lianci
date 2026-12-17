@@ -1,7 +1,7 @@
 export default {
   app: {
-    documentTitle: '炼词 — Prompt Optimizer',
-    brand: '炼词',
+    documentTitle: '小炉子 — Prompt Optimizer',
+    brand: '小炉子',
     descriptor: 'Prompt optimizer',
   },
   header: {

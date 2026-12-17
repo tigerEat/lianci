@@ -1,7 +1,7 @@
 export default {
   app: {
-    documentTitle: '炼词 — 提示词优化器',
-    brand: '炼词',
+    documentTitle: '小炉子 — 提示词优化器',
+    brand: '小炉子',
     descriptor: '提示词优化器',
   },
   header: {

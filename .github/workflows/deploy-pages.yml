@@ -38,7 +38,7 @@ jobs:
       - name: Build
         run: pnpm build
         env:
-          VITE_BASE_PATH: /lianci/
+          VITE_BASE_PATH: /tiny-prompt-stove/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

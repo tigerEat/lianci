@@ -133,9 +133,9 @@ onBeforeUnmount(() => {
   <div class="ds-page">
     <div class="atmos-overlay" aria-hidden="true"></div>
     <header class="ds-top">
-      <a class="ds-brand" href="./" aria-label="返回炼词">
+      <a class="ds-brand" href="./" aria-label="返回小炉子">
         <span class="ds-brand-mark"><BrandMark :size="17" dot /></span>
-        <span class="ds-wordmark">炼词</span>
+        <span class="ds-wordmark">小炉子</span>
       </a>
       <p class="ds-masthead">{{ info.name }} <span>设计系统</span></p>
       <div class="ds-actions">
@@ -166,7 +166,7 @@ onBeforeUnmount(() => {
           <a href="#components"><span>04</span>组件</a>
           <a href="#motion"><span>05</span>动效</a>
         </nav>
-        <p class="nav-foot">内部设计档案<br />仅用于炼词</p>
+        <p class="nav-foot">内部设计档案<br />仅用于小炉子</p>
       </aside>
 
       <main class="ds-main">
@@ -407,7 +407,7 @@ onBeforeUnmount(() => {
         </section>
 
         <footer class="ds-footer">
-          <span>{{ info.name }} · 炼词设计系统</span>
+          <span>{{ info.name }} · 小炉子设计系统</span>
           <span>{{ system === 'folk' ? '封存 / 阅读 / 操作，皆在同一本秘录里。' : '熟悉 / 偏差 / 可读，皆在同一间观测室里。' }}</span>
         </footer>
       </main>

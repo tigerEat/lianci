@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-14T13:30:00+08:00",
-  "title": "Design System: 炼词 / FOLK TABOO",
+  "title": "Design System: 小炉子 / FOLK TABOO",
   "extensions": {
     "colorMeta": {
       "ink-night": {
@@ -227,7 +227,7 @@
   ],
   "narrative": {
     "northStar": "The Sealed Folk-Taboo Ledger",
-    "overview": "炼词 is a local-first prompt refiner presented as a sealed folk-taboo ledger. Dark ink and aged wood carry the workspace; old paper and bone white carry information; one cinnabar seal marks the few actions and states that must be remembered. Songti appears only in display roles, while body copy, controls, and data stay sans and mono for modern working clarity. Materials are local, low-contrast, and always behind the information: paper grain, a dark wood top bar, an ink-wash vignette, and a stitched binding line.",
+  "overview": "小炉子 is a local-first prompt refiner presented as a sealed folk-taboo ledger. Dark ink and aged wood carry the workspace; old paper and bone white carry information; one cinnabar seal marks the few actions and states that must be remembered. Songti appears only in display roles, while body copy, controls, and data stay sans and mono for modern working clarity. Materials are local, low-contrast, and always behind the information: paper grain, a dark wood top bar, an ink-wash vignette, and a stitched binding line.",
     "keyCharacteristics": [
       "Ink-black ground with four tonal layers instead of card shadows",
       "Cinnabar used for primary actions, current records, seals, and dangerous states only",

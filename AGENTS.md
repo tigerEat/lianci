@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**炼词** 是一个本地优先的提示词优化器：输入原始提示词，按「表达优化」或「任务优化」调用所选模型（DeepSeek-Flash、OpenAI、Anthropic、Qwen、Kimi 或离线 Mock）优化（SSE 流式），左右对照原稿与优化稿，结果可在 Markdown 预览与原文间切换，成功结果写入浏览器 IndexedDB。纯前端 Vue 3 + Vite + TypeScript，无后端、无账号，静态构建通过 GitHub Pages 发布。仓库没有单元测试或 lint；UI 由 Playwright E2E 与 GitHub Actions 守护；当前没有模型质量验收套件。范围锁定在单页优化闭环：历史搜索/导出/编辑/重跑在范围外。
+**小炉子** 是一个本地优先的提示词优化器：输入原始提示词，按「表达优化」或「任务优化」调用所选模型（DeepSeek-Flash、OpenAI、Anthropic、Qwen、Kimi 或离线 Mock）优化（SSE 流式），左右对照原稿与优化稿，结果可在 Markdown 预览与原文间切换，成功结果写入浏览器 IndexedDB。纯前端 Vue 3 + Vite + TypeScript，无后端、无账号，静态构建通过 GitHub Pages 发布。仓库没有单元测试或 lint；UI 由 Playwright E2E 与 GitHub Actions 守护；当前没有模型质量验收套件。范围锁定在单页优化闭环：历史搜索/导出/编辑/重跑在范围外。
 
 ## 命令
 

@@ -39,7 +39,7 @@ export class AppDatabase extends Dexie {
   settings!: Table<SettingRecord, string>;
 
   constructor() {
-    super('lianci');
+    super('tiny-prompt-stove');
     this.version(1).stores({
       history: 'id, createdAt',
       settings: 'key',
