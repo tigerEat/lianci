@@ -1,10 +1,7 @@
 import { AppError } from '../utils/errors';
-import {
-  PROMPT_VARIANTS,
-  buildOptimizerUserContent,
-  isPromptVariantReady,
-} from '../prompts/optimizer';
+import { PROMPT_VARIANTS, buildOptimizerUserContent } from '../prompts/optimizer';
 import { requestDeepSeek } from './deepseek-core';
+import { resolvePromptMode } from './prompt-request';
 import type { ModelProvider } from './types';
 
 export const deepseekProvider: ModelProvider = {
@@ -16,10 +13,7 @@ export const deepseekProvider: ModelProvider = {
     const apiKey = input.apiKey?.trim();
     if (!apiKey) throw new AppError('auth');
 
-    const mode = input.mode ?? 'expression';
-    if (!isPromptVariantReady(mode)) {
-      throw new AppError('request', `Prompt mode "${mode}" is not configured.`);
-    }
+    const mode = resolvePromptMode(input);
 
     const result = await requestDeepSeek({
       apiKey,

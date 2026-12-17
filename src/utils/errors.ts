@@ -44,14 +44,3 @@ export function mapHttpStatus(status: number): AppErrorCode {
       return 'server';
   }
 }
-
-export function isAbortError(error: unknown): boolean {
-  return error instanceof Error && error.name === 'AbortError';
-}
-
-export function toAppError(error: unknown): AppError {
-  if (error instanceof AppError) return error;
-  if (isAbortError(error)) return new AppError('timeout');
-  if (error instanceof Error && error.message) return new AppError('unknown', error.message);
-  return new AppError('unknown');
-}

@@ -354,9 +354,9 @@ export interface ModelProvider {
 }
 ```
 
-注册表 `providers/registry.ts` 暴露 `listProviders()` 与 `getProvider(id)`；设置界面从 registry 枚举提供方，不硬编码模型列表。每个提供方由 `provider.ts`（组装提示词）与 `*-core.ts` 组成；OpenAI-compatible 提供方（OpenAI / Qwen / Kimi）共用 `chat-completions-core.ts` 发起 `fetch` 与读取 SSE，各自的 `*-core.ts` 只固定端点与专有请求字段；新增带 Key 的提供方还要在 `repository.ts` 增加其 `apiKey:...` / `model:...` 设置键映射。`sse.ts` 统一读取 `text/event-stream` 的 `data:` 行。
+注册表 `providers/registry.ts` 暴露 `listProviders()` 与 `getProvider(id)`；设置界面从 registry 枚举提供方，不硬编码模型列表。每个提供方由 `provider.ts`（组装提示词）与 `*-core.ts` 组成；OpenAI-compatible 提供方（DeepSeek / OpenAI / Qwen / Kimi）共用 `chat-completions-core.ts` 发起 `fetch` 与读取 SSE，各自的 `*-core.ts` 只固定端点与专有请求字段；新增带 Key 的提供方还要在 `repository.ts` 增加其 `apiKey:...` / `model:...` 设置键映射。`sse.ts` 统一读取 `text/event-stream` 的 `data:` 行。
 
-`onDelta` 是可选回调：DeepSeek 解析 `reasoning_content` / `content`，OpenAI / Qwen / Kimi 解析 `content`（兼容 `reasoning_content`），Anthropic 解析 `thinking_delta` / `text_delta`，Mock 按固定节奏回放；组件只消费 `liveReasoning` / `liveText`，不接触传输格式。
+`onDelta` 是可选回调：OpenAI-compatible 提供方（DeepSeek / OpenAI / Qwen / Kimi）共用解析 `content` 与 `reasoning_content`（兼容 `reasoning`），Anthropic 解析 `thinking_delta` / `text_delta`，Mock 按固定节奏回放；组件只消费 `liveReasoning` / `liveText`，不接触传输格式。
 
 ### 9.5 请求与响应
 
@@ -602,7 +602,7 @@ export class AppDatabase extends Dexie {
 | 空输入 | 先写一段提示词 | Write a prompt first | 按钮禁用 |
 | 无 Key | 先配置 API Key | Set an API key first | “去设置” |
 | 401 | API Key 无效，请检查后再试 | Invalid API key. Check it and try again. | 去设置 / 重试 |
-| 402 | 账户余额不足 | Insufficient balance | 重试 |
+| 402 | 账户余额不足 | Insufficient balance | 重试 / 去设置 |
 | 429 | 请求过于频繁，请稍后再试 | Too many requests. Try again shortly. | 重试 |
 | 400/422 | 请求参数有误 | The request was rejected | 详情 |
 | 500/503/504 | 服务暂时不可用，请稍后重试 | The service is unavailable. Try again later. | 重试 |

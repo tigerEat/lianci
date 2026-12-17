@@ -47,7 +47,7 @@ test.describe('[FLOW] 关键业务流程', { tag: ['@business', '@p0'] }, () => 
 
     await expect(app.reasoning).toBeVisible();
     await expect(app.reasoningText).toBeHidden();
-    await app.reasoning.locator('summary').click();
+    await app.reasoningToggle.click();
     await expect(app.reasoningText).toBeVisible();
     await expect(app.reasoningText).toHaveText(DEEPSEEK.reasoning);
 
@@ -67,9 +67,9 @@ test.describe('[FLOW] 关键业务流程', { tag: ['@business', '@p0'] }, () => 
     await app.expectError();
     await expect(app.errorMessage).toHaveText(UI.zh.errorServer);
     await expect(app.errorDetails).toBeVisible();
-    await app.errorDetails.locator('summary').click();
-    await expect(app.errorDetails.locator('pre')).toContainText('HTTP 500');
-    await expect(app.errorDetails.locator('pre')).toContainText(DEEPSEEK.errorMessage);
+    await app.errorDetailsToggle.click();
+    await expect(app.errorDetailsText).toContainText('HTTP 500');
+    await expect(app.errorDetailsText).toContainText(DEEPSEEK.errorMessage);
     await expect(app.retryButton).toBeEnabled();
     await app.historyRail.expectCount(0);
 

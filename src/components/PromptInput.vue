@@ -111,6 +111,9 @@ function onKeydown(event: KeyboardEvent): void {
               {{ t('input.openSettings') }}
             </button>
           </template>
+          <span v-else-if="!modelValue.trim() && !optimizing" class="hint" data-testid="empty-hint">
+            {{ t('input.emptyHint') }}
+          </span>
           <span v-else-if="canOptimize && !optimizing" class="shortcut">{{ t('input.shortcut') }}</span>
           <button
             type="button"

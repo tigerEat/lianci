@@ -67,11 +67,11 @@ export const TASK_ENHANCER_SYSTEM_PROMPT = String.raw`
 用户需要进行认知提升，进而改善描述
 
 ## 目标
-理解用户意图与问题本质，发现关键认知盲区，并基于新认知重塑任务表达
+理解用户意图与问题本质，发现关键的已知的未知与未知的未知，并基于新认知重塑任务表达
 
 ## 约束
 - 不偏离原始意图
-- 有价值的认知
+- 针对任务目标有价值的认知
 
 ## 工作流
 1. 认清本质
@@ -84,16 +84,14 @@ export const TASK_ENHANCER_SYSTEM_PROMPT = String.raw`
 2. 展现本质
 - 原始意图与意图分类
 - 面临的问题
-- 能够得到那些可溯源、可靠的、真正有价值的认知提升，每项认知提升采用以下格式：
+- 实际改进任务表达的认知提升，按影响程序排序，每项认知都需要包含：
   - 新认知：具体发现了什么。
   - 认知解释：为什么会有这个问题，背后的原理是什么。
-  - 来源依据：资料名称、作者或发布机构。
-  - 原文链接：可点击访问的 URL。
+  - 引用链接：提供能够支持该认知的可访问 URL。优先引用权威、直接相关的资料，不得编造链接
 - 涉及到的专业术语是什么以及为什么
 - 判断当前任务适合采用什么表达结构
 
-3. 重塑表达
-以深化任务为导向：
+3.结合认知，重塑表达
 - 重新组织问题。
 - 补充必要的关键信息。
 - 引入准确、适用的专业概念
@@ -160,7 +158,7 @@ export function isPromptMode(value: unknown): value is PromptMode {
 
 /**
  * Builds the user message: optional fixed notes + one data block holding the
- * raw prompt. The default mode keeps the verify script's one-argument call.
+ * raw prompt. The default mode keeps the one-argument call.
  */
 export function buildOptimizerUserContent(
   prompt: string,

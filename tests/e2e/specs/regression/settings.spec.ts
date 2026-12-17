@@ -14,7 +14,7 @@ test.describe('[REG] 设置与全局外观', { tag: ['@regression', '@p1'] }, ()
     settings = await app.openSettings();
     const modelSelect = settings.root.getByTestId('settings-model-select');
     await expect(modelSelect).toHaveValue('deepseek-flash');
-    await expect(modelSelect.locator('option[value="mock"]')).toHaveCount(1);
+    await expect(settings.modelOption('mock')).toHaveCount(1);
     await expect(settings.root.getByTestId('settings-thinking')).not.toBeChecked();
     await settings.cancel();
   });
@@ -36,28 +36,28 @@ test.describe('[REG] 设置与全局外观', { tag: ['@regression', '@p1'] }, ()
 
   test('[REG-22] 主题切换、跟随系统与刷新保持', async ({ app, page }) => {
     await app.goto();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(app.documentRoot).toHaveAttribute('data-theme', 'dark');
 
     await app.themeToggle.click(); // dark -> system
     expect(await page.evaluate(() => localStorage.getItem('proof.theme'))).toBe('system');
     await page.emulateMedia({ colorScheme: 'light' });
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(app.documentRoot).toHaveAttribute('data-theme', 'light');
 
     await app.themeToggle.click(); // system -> light
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(app.documentRoot).toHaveAttribute('data-theme', 'light');
     expect(await page.evaluate(() => localStorage.getItem('proof.theme'))).toBe('light');
 
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(app.documentRoot).toHaveAttribute('data-theme', 'light');
   });
 
   test('[REG-23] 英文界面与历史数量单复数，刷新后保持', async ({ app, page }) => {
     await app.goto();
     await app.localeToggle.click();
     await expect(page).toHaveTitle(UI.en.documentTitle);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByLabel(UI.en.inputTitle)).toBeVisible();
+    await expect(app.documentRoot).toHaveAttribute('lang', 'en');
+    await expect(app.promptInput).toHaveAccessibleName(UI.en.inputTitle);
 
     await seedAppState(app.page, { history: [HISTORY_SEED.expression, HISTORY_SEED.task] });
     await app.historyRail.expectCount(2);
@@ -73,30 +73,30 @@ test.describe('[REG] 设置与全局外观', { tag: ['@regression', '@p1'] }, ()
 
     await page.reload();
     await expect(page).toHaveTitle(UI.en.documentTitle);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(app.documentRoot).toHaveAttribute('lang', 'en');
   });
 });
 
 test('[REG-24] 设计系统切换、与明暗主题独立、刷新后保持', { tag: ['@regression', '@p1'] }, async ({ app, page }) => {
   await app.goto();
-  await expect(page.locator('html')).toHaveAttribute('data-system', 'folk');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(app.documentRoot).toHaveAttribute('data-system', 'folk');
+  await expect(app.documentRoot).toHaveAttribute('data-theme', 'dark');
 
   await app.systemToggle.click();
-  await expect(page.locator('html')).toHaveAttribute('data-system', 'uncanny');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(app.documentRoot).toHaveAttribute('data-system', 'uncanny');
+  await expect(app.documentRoot).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => localStorage.getItem('proof.system'))).toBe('uncanny');
 
   // Switching the mode must not reset the design system.
   await app.themeToggle.click();
-  await expect(page.locator('html')).toHaveAttribute('data-system', 'uncanny');
+  await expect(app.documentRoot).toHaveAttribute('data-system', 'uncanny');
   expect(await page.evaluate(() => localStorage.getItem('proof.theme'))).toBe('system');
   await app.themeToggle.click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(app.documentRoot).toHaveAttribute('data-theme', 'light');
 
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-system', 'uncanny');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(app.documentRoot).toHaveAttribute('data-system', 'uncanny');
+  await expect(app.documentRoot).toHaveAttribute('data-theme', 'light');
 
   const settings = await app.openSettings();
   await expect(settings.root.getByTestId('settings-system')).toHaveCount(0);

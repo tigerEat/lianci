@@ -1,4 +1,5 @@
 import { AppError, mapHttpStatus } from '../utils/errors';
+import type { ModelRequest, ProviderResult } from './prompt-request';
 import { readSseData } from './sse';
 import type { StreamDelta } from './types';
 
@@ -7,24 +8,8 @@ const API_VERSION = '2023-06-01';
 const MAX_TOKENS = 8192;
 const THINKING_BUDGET = 4096;
 
-export interface AnthropicRequest {
-  apiKey: string;
-  model: string;
-  systemPrompt: string;
-  /** Full user-turn content, assembled by the prompt layer. */
-  userContent: string;
-  thinking: boolean;
-  signal: AbortSignal;
-  onDelta?: (delta: StreamDelta) => void;
-}
-
-export interface AnthropicResult {
-  text: string;
-  reasoning?: string;
-  truncated: boolean;
-  finishReason?: string;
-  usage?: unknown;
-}
+export type AnthropicRequest = ModelRequest;
+export type AnthropicResult = ProviderResult;
 
 interface AnthropicContentBlock {
   type?: string;
@@ -35,7 +20,6 @@ interface AnthropicContentBlock {
 interface AnthropicMessageResponse {
   content?: AnthropicContentBlock[];
   stop_reason?: string | null;
-  usage?: unknown;
   error?: { message?: string };
 }
 
@@ -55,7 +39,6 @@ interface StreamAccumulator {
   text: string;
   reasoning: string;
   finishReason?: string;
-  usage?: unknown;
 }
 
 async function readEventStream(
@@ -153,7 +136,6 @@ export async function requestAnthropic(request: AnthropicRequest): Promise<Anthr
   let content = '';
   let reasoning: string | undefined;
   let finishReason: string | undefined;
-  let usage: unknown;
 
   const contentType = response.headers.get('content-type') ?? '';
   if (contentType.toLowerCase().includes('text/event-stream')) {
@@ -161,7 +143,6 @@ export async function requestAnthropic(request: AnthropicRequest): Promise<Anthr
     content = streamed.text.trim();
     reasoning = streamed.reasoning.trim() || undefined;
     finishReason = streamed.finishReason;
-    usage = streamed.usage;
   } else {
     // Defensive fallback: a proxy may answer with a plain JSON payload.
     let payload: AnthropicMessageResponse;
@@ -183,7 +164,6 @@ export async function requestAnthropic(request: AnthropicRequest): Promise<Anthr
         .join('')
         .trim() || undefined;
     finishReason = payload.stop_reason ?? undefined;
-    usage = payload.usage;
   }
 
   if (!content) {
@@ -195,7 +175,5 @@ export async function requestAnthropic(request: AnthropicRequest): Promise<Anthr
     text: content,
     reasoning,
     truncated: finishReason === 'max_tokens',
-    finishReason,
-    usage,
   };
 }

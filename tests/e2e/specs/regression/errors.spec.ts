@@ -116,8 +116,8 @@ test.describe('[REG] 深链错误映射与不写历史', { tag: ['@regression', 
       }
 
       if (errorCase.details) {
-        await app.errorDetails.locator('summary').click();
-        await expect(app.errorDetails.locator('pre')).toContainText(errorCase.details);
+        await app.errorDetailsToggle.click();
+        await expect(app.errorDetailsText).toContainText(errorCase.details);
       }
     });
   }

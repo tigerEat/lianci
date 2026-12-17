@@ -41,6 +41,8 @@ const themeLabel = computed(() => `${t('header.theme')} · ${t('header.themeMode
 const systemLabel = computed(
   () => `${t('header.system')} · ${t('header.systemMode.' + system.value)}`,
 );
+
+const systemButtonLabel = computed(() => t('header.systemMode.' + system.value));
 </script>
 
 <template>
@@ -76,7 +78,7 @@ const systemLabel = computed(
         :title="systemLabel"
         @click="toggleSystem"
       >
-        {{ system === 'folk' ? 'FOLK' : 'UNCANNY' }}
+        {{ systemButtonLabel }}
       </button>
 
       <button

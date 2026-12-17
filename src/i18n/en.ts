@@ -33,6 +33,7 @@ export default {
     optimize: 'Optimize',
     optimizing: 'Optimizing…',
     keyHint: 'Set an API key first',
+    emptyHint: 'Write a prompt first',
     openSettings: 'Open settings',
     shortcut: '⌘/Ctrl + Enter',
     examplePrompt:

@@ -40,8 +40,10 @@ test.describe('[REG] 输入区行为', { tag: ['@regression', '@p1'] }, () => {
   test('[REG-03] Ctrl+Enter 触发优化', async ({ app }) => {
     await seedAppState(app.page, { settings: { modelId: 'mock' } });
     await app.expectStatus(UI.zh.statusMock);
+    await expect(app.emptyHint).toHaveText(UI.zh.emptyHint);
 
     await app.setPrompt(PROMPTS.expression);
+    await expect(app.emptyHint).toHaveCount(0);
     await app.promptInput.press('Control+Enter');
     await app.expectSuccess();
     await expect(app.resultText).toContainText(PROMPTS.expression);

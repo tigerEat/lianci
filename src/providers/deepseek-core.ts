@@ -1,178 +1,25 @@
-import { AppError, mapHttpStatus } from '../utils/errors';
-import { readSseData } from './sse';
-import type { StreamDelta } from './types';
+import {
+  requestChatCompletions,
+  type ChatCompletionsResult,
+} from './chat-completions-core';
+import type { ProviderRequest } from './prompt-request';
 
 const ENDPOINT = 'https://api.deepseek.com/chat/completions';
 const MODEL = 'deepseek-flash';
 
-export interface DeepSeekRequest {
-  apiKey: string;
-  systemPrompt: string;
-  /** Full user-turn content, assembled by the prompt layer (notes + data block). */
-  userContent: string;
+export interface DeepSeekRequest extends ProviderRequest {
   thinking: boolean;
-  signal: AbortSignal;
-  /** Receives reasoning and answer chunks while the SSE response streams in. */
-  onDelta?: (delta: StreamDelta) => void;
 }
 
-export interface DeepSeekResult {
-  text: string;
-  reasoning?: string;
-  truncated: boolean;
-  finishReason?: string;
-  usage?: unknown;
-}
+export type DeepSeekResult = ChatCompletionsResult;
 
-interface DeepSeekMessage {
-  content?: string | null;
-  reasoning_content?: string | null;
-}
-
-interface DeepSeekChoice {
-  message?: DeepSeekMessage;
-  finish_reason?: string;
-}
-
-interface DeepSeekResponse {
-  choices?: DeepSeekChoice[];
-  usage?: unknown;
-  error?: { message?: string };
-}
-
-/** One `data:` frame of the SSE stream; deltas replace the non-streaming message. */
-interface DeepSeekStreamChunk {
-  choices?: Array<{
-    delta?: DeepSeekMessage;
-    finish_reason?: string | null;
-  }>;
-  usage?: unknown;
-  error?: { message?: string };
-}
-
-interface StreamAccumulator {
-  text: string;
-  reasoning: string;
-  finishReason?: string;
-  usage?: unknown;
-}
-
-/** Reads DeepSeek SSE frames and forwards every reasoning or content delta. */
-async function readEventStream(
-  response: Response,
-  onDelta?: (delta: StreamDelta) => void,
-): Promise<StreamAccumulator> {
-  const state: StreamAccumulator = { text: '', reasoning: '' };
-  await readSseData(response, (data) => {
-    if (data === '[DONE]') {
-      return true;
-    }
-
-    let chunk: DeepSeekStreamChunk;
-    try {
-      chunk = JSON.parse(data) as DeepSeekStreamChunk;
-    } catch {
-      throw new AppError('server', 'The response stream contained invalid JSON.');
-    }
-
-    if (chunk.error?.message) throw new AppError('server', chunk.error.message);
-    if (chunk.usage) state.usage = chunk.usage;
-
-    const choice = chunk.choices?.[0];
-    if (!choice) return;
-
-    const delta = choice.delta;
-    if (delta?.reasoning_content) {
-      state.reasoning += delta.reasoning_content;
-      onDelta?.({ reasoning: delta.reasoning_content });
-    }
-    if (delta?.content) {
-      state.text += delta.content;
-      onDelta?.({ text: delta.content });
-    }
-    if (choice.finish_reason) state.finishReason = choice.finish_reason;
-  });
-
-  return state;
-}
-
+/** DeepSeek shares the OpenAI-compatible wire format with a fixed model. */
 export async function requestDeepSeek(request: DeepSeekRequest): Promise<DeepSeekResult> {
-  const messages: Array<{ role: string; content: string }> = [
-    { role: 'system', content: request.systemPrompt },
-    { role: 'user', content: request.userContent },
-  ];
-
-  const body = {
+  const { thinking, ...rest } = request;
+  return requestChatCompletions({
+    ...rest,
+    endpoint: ENDPOINT,
     model: MODEL,
-    messages,
-    thinking: { type: request.thinking ? 'enabled' : 'disabled' },
-    stream: true,
-  };
-
-  let response: Response;
-  try {
-    response = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${request.apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-      signal: request.signal,
-    });
-  } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') throw error;
-    throw new AppError('network', error instanceof Error ? error.message : '');
-  }
-
-  if (!response.ok) {
-    let detail = `HTTP ${response.status}`;
-    try {
-      const payload = (await response.json()) as DeepSeekResponse;
-      if (payload?.error?.message) detail = payload.error.message;
-    } catch {
-      /* keep the status fallback */
-    }
-    throw new AppError(mapHttpStatus(response.status), detail, response.status);
-  }
-
-  let content = '';
-  let reasoning: string | undefined;
-  let finishReason: string | undefined;
-  let usage: unknown;
-
-  const contentType = response.headers.get('content-type') ?? '';
-  if (contentType.toLowerCase().includes('text/event-stream')) {
-    const streamed = await readEventStream(response, request.onDelta);
-    content = streamed.text.trim();
-    reasoning = streamed.reasoning.trim() || undefined;
-    finishReason = streamed.finishReason;
-    usage = streamed.usage;
-  } else {
-    // Defensive fallback: a proxy may answer with a plain JSON payload.
-    let payload: DeepSeekResponse;
-    try {
-      payload = (await response.json()) as DeepSeekResponse;
-    } catch {
-      throw new AppError('server', 'The response was not valid JSON.');
-    }
-    const choice = payload.choices?.[0];
-    content = choice?.message?.content?.trim() ?? '';
-    reasoning = choice?.message?.reasoning_content?.trim() || undefined;
-    finishReason = choice?.finish_reason;
-    usage = payload.usage;
-  }
-
-  if (!content) {
-    if (finishReason === 'content_filter') throw new AppError('filtered');
-    throw new AppError('empty');
-  }
-
-  return {
-    text: content,
-    reasoning,
-    truncated: finishReason === 'length',
-    finishReason,
-    usage,
-  };
+    extraBody: { thinking: { type: thinking ? 'enabled' : 'disabled' } },
+  });
 }

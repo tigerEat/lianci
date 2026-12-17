@@ -38,6 +38,10 @@ export class SettingsDialog {
     await this.root.getByTestId('settings-model-select').selectOption(model);
   }
 
+  modelOption(model: SettingsModel): Locator {
+    return this.root.getByTestId(`settings-model-option-${model}`);
+  }
+
   async fillModelName(model: string): Promise<void> {
     await this.root.getByTestId('settings-model-name').fill(model);
   }

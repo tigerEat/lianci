@@ -89,6 +89,7 @@ export const UI = {
     statusReady: '已配置',
     statusMock: '离线 Mock',
     keyHint: '先配置 API Key',
+    emptyHint: '先写一段提示词',
     resultEmptyTitle: '左侧写，右侧炼。',
     noHistory: '还没有历史记录',
     saved: '已保存到历史',

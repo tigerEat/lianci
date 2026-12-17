@@ -282,7 +282,7 @@ async function onCopy(): Promise<void> {
           </p>
 
           <details v-if="result.reasoning" class="reasoning" data-testid="reasoning">
-            <summary>
+            <summary data-testid="reasoning-toggle">
               <span>{{ t('result.reasoning') }}</span>
               <Icon name="chevron" :size="15" />
             </summary>
@@ -298,8 +298,8 @@ async function onCopy(): Promise<void> {
           <p class="error-message" data-testid="error-message">{{ errorMessage }}</p>
 
           <details v-if="errorDetails" class="error-details" data-testid="error-details">
-            <summary>{{ t('result.details') }}</summary>
-            <pre>{{ errorDetails }}</pre>
+            <summary data-testid="error-details-toggle">{{ t('result.details') }}</summary>
+            <pre data-testid="error-details-text">{{ errorDetails }}</pre>
           </details>
 
           <div class="error-actions">

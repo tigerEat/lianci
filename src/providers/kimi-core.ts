@@ -2,20 +2,11 @@ import {
   requestChatCompletions,
   type ChatCompletionsResult,
 } from './chat-completions-core';
-import type { StreamDelta } from './types';
+import type { ModelRequest } from './prompt-request';
 
 const ENDPOINT = 'https://api.moonshot.cn/v1/chat/completions';
 
-export interface KimiRequest {
-  apiKey: string;
-  model: string;
-  systemPrompt: string;
-  /** Full user-turn content, assembled by the prompt layer. */
-  userContent: string;
-  thinking: boolean;
-  signal: AbortSignal;
-  onDelta?: (delta: StreamDelta) => void;
-}
+export type KimiRequest = ModelRequest;
 
 export type KimiResult = ChatCompletionsResult;
 

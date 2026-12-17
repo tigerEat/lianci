@@ -9,6 +9,7 @@ import { SettingsDialog } from './settings.dialog';
 export class AppPage {
   readonly page: Page;
 
+  readonly documentRoot: Locator;
   readonly shell: Locator;
   readonly workspace: Locator;
   readonly storageBanner: Locator;
@@ -29,6 +30,7 @@ export class AppPage {
   readonly inputReset: Locator;
   readonly optimizeButton: Locator;
   readonly keyHint: Locator;
+  readonly emptyHint: Locator;
 
   readonly resultPane: Locator;
   readonly resultEmpty: Locator;
@@ -59,9 +61,12 @@ export class AppPage {
   readonly saveStatus: Locator;
   readonly truncatedWarning: Locator;
   readonly reasoning: Locator;
+  readonly reasoningToggle: Locator;
   readonly reasoningText: Locator;
   readonly errorMessage: Locator;
   readonly errorDetails: Locator;
+  readonly errorDetailsToggle: Locator;
+  readonly errorDetailsText: Locator;
   readonly retryButton: Locator;
   readonly cancelButton: Locator;
   readonly resultOpenSettings: Locator;
@@ -77,6 +82,7 @@ export class AppPage {
 
   constructor(page: Page) {
     this.page = page;
+    this.documentRoot = page.locator('html');
     this.shell = page.getByTestId('app-shell');
     this.workspace = page.getByTestId('workspace');
     this.storageBanner = page.getByTestId('storage-banner');
@@ -97,6 +103,7 @@ export class AppPage {
     this.inputReset = page.getByTestId('input-reset');
     this.optimizeButton = page.getByTestId('optimize-button');
     this.keyHint = page.getByTestId('key-hint');
+    this.emptyHint = page.getByTestId('empty-hint');
 
     this.resultPane = page.getByTestId('result-pane');
     this.resultEmpty = page.getByTestId('result-empty');
@@ -127,9 +134,12 @@ export class AppPage {
     this.saveStatus = page.getByTestId('save-status');
     this.truncatedWarning = page.getByTestId('truncated-warning');
     this.reasoning = page.getByTestId('reasoning');
+    this.reasoningToggle = page.getByTestId('reasoning-toggle');
     this.reasoningText = page.getByTestId('reasoning-text');
     this.errorMessage = page.getByTestId('error-message');
     this.errorDetails = page.getByTestId('error-details');
+    this.errorDetailsToggle = page.getByTestId('error-details-toggle');
+    this.errorDetailsText = page.getByTestId('error-details-text');
     this.retryButton = page.getByTestId('retry-button');
     this.cancelButton = page.getByTestId('cancel-button');
     this.resultOpenSettings = page.getByTestId('result-open-settings');

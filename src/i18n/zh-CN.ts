@@ -33,6 +33,7 @@ export default {
     optimize: '优化',
     optimizing: '优化中…',
     keyHint: '先配置 API Key',
+    emptyHint: '先写一段提示词',
     openSettings: '去设置',
     shortcut: '⌘/Ctrl + Enter',
     examplePrompt:

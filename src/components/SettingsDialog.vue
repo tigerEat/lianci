@@ -40,8 +40,7 @@ const draft = reactive<{
   model: modelFor(state.modelId),
   thinking: state.thinking,
   key: apiKeyFor(state.modelId),
-  remember:
-    hasStoredKeyFor(state.modelId) && apiKeyFor(state.modelId).trim().length > 0,
+  remember: true,
 });
 
 const providers = listProviders();
@@ -106,7 +105,7 @@ function chooseModel(modelId: ProviderId): void {
   draft.modelId = modelId;
   draft.key = apiKeyFor(modelId);
   draft.model = modelFor(modelId);
-  draft.remember = hasStoredKeyFor(modelId) && draft.key.trim().length > 0;
+  draft.remember = true;
 }
 
 function onModelSelect(event: Event): void {
@@ -153,6 +152,7 @@ function chooseLocale(next: Locale): void {
               v-for="provider in providers"
               :key="provider.id"
               :value="provider.id"
+              :data-testid="'settings-model-option-' + provider.id"
             >
               {{ t(provider.labelKey) }}
             </option>

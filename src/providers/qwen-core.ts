@@ -2,22 +2,13 @@ import {
   requestChatCompletions,
   type ChatCompletionsResult,
 } from './chat-completions-core';
-import type { StreamDelta } from './types';
+import type { ModelRequest } from './prompt-request';
 
 // Official OpenAI-compatible endpoint; it supports browser CORS preflight.
 const ENDPOINT =
   'https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1/chat/completions';
 
-export interface QwenRequest {
-  apiKey: string;
-  model: string;
-  systemPrompt: string;
-  /** Full user-turn content, assembled by the prompt layer. */
-  userContent: string;
-  thinking: boolean;
-  signal: AbortSignal;
-  onDelta?: (delta: StreamDelta) => void;
-}
+export type QwenRequest = ModelRequest;
 
 export type QwenResult = ChatCompletionsResult;
 

@@ -56,7 +56,7 @@
 | --- | --- | --- | --- | --- |
 | REG-01 | P1 | `regression/input.spec.ts` | 空/空白输入 | 优化按钮禁用；空白计 3 字；Ctrl+Enter 不产生结果 |
 | REG-02 | P1 | `regression/input.spec.ts` | 示例/清空/计数 | 示例填充与计数、清空复位、Emoji 按 1 个码点计数 |
-| REG-03 | P1 | `regression/input.spec.ts` | 快捷键 | Ctrl+Enter 触发优化并写历史 |
+| REG-03 | P1 | `regression/input.spec.ts` | 快捷键 | 空输入显示提示；Ctrl+Enter 触发优化并写历史 |
 | REG-04 | P1 | `regression/input.spec.ts` | 输入变更 | 修改后 meta“输入已修改”、结果保留；再次优化使用新输入并新增历史 |
 
 ### 结果区（7）
@@ -71,7 +71,7 @@
 | REG-15 | P2 | `regression/result.spec.ts` | 五级围栏嵌套 | 五级围栏内的四级围栏及内部三级代码块整体作为 Markdown 源码展示 |
 | REG-16 | P2 | `regression/result.spec.ts` | 流式未闭合代码块 | 加载态流式返回未闭合围栏时实时预览仍保留代码块；响应以未闭合围栏结束时仍正常渲染正文与代码块，不丢失内容、不产生页面错误 |
 
-### 设置与外观（4）
+### 设置与外观（5）
 
 | ID | 优先级 | 文件 | 场景 | 关键断言 |
 | --- | --- | --- | --- | --- |

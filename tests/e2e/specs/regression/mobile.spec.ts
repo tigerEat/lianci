@@ -36,16 +36,16 @@ test.describe('[REG] 移动端布局与抽屉', { tag: ['@regression', '@p1'] },
 
     await expect(settings.root.getByTestId('settings-theme-light')).toBeVisible();
     await settings.root.getByTestId('settings-theme-light').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(app.documentRoot).toHaveAttribute('data-theme', 'light');
 
     await settings.root.getByTestId('settings-locale-en').click();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(app.documentRoot).toHaveAttribute('lang', 'en');
     await settings.cancel();
 
-    await expect(page.getByLabel(UI.en.inputTitle)).toBeVisible();
+    await expect(app.promptInput).toHaveAccessibleName(UI.en.inputTitle);
     await page.reload();
     await expect(page).toHaveTitle(UI.en.documentTitle);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(app.documentRoot).toHaveAttribute('data-theme', 'light');
   });
 
   test('[REG-52] 移动端历史回放关闭抽屉并回填工作区', async ({ app }) => {

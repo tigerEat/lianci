@@ -6,7 +6,7 @@ test.describe('[SMK] 冒烟测试', { tag: ['@smoke', '@p0'] }, () => {
     await app.goto();
 
     await expect(page).toHaveTitle(UI.zh.documentTitle);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(app.documentRoot).toHaveAttribute('data-theme', 'dark');
     await expect(app.statusPill).toContainText(UI.zh.statusNoKey);
     await expect(app.keyHint).toHaveText(UI.zh.keyHint);
 
@@ -47,17 +47,17 @@ test.describe('[SMK] 冒烟测试', { tag: ['@smoke', '@p0'] }, () => {
 
     await app.localeToggle.click();
     await expect(page).toHaveTitle(UI.en.documentTitle);
-    await expect(page.getByLabel(UI.en.inputTitle)).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(app.promptInput).toHaveAccessibleName(UI.en.inputTitle);
+    await expect(app.documentRoot).toHaveAttribute('lang', 'en');
 
     // dark -> system -> light
     await app.themeToggle.click();
     await app.themeToggle.click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(app.documentRoot).toHaveAttribute('data-theme', 'light');
 
     await page.reload();
     await expect(page).toHaveTitle(UI.en.documentTitle);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(app.documentRoot).toHaveAttribute('lang', 'en');
+    await expect(app.documentRoot).toHaveAttribute('data-theme', 'light');
   });
 });

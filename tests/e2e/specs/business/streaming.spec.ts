@@ -24,7 +24,7 @@ test.describe('[FLOW] 流式输出', { tag: ['@business', '@p1'] }, () => {
     await expect(app.streamText).toHaveCount(0);
     await expect(app.resultText).toContainText(PROMPTS.expression);
     await expect(app.reasoning).toBeVisible();
-    await app.reasoning.locator('summary').click();
+    await app.reasoningToggle.click();
     await expect(app.reasoningText).toContainText('真实调用会返回');
     await expect(app.saveStatus).toHaveAttribute('data-status', 'saved');
     await app.historyRail.expectCount(1);

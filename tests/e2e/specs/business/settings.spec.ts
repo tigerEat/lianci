@@ -13,6 +13,7 @@ test.describe('[FLOW] 设置与持久化', { tag: ['@business', '@p0'] }, () => 
 
     settings = await app.openSettings();
     await settings.chooseModel('deepseek-flash');
+    await expect(settings.root.getByTestId('settings-remember')).toBeChecked();
     await settings.saveButton.click();
     await settings.expectError(UI.zh.settingsKeyRequired);
     await expect(settings.root).toBeVisible();
