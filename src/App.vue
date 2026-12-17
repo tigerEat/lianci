@@ -12,7 +12,7 @@ import { useOptimizer } from './composables/useOptimizer';
 import { usePaneResize } from './composables/usePaneResize';
 import { useSettings } from './composables/useSettings';
 import type { HistoryEntry } from './db/database';
-import { isPromptVariantReady, type PromptMode } from './prompts/optimizer';
+import { PROMPT_VARIANTS, isPromptVariantReady, type PromptMode } from './prompts/optimizer';
 import { getProvider } from './providers/registry';
 import type { ProviderId } from './providers/types';
 
@@ -63,6 +63,7 @@ const resultAt = ref<number | null>(null);
 const resultModelId = ref<ProviderId>('deepseek-flash');
 const resultModelName = ref('');
 const resultMode = ref<PromptMode>('expression');
+const resultPromptVersion = ref<string | undefined>(undefined);
 const saveStatus = ref<'none' | 'saved' | 'failed' | 'fromHistory'>('none');
 
 const taskAvailable = computed(() => isPromptVariantReady('task'));
@@ -142,6 +143,7 @@ async function optimize(): Promise<void> {
   const modelId = settings.modelId;
   const modelName = modelFor(modelId);
   const mode = settings.mode;
+  const promptVersion = PROMPT_VARIANTS[mode];
   const provider = getProvider(modelId);
   const response = await run({
     provider,
@@ -161,6 +163,8 @@ async function optimize(): Promise<void> {
     modelId,
     model: modelName || undefined,
     mode,
+    promptId: promptVersion.promptId,
+    promptVersion: promptVersion.version,
     original: prompt,
     optimized: response.text,
     reasoning: response.reasoning,
@@ -171,6 +175,7 @@ async function optimize(): Promise<void> {
   resultModelId.value = modelId;
   resultModelName.value = modelName;
   resultMode.value = mode;
+  resultPromptVersion.value = promptVersion.version;
   saveStatus.value = saved ? 'saved' : 'failed';
   activeHistoryId.value = saved ? entry.id : null;
 }
@@ -203,6 +208,7 @@ function clearWorkspace(): void {
   activeHistoryId.value = null;
   resultAt.value = null;
   resultMode.value = settings.mode;
+  resultPromptVersion.value = undefined;
   saveStatus.value = 'none';
 }
 
@@ -213,6 +219,7 @@ function loadFromHistory(entry: HistoryEntry): void {
   resultModelId.value = entry.modelId;
   resultModelName.value = entry.model ?? '';
   resultMode.value = entry.mode ?? 'expression';
+  resultPromptVersion.value = entry.promptVersion;
   saveStatus.value = 'fromHistory';
   activeHistoryId.value = entry.id;
   closeHistory();
@@ -307,6 +314,7 @@ async function confirmClearHistory(): Promise<void> {
           :result-model-id="resultModelId"
           :result-model-name="resultModelName"
           :result-mode="resultMode"
+          :result-prompt-version="resultPromptVersion"
           :result-at="resultAt"
           :save-status="saveStatus"
           :stream-reasoning="liveReasoning"

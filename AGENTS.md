@@ -21,17 +21,17 @@ Node 22.12+ / pnpm 10。改完至少让 `pnpm build` 通过；UI 或流程改动
 ## 接缝
 
 - **模型**：`src/providers/`。新模型实现 `ModelProvider` 并注册到 `registry.ts`；网络请求只发生在 `providers/` 内（OpenAI-compatible 提供方共用 `chat-completions-core.ts`，各提供方的 `*-core.ts` 固定端点与专有请求字段），组件和 composable 不直接 `fetch`。
-- **提示词**：`src/prompts/optimizer.ts`。App 从这组常量读取，prompt 文本只此一处。
+- **提示词**：`src/prompts/optimizer.ts`。`PROMPT_VERSIONS` 冻结每个提示词版本，`ACTIVE_PROMPT_REFS` 指向当前版本，App 只通过 `PROMPT_VARIANTS` 读取；prompt 文本只此一处。升版本必须新增版本条目并切换指针，不改旧版本正文与元数据。
 - **存储**：`src/db/`。Dexie schema 与升级只在 `database.ts` 改，历史和设置的读写走 `repository.ts`，组件不直接开表。
 - **界面**：`src/components/` + `src/composables/`；样式 token 在 `src/styles/tokens.css`。
 
 ## 规则
 
-1. **原文逐字保留。** `TASK_ENHANCER_SYSTEM_PROMPT` 是供方给的成品，空行、标点、措辞都不动。两个提示词版本都没有验收套件与质量证据，不得声称通过或引用不存在的分数。
+1. **原文逐字保留。** `TASK_ENHANCER_SYSTEM_PROMPT` 是供方给的成品，空行、标点、措辞都不动；已注册的提示词版本都是冻结文本，正文里的“版本”行不属于应用版本号。两个提示词版本都没有验收套件与质量证据，不得声称通过或引用不存在的分数。
 2. **用户输入只进 `<task_data>`。** system prompt 和「重要说明」是 App 控制的静态文本，不拼接用户输入；信封统一由 `buildOptimizerUserContent()` 组装。
 3. **界面文案中英双语。** 每个 key 同时写进 `src/i18n/zh-CN.ts` 与 `en.ts`，组件里用 `t()`；语言切换器里的「中 / EN」「中文」是仅有的例外。
 4. **颜色只走 token。** SFC 里写 `var(--…)`，不写裸 hex；两套设计系统 FOLK TABOO（默认）与 UNCANNY 由根节点 `data-system` 切换，明暗由 `data-theme` 切换。组件只消费 semantic / atmosphere / signature / component 层，不直接读 `--folk-*` 或 `--uncanny-*` 原始值。`proof.system` 与 `proof.theme` 在 `index.html` 首屏脚本和 `useTheme.ts` 各读一份，改键或默认值要两边同步。
-5. **历史只存成功结果。** API Key 按 provider 分别保存，且只在「记住 Key」开启时明文存 IndexedDB。改 Dexie schema 必须新增 version 并写 `upgrade`，已发布的版本定义保持不动。
+5. **历史只存成功结果。** 新历史记录必须写入所用的 `promptId` 与 `promptVersion`；旧记录缺失版本时保持未记录，不得补写成当前版本号。API Key 按 provider 分别保存，且只在「记住 Key」开启时明文存 IndexedDB。改 Dexie schema 必须新增 version 并写 `upgrade`，已发布的版本定义保持不动。
 6. **外部请求只允许模型提供方端点**：`https://api.deepseek.com/chat/completions`、`https://api.openai.com/v1/chat/completions`、`https://api.anthropic.com/v1/messages`、`https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1/chat/completions`、`https://api.moonshot.cn/v1/chat/completions`。不加统计、CDN、第三方字体；API Key 不进代码、日志、文档、报告或提交。
 7. **依赖保持精简。** 不引入路由、状态库、UI 组件库；新增运行时依赖先问。
 8. **语言**：产品与测试文档用中文，代码注释用英文。

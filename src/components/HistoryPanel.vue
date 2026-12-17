@@ -49,6 +49,18 @@ function modelLabel(id: HistoryEntry['modelId'], model?: string): string {
   const base = t('models.' + id);
   return model ? `${base} · ${model}` : base;
 }
+
+function promptVersionShort(entry: HistoryEntry): string {
+  return entry.promptVersion
+    ? t('prompt.versionShort', { version: entry.promptVersion })
+    : t('prompt.versionUnknownShort');
+}
+
+function promptVersionTitle(entry: HistoryEntry): string {
+  return entry.promptVersion
+    ? t('prompt.version', { version: entry.promptVersion })
+    : t('prompt.versionUnknown');
+}
 </script>
 
 <template>
@@ -106,6 +118,13 @@ function modelLabel(id: HistoryEntry['modelId'], model?: string): string {
               >
                 {{ t('mode.short.' + (entry.mode ?? 'expression')) }}
               </span>
+              <span
+                class="prompt-version"
+                data-testid="history-prompt-version"
+                :data-prompt-version="entry.promptVersion ?? ''"
+                :title="promptVersionTitle(entry)"
+                :aria-label="promptVersionTitle(entry)"
+              >{{ promptVersionShort(entry) }}</span>
               <span v-if="entry.reasoning" class="reason-badge">{{ t('history.reasoningBadge') }}</span>
             </span>
             <span class="history-text">{{ entry.original }}</span>
@@ -298,6 +317,15 @@ function modelLabel(id: HistoryEntry['modelId'], model?: string): string {
   border-color: var(--badge-taboo-border);
   background: var(--badge-taboo-bg);
   color: var(--badge-taboo-text);
+}
+
+.prompt-version {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
 }
 
 .history-text {

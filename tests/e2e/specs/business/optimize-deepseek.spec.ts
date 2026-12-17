@@ -115,6 +115,7 @@ test.describe('[FLOW] 关键业务流程', { tag: ['@business', '@p0'] }, () => 
     await app.expectSuccess();
     await expect(app.resultModeChip).toHaveText('任务优化');
     await expect(app.resultText).toContainText('专业的内容顾问');
+    await expect(app.historyRail.promptVersion()).toHaveText('v1.0.0');
     await expect(app.historyRail.items.first()).toContainText('任务');
 
     await page.reload();

@@ -22,6 +22,8 @@ export interface SeedHistoryEntry {
   modelId: SeedModelId;
   model?: string;
   mode?: SeedPromptMode;
+  promptId?: SeedPromptMode;
+  promptVersion?: string;
   original: string;
   optimized: string;
   reasoning?: string;
@@ -32,21 +34,44 @@ export interface SeedAppStateOptions {
   history?: SeedHistoryEntry[];
   /** localStorage keys written before the reload, e.g. `proof.theme`. */
   localStorage?: Record<string, string>;
+  /**
+   * Seed the pre-v3 database (native version 20), then let the app run the
+   * Dexie v3 upgrade. Ordinary tests seed v3 directly (native version 30).
+   */
+  legacyV2?: boolean;
 }
+
+const LEGACY_SEED_PATH = '/__e2e_seed__';
 
 /**
  * Replaces the app's IndexedDB state and reloads the page.
  *
- * Dexie multiplies its declared schema version (2) by 10, so the native
- * IndexedDB version is 20. The native stores mirror `src/db/database.ts`
- * version 2. If the Dexie schema changes, update this helper (and the native
- * version) in the same PR.
+ * Dexie multiplies its declared schema version (3) by 10, so the native
+ * IndexedDB version is 30. The native stores mirror `src/db/database.ts`
+ * version 3. If the Dexie schema changes, update this helper (and the native
+ * version) in the same PR. `legacyV2` seeds native version 20 so tests can
+ * exercise the v3 upgrade path.
  */
 export async function seedAppState(page: Page, options: SeedAppStateOptions): Promise<void> {
-  await page.goto('/');
+  if (options.legacyV2) {
+    // Use a same-origin blank page so the app's Dexie connection cannot block
+    // creating the old database schema.
+    await page.route(`**${LEGACY_SEED_PATH}`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: '<!doctype html><html><body></body></html>',
+      }),
+    );
+    await page.goto(LEGACY_SEED_PATH);
+  } else {
+    await page.goto('/');
+  }
+
   await page.evaluate(async (seed) => {
+    const nativeVersion = seed.legacyV2 ? 20 : 30;
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('tiny-prompt-stove', 20);
+      const request = indexedDB.open('tiny-prompt-stove', nativeVersion);
       request.onupgradeneeded = () => {
         const db = request.result;
         if (!db.objectStoreNames.contains('history')) {
@@ -92,7 +117,12 @@ export async function seedAppState(page: Page, options: SeedAppStateOptions): Pr
     }
   }, options);
 
-  await page.reload();
+  if (options.legacyV2) {
+    await page.unroute(`**${LEGACY_SEED_PATH}`);
+    await page.goto('/');
+  } else {
+    await page.reload();
+  }
 }
 
 /** Reads history rows straight from IndexedDB for persistence assertions. */

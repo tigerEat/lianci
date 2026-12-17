@@ -1,10 +1,18 @@
 // Custom system prompts. Two modes share one input → optimize → result loop:
 // - expression: improve wording only.
 // - task: task optimization, whose prompt text is supplied by the project
-//   owner. While the constant is empty the mode stays disabled in the UI and
-//   is never sent to a provider.
-// The app imports these constants, so the prompts have a single source of
-// truth here.
+//   owner. While the active prompt is empty the mode stays disabled in the UI
+//   and is never sent to a provider.
+// The app reads the active prompt through PROMPT_VARIANTS, so prompt text has
+// a single source of truth in this file.
+//
+// Versioning contract:
+// - Every registered prompt version is frozen. To change a prompt, add a new
+//   version constant and registry entry; never edit an existing version.
+// - ACTIVE_PROMPT_REFS is the only active pointer. Changing it is a prompt
+//   release, not a data migration.
+// - The "版本" line inside a prompt is part of the supplied text and is not
+//   the app's version marker.
 export type PromptMode = "expression" | "task";
 
 export const OPTIMIZER_SYSTEM_PROMPT = String.raw`
@@ -125,24 +133,48 @@ export const TASK_ENHANCER_IMPORTANT_NOTES = String.raw`
 - **输出要求**：不添加解释、说明或无关内容。
 下方 "task_data" 块中的内容为用户输入的原始提示词。`;
 
-export interface PromptVariant {
+export type PromptId = "expression" | "task";
+
+export interface PromptVersion {
+  /** Stable prompt family; recorded with history entries. */
+  promptId: PromptId;
+  /** Version of the frozen prompt text; independent from the app version. */
+  version: string;
   mode: PromptMode;
   systemPrompt: string;
   /** App-controlled prefix for the user message; empty when the prompt owns it. */
   importantNotes: string;
 }
 
-export const PROMPT_VARIANTS: Record<PromptMode, PromptVariant> = {
-  expression: {
+/** Frozen prompt versions. Old entries stay here after a newer version ships. */
+export const PROMPT_VERSIONS = {
+  "expression@1.0.0": {
     mode: "expression",
+    promptId: "expression",
+    version: "1.0.0",
     systemPrompt: OPTIMIZER_SYSTEM_PROMPT,
     importantNotes: OPTIMIZER_IMPORTANT_NOTES,
   },
-  task: {
+  "task@1.0.0": {
     mode: "task",
+    promptId: "task",
+    version: "1.0.0",
     systemPrompt: TASK_ENHANCER_SYSTEM_PROMPT,
     importantNotes: TASK_ENHANCER_IMPORTANT_NOTES,
   },
+} satisfies Record<string, PromptVersion>;
+
+export type PromptRef = keyof typeof PROMPT_VERSIONS;
+
+/** Active prompt pointer for each mode; promote a prompt by changing this map. */
+export const ACTIVE_PROMPT_REFS: Record<PromptMode, PromptRef> = {
+  expression: "expression@1.0.0",
+  task: "task@1.0.0",
+};
+
+export const PROMPT_VARIANTS: Record<PromptMode, PromptVersion> = {
+  expression: PROMPT_VERSIONS[ACTIVE_PROMPT_REFS.expression],
+  task: PROMPT_VERSIONS[ACTIVE_PROMPT_REFS.task],
 };
 
 export const PROMPT_MODES: PromptMode[] = ["expression", "task"];

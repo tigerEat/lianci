@@ -17,6 +17,7 @@ test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => 
     await expect(app.promptInput).toHaveValue(PROMPTS.historyOriginal);
     await expect(app.resultText).toHaveText(PROMPTS.historyOptimized);
     await expect(app.resultMeta).toContainText(UI.zh.fromHistory);
+    await expect(app.resultMeta).toContainText(UI.zh.promptVersionUnknown);
     await expect(app.resultModeChip).toHaveText('表达优化');
     await app.historyRail.expectActive(0);
 
@@ -46,12 +47,16 @@ test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => 
     await app.optimize(PROMPTS.expression);
     await app.expectSuccess();
     await expect(app.saveStatus).toHaveAttribute('data-status', 'saved');
+    await expect(app.resultMeta).toContainText(UI.zh.promptVersion);
+    await expect(app.historyRail.promptVersion()).toHaveText('v1.0.0');
 
     const rows = await readHistoryEntries(page);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
       modelId: 'mock',
       mode: 'expression',
+      promptId: 'expression',
+      promptVersion: '1.0.0',
       original: PROMPTS.expression,
     });
     expect(rows[0].optimized).toContain(PROMPTS.expression);
@@ -65,13 +70,26 @@ test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => 
     expect(clipboard.replace(/\r\n/g, '\n')).toBe((rows[0].optimized ?? '').replace(/\r\n/g, '\n'));
   });
 
-  test('[FLOW-07] 刷新后历史、模式与设置仍在', async ({ app, page }) => {
+  test('[FLOW-07] v2 历史升级后保留，刷新后历史与设置仍在', async ({ app, page }) => {
     await seedAppState(app.page, {
+      legacyV2: true,
       settings: { modelId: 'mock', thinking: true },
       history: [HISTORY_SEED.expression],
     });
     await app.expectStatus(UI.zh.statusMock);
     await app.historyRail.expectCount(1);
+    await expect(app.historyRail.promptVersion()).toHaveText('v?');
+
+    const migrated = await readHistoryEntries(page);
+    expect(migrated).toHaveLength(1);
+    expect(migrated[0]).toMatchObject({
+      id: HISTORY_SEED.expression.id,
+      mode: 'expression',
+      promptId: 'expression',
+      original: PROMPTS.historyOriginal,
+      optimized: PROMPTS.historyOptimized,
+    });
+    expect(migrated[0].promptVersion).toBeUndefined();
 
     await page.reload();
     await app.expectStatus(UI.zh.statusMock);

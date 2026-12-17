@@ -32,9 +32,11 @@ test.describe('[SMK] 冒烟测试', { tag: ['@smoke', '@p0'] }, () => {
     await app.expectSuccess();
     await expect(app.resultText).toContainText(PROMPTS.expression);
     await expect(app.resultModeChip).toHaveText('表达优化');
+    await expect(app.resultMeta).toContainText(UI.zh.promptVersion);
     await expect(app.saveStatus).toHaveAttribute('data-status', 'saved');
     await expect(app.saveStatus).toContainText(UI.zh.saved);
     await app.historyRail.expectCount(1);
+    await expect(app.historyRail.promptVersion()).toHaveText('v1.0.0');
 
     await page.reload();
     await app.expectStatus(UI.zh.statusMock);

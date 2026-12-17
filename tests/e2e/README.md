@@ -72,7 +72,8 @@ tests/e2e/
 - 禁止真实 API Key、真实用户数据、真实 DeepSeek / OpenAI / Anthropic / Qwen / Kimi 调用。
 - `DEEPSEEK.apiKey` 只是格式合法的假值，不会离开浏览器。
 - 测试输入统一加 `E2E` 前缀，便于定位残留。
-- `seedAppState` 使用原生 IndexedDB 版本 20（Dexie schema v2 × 10）。改
+- `seedAppState` 使用原生 IndexedDB 版本 30（Dexie schema v3 × 10）；传
+  `legacyV2: true` 时改用版本 20（schema v2），由应用触发 v3 升级迁移。改
   `src/db/database.ts` 的 schema 时，同步改 `support/storage.ts` 与断言数据。
 
 ## 调试

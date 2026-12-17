@@ -166,7 +166,8 @@ tests/e2e/
 
 - 初始态：DeepSeek、无 Key、无历史、暗色、中文（除非用例显式造数）。
 - 历史时间戳固定为 `1_700_000_*`，避免“今天”造成断言漂移。
-- `seedAppState` 用原生 IndexedDB 打开版本 20（Dexie schema v2 × 10）。修改
+- `seedAppState` 默认用原生 IndexedDB 打开版本 30（Dexie schema v3 × 10）；传
+  `legacyV2` 时打开版本 20（schema v2），用于验证 v3 升级迁移。修改
   `src/db/database.ts` 的 schema 时，必须在同一 PR 更新 helper 与迁移断言。
 - 禁止真实用户数据、生产 Key、真实 DeepSeek 调用；发现泄露立即删除并轮换。
 

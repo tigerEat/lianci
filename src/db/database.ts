@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import type { ProviderId } from '../providers/types';
-import type { PromptMode } from '../prompts/optimizer';
+import type { PromptId, PromptMode } from '../prompts/optimizer';
 
 export interface HistoryEntry {
   id: string;
@@ -10,6 +10,10 @@ export interface HistoryEntry {
   model?: string;
   /** Prompt mode used for this result; older rows are treated as expression. */
   mode?: PromptMode;
+  /** Prompt family used for this result; v3 backfills it from mode. */
+  promptId?: PromptId;
+  /** Frozen prompt version; absent on rows created before v3 and never guessed. */
+  promptVersion?: string;
   original: string;
   optimized: string;
   reasoning?: string;
@@ -56,6 +60,21 @@ export class AppDatabase extends Dexie {
           .toCollection()
           .modify((entry) => {
             if (!entry.mode) entry.mode = 'expression';
+          }),
+      );
+    // Adds prompt lineage without an index. The prompt family can be recovered
+    // from mode, but the prompt version cannot and is deliberately left unset.
+    this.version(3)
+      .stores({
+        history: 'id, createdAt',
+        settings: 'key',
+      })
+      .upgrade((tx) =>
+        tx
+          .table<HistoryEntry, string>('history')
+          .toCollection()
+          .modify((entry) => {
+            if (!entry.promptId) entry.promptId = entry.mode === 'task' ? 'task' : 'expression';
           }),
       );
   }

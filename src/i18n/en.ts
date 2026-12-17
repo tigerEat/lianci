@@ -51,6 +51,12 @@ export default {
     taskHint: 'Add role, context, goal and output requirements',
     taskPending: 'The Task prompt is not connected yet',
   },
+  prompt: {
+    version: 'Prompt v{version}',
+    versionUnknown: 'Prompt version unrecorded',
+    versionShort: 'v{version}',
+    versionUnknownShort: 'v?',
+  },
   result: {
     title: 'Optimized prompt',
     metaEmpty: 'No result yet',

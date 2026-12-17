@@ -96,6 +96,8 @@ export const UI = {
     saveFailed: '结果已生成，但未能写入历史',
     inputChanged: '输入已修改，可重新优化',
     fromHistory: '来自历史记录',
+    promptVersion: '提示词 v1.0.0',
+    promptVersionUnknown: '提示词版本未记录',
     settingsTitle: '设置',
     settingsKeyRequired: '请填写 API Key，或切换到离线 Mock。',
     clearConfirmTitle: '清空全部历史？',

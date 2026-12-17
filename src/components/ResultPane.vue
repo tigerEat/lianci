@@ -22,6 +22,8 @@ const props = defineProps<{
   resultModelId: ProviderId;
   resultModelName?: string;
   resultMode: PromptMode;
+  /** Frozen prompt version used for this result; absent for pre-v3 history. */
+  resultPromptVersion?: string;
   resultAt: number | null;
   saveStatus: 'none' | 'saved' | 'failed' | 'fromHistory';
   /** Reasoning received so far while the request is still streaming. */
@@ -76,6 +78,12 @@ const displayTime = computed(() =>
   props.resultAt !== null ? formatTime(props.resultAt, locale.value) : '',
 );
 
+const promptVersionLabel = computed(() =>
+  props.resultPromptVersion
+    ? t('prompt.version', { version: props.resultPromptVersion })
+    : t('prompt.versionUnknown'),
+);
+
 const metaText = computed(() => {
   // The loading row already names the activity; the head names the model.
   if (props.phase === 'loading') return withModelName(props.modelId, props.modelName);
@@ -87,6 +95,7 @@ const metaText = computed(() => {
     const parts = [modelLabel.value];
     if (displayTime.value) parts.push(displayTime.value);
     if (props.saveStatus === 'fromHistory') parts.push(t('result.fromHistory'));
+    parts.push(promptVersionLabel.value);
     return parts.join(' · ');
   }
   return t('result.metaEmpty');

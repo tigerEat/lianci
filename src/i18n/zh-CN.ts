@@ -51,6 +51,12 @@ export default {
     taskHint: '补足角色、背景、目标与输出要求',
     taskPending: '任务优化版提示词待接入',
   },
+  prompt: {
+    version: '提示词 v{version}',
+    versionUnknown: '提示词版本未记录',
+    versionShort: 'v{version}',
+    versionUnknownShort: 'v?',
+  },
   result: {
     title: '优化结果',
     metaEmpty: '尚未优化',

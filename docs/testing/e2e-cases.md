@@ -31,8 +31,8 @@
 | FLOW-03 | P0 | `business/optimize-deepseek.spec.ts` | 取消 | 首次取消回到空态且无历史；成功后再取消恢复上次结果，历史不重复 |
 | FLOW-04 | P0 | `business/optimize-deepseek.spec.ts` | 任务优化 | 模式按钮状态、结果 chip“任务优化”、Mock 任务输出、历史“任务”标记、刷新后模式保持 |
 | FLOW-05 | P1 | `business/history.spec.ts` | 历史操作 | 2 条排序与计数、点击回填/结果/meta/激活态、单条删除、清空取消、清空确认、空态 |
-| FLOW-06 | P1 | `business/history.spec.ts` | 落库与复制 | IndexedDB 记录字段完整；复制按钮反馈；剪贴板内容与落库结果一致（兼容 CRLF） |
-| FLOW-07 | P1 | `business/history.spec.ts` | 刷新持久化 | 历史条目、Mock 模式、thinking 在刷新后保持 |
+| FLOW-06 | P1 | `business/history.spec.ts` | 落库与复制 | IndexedDB 记录字段完整（含 `promptId` / `promptVersion`）；结果与历史显示提示词版本；复制按钮反馈；剪贴板内容与落库结果一致（兼容 CRLF） |
+| FLOW-07 | P1 | `business/history.spec.ts` | v2 升级与刷新持久化 | v2 历史经 v3 升级保留、`promptId` 回填、`promptVersion` 保持未记录；历史条目、Mock 模式、thinking 在刷新后保持 |
 | FLOW-08 | P0 | `business/settings.spec.ts` | Key 生命周期 | Mock 切换、DeepSeek 缺 Key 校验、保存/记住/刷新回填、删除已存 Key、状态胶囊变化 |
 | FLOW-09 | P0 | `business/settings.spec.ts` | 思考设置 | Mock 结果展示思考、历史 R、刷新后设置保持 |
 | FLOW-10 | P1 | `business/streaming.spec.ts` | 流式呈现 | 请求未完成即显示“思考过程（实时）”与流式正文；加载文案随思考/生成切换；结束后 live 区消失、思考转折叠、结果落库 1 条 |

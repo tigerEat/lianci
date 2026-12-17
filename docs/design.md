@@ -12,6 +12,8 @@
 > **品牌**：产品名为「小炉子」，锁版只用中文名，不配英文；当前实现以 [DESIGN.md](../DESIGN.md) 与本文其余章节为准。
 >
 > **2026-12-16 测试资产清理**：移除表达优化版的验收套件、评分、报告、运行记录与归档，并删除 `verify` / `cases` / `report` 脚本与命令；产品代码与 E2E 不受影响。表达优化版与任务优化版当前都没有模型质量验收套件。
+>
+> **2026-12-17 提示词版本**：两套系统提示词改为冻结版本注册表（`PROMPT_VERSIONS` + 当前指针）；历史记录新增 `promptId` / `promptVersion`（Dexie v3 迁移，旧记录只回填 `promptId`，`promptVersion` 保持未记录）；结果区与历史项显示所用提示词版本。产品内的提示词版本切换/编辑仍是非目标。
 
 ## 0. 决策摘要
 
@@ -19,16 +21,16 @@
 | --- | --- |
 | 调用架构 | 纯前端直连模型提供方官方端点（DeepSeek / OpenAI / Anthropic / Qwen / Kimi），无后端、无代理 |
 | 技术栈 | Vue 3 + Vite + TypeScript；不引 UI 组件库、Vue Router、Pinia |
-| 本地存储 | Dexie 4.4.7；库 `tiny-prompt-stove` v2；`history` + `settings` 两个 store |
+| 本地存储 | Dexie 4.4.7；库 `tiny-prompt-stove` v3；`history` + `settings` 两个 store |
 | API Key | 按提供方分别存 IndexedDB 的 `settings`；“记住 Key”默认开，关闭即删除该提供方 Key；UI 注明仅本机、不加密 |
 | 模型 | DeepSeek-Flash 固定；OpenAI / Anthropic / Qwen / Kimi 的 API 模型 ID 可在设置中修改；SSE 流式（思考与结果逐块呈现）；思考内容展示并写入历史；OpenAI Chat Completions 不返回思考过程，开关禁用 |
 | 界面结构 | 单页三区：输入 \| 结果 \| 历史；设置抽屉；确认对话框 |
 | 结果渲染 | markdown-it 解析 Markdown 为 Vue 节点（不渲染原始 HTML、不加载远程图片），Shiki 为代码块做语法高亮并按语言标注、逐块复制；代码块保留完整源码（含不同长度围栏嵌套），复制的是围栏之间的代码行（不含闭合围栏前的换行）并保留原文档换行符，流式未闭合围栏不破坏结构；与原文 `pre-wrap` 双视图切换，顶层复制始终得到原文 |
-| 历史记录 | 只存成功结果；`before / after / reasoning?`；点击回填；删除、清空；无搜索、导出、编辑 |
+| 历史记录 | 只存成功结果；`before / after / reasoning?`、`mode?`、`promptId?`、`promptVersion?`；点击回填；删除、清空；无搜索、导出、编辑 |
 | 主题 | 设计系统：FOLK TABOO（默认）/ UNCANNY；明暗：暗色（默认）/ 亮色 / 跟随系统；localStorage；首屏内联脚本防闪烁 |
 | 国际化 | vue-i18n；默认跟随浏览器；中 / 英；localStorage |
 | 错误处理 | 结果区内联展示；401/402/429/超时/网络/空结果等映射；60s / 300s 超时；可取消；不自动重试 |
-| 自定义提示词 | 双模式：表达优化 + 任务优化（2026-12-06 接入）；两个系统提示词都在 `src/prompts/optimizer.ts`；App 从同一处读取 |
+| 自定义提示词 | 双模式：表达优化 + 任务优化（2026-12-06 接入）；两个系统提示词都在 `src/prompts/optimizer.ts`，按冻结版本注册，App 通过 `PROMPT_VARIANTS` 读取当前指针 |
 | 品牌与方向 | 小炉子；FOLK TABOO / 中式民俗禁忌（默认）与 UNCANNY / 诡异感两套可切换体系，共用语义 token；暗色默认 |
 | 交付 | 本地 `pnpm dev` 验收 + 静态构建；GitHub Pages 自动发布（`/tiny-prompt-stove/`）；设计文档先行 |
 
@@ -47,7 +49,7 @@ MVP 的成功标准：
 5. UI 与关键流程由 E2E 守护；没有真实运行与证据时不写通过率。
 6. 首屏无需教程即可看懂：左边写，右边炼，历史在侧边。
 
-**非目标**（本 MVP 不做）：账号与云同步、历史搜索/导出/重跑、多模型并排对比、提示词版本管理、团队协作。静态构建通过 GitHub Pages 公网发布。
+**非目标**（本 MVP 不做）：账号与云同步、历史搜索/导出/重跑、多模型并排对比、产品内的提示词版本切换/编辑界面、团队协作。静态构建通过 GitHub Pages 公网发布。
 
 ---
 
@@ -126,13 +128,13 @@ MVP 的成功标准：
 
 ### 4.5 历史
 
-- 条目：时间（12px，等宽数字）、模型标签、原稿首行（最多两行）、可选的“思考”标记；当前载入项左侧显示校样标记。
+- 条目：时间（12px，等宽数字）、模型标签、模式与提示词版本、原稿首行（最多两行）、可选的“思考”标记；当前载入项左侧显示校样标记。版本未记录的旧条目显示 `v?`，完整含义放在 tooltip 与无障碍标签中。
 - 点击条目：原稿填入输入区，结果与 reasoning 填入结果区；当前输入被覆盖（这是有意的“回到那一版”），不做二次确认。
 - 单条删除：条目右侧图标按钮，悬停/聚焦可见；触屏常驻。不弹确认。
 - 清空全部：底部文字按钮 → 确认对话框；确认后清空 store，当前结果区保留但不显示“已保存”。
 - 空态：一行说明“每次成功的优化都会保存在这里”，不放插画。
 - 列表窗口化：只渲染可视区附近的行（`useVirtualList`，上下各 4 行 overscan），滚动条总高由上下占位块补足，历史条数增长不再增加 DOM 节点数与交互耗时。
-- 行高：以 84px 为下限，实际高度由首行实测校准；`.history-item` 只设 `min-height`、不裁剪，字体放大或内容变高时行随之增高，不会遮住原稿文字。元信息（时间/模型/模式/思考标记）固定单行，空间不足时只让模型标签省略，避免换行顶掉正文。
+- 行高：以 84px 为下限，实际高度由首行实测校准；`.history-item` 只设 `min-height`、不裁剪，字体放大或内容变高时行随之增高，不会遮住原稿文字。元信息（时间/模型/模式/提示词版本/思考标记）固定单行，空间不足时只让模型标签省略，避免换行顶掉正文。
 
 ### 4.6 清空确认对话框
 
@@ -500,6 +502,7 @@ import Dexie, { type Table } from 'dexie';
 
 export type ProviderId = 'deepseek-flash' | 'openai' | 'anthropic' | 'qwen' | 'kimi' | 'mock';
 export type PromptMode = 'expression' | 'task';
+export type PromptId = 'expression' | 'task';
 
 export interface HistoryEntry {
   id: string;              // crypto.randomUUID()
@@ -507,6 +510,8 @@ export interface HistoryEntry {
   modelId: ProviderId;
   model?: string;          // 用户可配置模型时记录具体 API 模型 ID
   mode?: PromptMode;       // 旧记录迁移为 'expression'
+  promptId?: PromptId;     // v3 从 mode 回填
+  promptVersion?: string;  // v3 起新记录写入；旧记录保持未记录
   original: string;
   optimized: string;
   reasoning?: string;
@@ -541,6 +546,17 @@ export class AppDatabase extends Dexie {
           if (!entry.mode) entry.mode = 'expression';
         }),
       );
+    this.version(3)
+      .stores({
+        history: 'id, createdAt',
+        settings: 'key',
+      })
+      .upgrade((tx) =>
+        tx.table('history').toCollection().modify((entry) => {
+          // Only the prompt family is recoverable; never guess the version.
+          if (!entry.promptId) entry.promptId = entry.mode === 'task' ? 'task' : 'expression';
+        }),
+      );
   }
 }
 ```
@@ -549,11 +565,13 @@ export class AppDatabase extends Dexie {
 - API Key 按提供方分别保存：DeepSeek 继续使用兼容键 `apiKey`，OpenAI / Anthropic / Qwen / Kimi 使用 `apiKey:openai` / `apiKey:anthropic` / `apiKey:qwen` / `apiKey:kimi`；只在“记住 Key”开启时写入，关闭时立即删除当前提供方的已存 Key，不影响其他提供方。
 - OpenAI / Anthropic / Qwen / Kimi 的模型覆盖存 `model:openai` / `model:anthropic` / `model:qwen` / `model:kimi`；未写时回退 provider 的 `defaultModel`。新增键只扩大设置表已有的 key/value 空间，不新增索引，因此不需要提升 Dexie version。
 - Dexie 打开失败：顶部显示一行警告，应用仍可用（本次会话内存态），不阻塞优化。
-- `reasoning`、`mode`、`model` 均为非索引字段；Dexie v2 只做数据迁移，不新增索引。
+- `reasoning`、`mode`、`model`、`promptId`、`promptVersion` 均为非索引字段；Dexie v2 回填 `mode`，v3 从 `mode` 回填 `promptId`，但 `promptVersion` 保持未记录，不补写成当前版本号。
 
 ### 9.7 提示词文件
 
-- 两个系统提示词都定义在 `src/prompts/optimizer.ts`，App 的用户内容组装直接引用这些常量。
+- 两个系统提示词都定义在 `src/prompts/optimizer.ts`。每个版本冻结在 `PROMPT_VERSIONS` 中，`ACTIVE_PROMPT_REFS` 指向当前版本，`PROMPT_VARIANTS` 是 App 与提供方读取当前版本的唯一入口；用户内容组装引用同一处。
+- 改提示词只能新增版本常量与注册项并切换 `ACTIVE_PROMPT_REFS`，不得修改已发布版本的正文或元数据。提示词版本独立于应用版本；正文里的“版本”行属于提示词原文，不作为应用版本标记。
+- 每次成功优化把当前版本的 `promptId` / `promptVersion` 写入历史，结果区与历史项显示该版本；v3 之前的旧记录没有版本，显示为未记录。
 - system message 放提示词；各提供方只发送 system 与 user 消息；用户原稿始终在 `<task_data>` 内。
 - 仓库当前没有模型质量验收套件，不覆盖任何提供方的输出质量。
 

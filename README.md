@@ -56,7 +56,7 @@ pnpm test:e2e:preview    # 先构建，再对生产预览跑全量
 1. 右上角状态胶囊或齿轮打开设置。
 2. 选择 `DeepSeek-Flash`、`OpenAI`、`Anthropic`、`Qwen` 或 `Kimi` 并填写各自的 API Key（“记住 Key”默认勾选，各提供方分别保存）；除 DeepSeek 外还可填写 API 模型 ID。或选择“离线 Mock”免 Key 演示。
 3. 可选开启“深度思考”（更慢；模型返回思考过程时结果区会显示并随历史保存；OpenAI 当前不返回思考过程，开关不可用）。
-4. 左侧顶部先选「表达优化」或「任务优化」，粘贴提示词，点击“优化”或按 `⌘/Ctrl + Enter`；右侧实时流出思考过程与优化稿（可在 Markdown 预览与原始文本间切换），完成后可复制、展开折叠的思考过程；成功结果自动写入历史，并标注所用版本。
+4. 左侧顶部先选「表达优化」或「任务优化」，粘贴提示词，点击“优化”或按 `⌘/Ctrl + Enter`；右侧实时流出思考过程与优化稿（可在 Markdown 预览与原始文本间切换），完成后可复制、展开折叠的思考过程；成功结果自动写入历史，并记录所用提示词版本（`promptId` / `promptVersion`）。
 5. 顶栏切换设计系统（宽屏）、主题/语言；移动端可在设置里切换主题/语言。历史在桌面右侧，平板/手机点顶栏历史图标打开。
 
 Mock 输出是本地合成结果，界面会以“离线 Mock”标识，不会伪装成真实模型结果。
@@ -70,6 +70,8 @@ Mock 输出是本地合成结果，界面会以“离线 Mock”标识，不会�
 
 两个版本都由 `buildOptimizerUserContent()` 组装「固定说明 + `<task_data>` 信封」。如要调整，直接编辑对应常量。
 
+提示词按版本冻结：`PROMPT_VERSIONS` 保存不可变的版本条目，`ACTIVE_PROMPT_REFS` 指向当前生效版本。要改提示词，新增版本常量与注册项，再切换当前指针；不要修改已发布版本的正文。结果与历史项显示所用提示词版本；v3 之前的旧历史没有记录版本，会显示为未记录而不是猜测 `1.0.0`。
+
 当前仓库没有模型质量验收套件：表达优化版与任务优化版都不维护测试用例、运行记录、评分或通过率报告，不对外声称通过。
 
 ## 安全与边界
@@ -77,7 +79,7 @@ Mock 输出是本地合成结果，界面会以“离线 Mock”标识，不会�
 - API Key 按提供方分别保存在本机浏览器 IndexedDB 的 `settings` 中；不加密；UI 明确提示。关闭“记住 Key”时删除该提供方已存 Key。
 - 外部请求只指向模型提供方端点：`https://api.deepseek.com/chat/completions`、`https://api.openai.com/v1/chat/completions`、`https://api.anthropic.com/v1/messages`、`https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1/chat/completions`、`https://api.moonshot.cn/v1/chat/completions`；请求只包含你的提示词，无分析脚本、无 CDN、无第三方字体。
 - 前端直连这些端点依赖各自 CORS 支持；DeepSeek 已实测可用，OpenAI / Anthropic / Qwen / Kimi 的浏览器直连在本次交付中未做真实调用验证，E2E 只验证请求契约。GitHub Pages 提供 HTTPS；站点没有第三方脚本，目前未设置 CSP。
-- 不做历史搜索/导出、提示词编辑；结果区支持 Markdown 预览与原文切换，复制始终得到原文。
+- 不做历史搜索/导出、提示词编辑或产品内提示词版本切换界面；结果区支持 Markdown 预览与原文切换，复制始终得到原文。
 
 ## 文档
 
