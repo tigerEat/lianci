@@ -9,7 +9,7 @@
 - 主题：暗色（默认）/ 亮色 / 跟随系统；设计系统：FOLK TABOO（默认）/ UNCANNY 可切换；语言：中文 / English。
 - 视觉方向：FOLK TABOO / 中式民俗禁忌为默认签名（宋体标题、旧纸层级、朱砂印记）；UNCANNY / 诡异感为第二套体系（冷灰绿、苍白强调、错位刻线、低频氛围），两套共用同一组件与 token 词汇。
 - 设计系统：token 见 `src/styles/tokens.css`，组件、材质与两套体系切换见 `http://127.0.0.1:5176/design-system.html`。
-- 公网访问：<https://tigereat.github.io/prompt-optimizer/>（GitHub Pages，由 `master` 自动发布）。
+- 公网访问：<https://tigereat.github.io/lianci/>（GitHub Pages，由 `master` 自动发布）。
 
 ## 运行
 
@@ -37,9 +37,9 @@ pnpm test:e2e:preview    # 先构建，再对生产预览跑全量
 
 ## GitHub Pages 部署
 
-- 线上地址：<https://tigereat.github.io/prompt-optimizer/>。
+- 线上地址：<https://tigereat.github.io/lianci/>。
 - `.github/workflows/deploy-pages.yml` 在 `master` 推送或手动触发时构建并发布 `dist/`。
-- 项目站点挂在 `/prompt-optimizer/` 下，工作流用 `VITE_BASE_PATH=/prompt-optimizer/` 执行 `pnpm build`；本地构建默认仍为根路径，不影响 dev、preview 与 E2E。
+- 项目站点挂在 `/lianci/` 下，工作流用 `VITE_BASE_PATH=/lianci/` 执行 `pnpm build`；本地构建默认仍为根路径，不影响 dev、preview 与 E2E。
 - Pages 的 Source 已设为 GitHub Actions；无需 `gh-pages` 分支。
 
 ## 自动化测试（Playwright E2E）

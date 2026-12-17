@@ -39,7 +39,7 @@ export class AppDatabase extends Dexie {
   settings!: Table<SettingRecord, string>;
 
   constructor() {
-    super('prompt-optimizer');
+    super('lianci');
     this.version(1).stores({
       history: 'id, createdAt',
       settings: 'key',

@@ -46,7 +46,7 @@ export async function seedAppState(page: Page, options: SeedAppStateOptions): Pr
   await page.goto('/');
   await page.evaluate(async (seed) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('prompt-optimizer', 20);
+      const request = indexedDB.open('lianci', 20);
       request.onupgradeneeded = () => {
         const db = request.result;
         if (!db.objectStoreNames.contains('history')) {
@@ -99,7 +99,7 @@ export async function seedAppState(page: Page, options: SeedAppStateOptions): Pr
 export async function readHistoryEntries(page: Page): Promise<SeedHistoryEntry[]> {
   return page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('prompt-optimizer');
+      const request = indexedDB.open('lianci');
       request.onerror = () => reject(request.error ?? new Error('Could not open the app database'));
       request.onsuccess = () => resolve(request.result);
     });

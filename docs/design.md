@@ -19,7 +19,7 @@
 | --- | --- |
 | 调用架构 | 纯前端直连模型提供方官方端点（DeepSeek / OpenAI / Anthropic / Qwen / Kimi），无后端、无代理 |
 | 技术栈 | Vue 3 + Vite + TypeScript；不引 UI 组件库、Vue Router、Pinia |
-| 本地存储 | Dexie 4.4.7；库 `prompt-optimizer` v2；`history` + `settings` 两个 store |
+| 本地存储 | Dexie 4.4.7；库 `lianci` v2；`history` + `settings` 两个 store |
 | API Key | 按提供方分别存 IndexedDB 的 `settings`；“记住 Key”默认开，关闭即删除该提供方 Key；UI 注明仅本机、不加密 |
 | 模型 | DeepSeek-Flash 固定；OpenAI / Anthropic / Qwen / Kimi 的 API 模型 ID 可在设置中修改；SSE 流式（思考与结果逐块呈现）；思考内容展示并写入历史；OpenAI Chat Completions 不返回思考过程，开关禁用 |
 | 界面结构 | 单页三区：输入 \| 结果 \| 历史；设置抽屉；确认对话框 |
@@ -30,7 +30,7 @@
 | 错误处理 | 结果区内联展示；401/402/429/超时/网络/空结果等映射；60s / 300s 超时；可取消；不自动重试 |
 | 自定义提示词 | 双模式：表达优化 + 任务优化（2026-12-06 接入）；两个系统提示词都在 `src/prompts/optimizer.ts`；App 从同一处读取 |
 | 品牌与方向 | 炼词；FOLK TABOO / 中式民俗禁忌（默认）与 UNCANNY / 诡异感两套可切换体系，共用语义 token；暗色默认 |
-| 交付 | 本地 `pnpm dev` 验收 + 静态构建；GitHub Pages 自动发布（`/prompt-optimizer/`）；设计文档先行 |
+| 交付 | 本地 `pnpm dev` 验收 + 静态构建；GitHub Pages 自动发布（`/lianci/`）；设计文档先行 |
 
 ---
 
@@ -262,7 +262,7 @@ hover、focus-visible、active、disabled、selected、loading、error、success
 ### 9.2 目录结构（计划）
 
 ```
-prompt-optimizer/
+lianci/
 ├─ PRODUCT.md
 ├─ docs/
 │  ├─ design.md
@@ -526,7 +526,7 @@ export class AppDatabase extends Dexie {
   settings!: Table<SettingRecord, string>;
 
   constructor() {
-    super('prompt-optimizer');
+    super('lianci');
     this.version(1).stores({
       history: 'id, createdAt',
       settings: 'key',
@@ -661,7 +661,7 @@ export class AppDatabase extends Dexie {
 - **正式自定义提示词**：收到后替换 `src/prompts/optimizer.ts`；当前无模型质量验收套件。
 - **API Key**：如需恢复模型质量验收，需要 API Key 与新的验收方案。
 - **主要使用者**：PRODUCT.md 中为推断，若不符请纠正。
-- **公网部署**：已通过 GitHub Pages 发布到 `https://tigereat.github.io/prompt-optimizer/`，工作流见 `.github/workflows/deploy-pages.yml`；HTTPS 与零第三方脚本由站点保证，CSP 与隐私说明仍待补。
+- **公网部署**：已通过 GitHub Pages 发布到 `https://tigereat.github.io/lianci/`，工作流见 `.github/workflows/deploy-pages.yml`；HTTPS 与零第三方脚本由站点保证，CSP 与隐私说明仍待补。
 - **样例数据**：线框图中的提示词与历史为合成示例，仅用于展示布局；实现时如有真实样例可替换。
 
 ---
