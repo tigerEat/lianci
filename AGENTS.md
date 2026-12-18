@@ -27,7 +27,7 @@ Node 22.12+ / pnpm 10。改完至少让 `pnpm build` 通过；UI 或流程改动
 
 ## 规则
 
-1. **原文逐字保留。** `TASK_ENHANCER_SYSTEM_PROMPT` 是供方给的成品，空行、标点、措辞都不动；已注册的提示词版本都是冻结文本，正文里的“版本”行不属于应用版本号。两个提示词版本都没有验收套件与质量证据，不得声称通过或引用不存在的分数。
+1. **原文逐字保留。** `TASK_ENHANCER_SYSTEM_PROMPT` 的空行、标点、措辞都不动；已注册的提示词版本都是冻结文本，正文里的“版本”行不属于应用版本号。两个提示词版本都没有验收套件与质量证据，不得声称通过或引用不存在的分数。
 2. **用户输入只进 `<task_data>`。** system prompt 和「重要说明」是 App 控制的静态文本，不拼接用户输入；信封统一由 `buildOptimizerUserContent()` 组装。
 3. **界面文案中英双语。** 每个 key 同时写进 `src/i18n/zh-CN.ts` 与 `en.ts`，组件里用 `t()`；语言切换器里的「中 / EN」「中文」是仅有的例外。
 4. **颜色只走 token。** SFC 里写 `var(--…)`，不写裸 hex；两套设计系统 FOLK TABOO（默认）与 UNCANNY 由根节点 `data-system` 切换，明暗由 `data-theme` 切换。组件只消费 semantic / atmosphere / signature / component 层，不直接读 `--folk-*` 或 `--uncanny-*` 原始值。`proof.system` 与 `proof.theme` 在 `index.html` 首屏脚本和 `useTheme.ts` 各读一份，改键或默认值要两边同步。

@@ -1,12 +1,11 @@
 # 小炉子 — Playwright E2E 测试方案
 
-- 状态：已落地。Playwright 1.65、49 条用例、桌面 + 移动两个项目。
+- 现状：Playwright 1.65、49 条用例、桌面 + 移动两个项目。
 - 用例代码：[tests/e2e](../../tests/e2e/README.md)
 - 逐条用例清单：[e2e-cases.md](e2e-cases.md)
 - 配置文件：[playwright.config.ts](../../playwright.config.ts)
 - CI：[.github/workflows/e2e.yml](../../.github/workflows/e2e.yml)
-- 本地最近一次验证（2026-12-16）：开发服务器全量 49/49 通过；`@smoke|@p0` 门禁 9/9。本轮新增 FLOW-11、FLOW-12、FLOW-13、FLOW-14（OpenAI / Anthropic / Qwen / Kimi 配置与请求契约，均使用路由 Mock），并更新 FLOW-10 对离线 Mock 思考文案的断言。`preview` 生产构建本次未重跑。
-  GitHub Actions 首次远端执行需在提交后确认，文档不预写远端结果。
+- 最新运行结果以 [GitHub Actions](https://github.com/tigerEat/tiny-prompt-stove/actions) 为准；本文档只记录测试设计与维护规则，不固化单次运行结果。
 
 ## 1. 目标与边界
 
@@ -26,7 +25,7 @@
 | 模型质量验收 | 暂无 | 真实模型输出是否达到提示词质量目标 | 否，仓库当前无验收套件 |
 | 单元/集成 | 暂无 | 纯函数、composable、DB 迁移的细粒度行为 | 否，列后续演进 |
 
-E2E 不调用真实 DeepSeek / OpenAI / Anthropic / Qwen / Kimi，也不判分模型输出质量；仓库当前没有表达优化版或任务优化版的验收套件，也不覆盖 OpenAI / Anthropic / Qwen / Kimi 的模型质量。避免把“UI 测试通过”写成“提示词验收通过”。
+E2E 不调用真实 DeepSeek / OpenAI / Anthropic / Qwen / Kimi，也不判分模型输出质量；仓库当前没有表达优化版或任务优化版的模型质量评测套件。UI 测试通过不代表模型输出质量通过。
 
 ### 1.3 明确不做
 
@@ -206,12 +205,13 @@ tests/e2e/
 
 ### 6.1 工作流
 
-`.github/workflows/e2e.yml`：
+`.github/workflows/e2e.yml`（可被发布流程以 `workflow_call` 复用）：
 
 | 触发 | 套件 | 目标 |
 | --- | --- | --- |
 | `pull_request` → `master` | `pnpm test:e2e:critical`（9 条） | 阻断核心回归，目标 ≤ 3 分钟 |
-| `push` → `master` | 全量 49 条 | 合并后回归 |
+| `push` → `master` | 全量 49 条 | 合并后回归（不发布） |
+| 版本 Tag `v*.*.*` 推送（由 `deploy-pages.yml` 调用） | 全量 49 条 | 发布门禁；失败则阻止 Pages 发布 |
 | 每日 18:00 UTC（02:00 北京） | 全量 49 条 | 夜间回归与 Flake 观察 |
 | `workflow_dispatch` | 全量 49 条 | 手动验证 |
 
@@ -224,14 +224,14 @@ Chromium → `pnpm typecheck:e2e` → `pnpm build` → 按事件运行套件 →
 - 在 GitHub 分支保护中把 `E2E / Playwright Chromium` 设为 required check。
 - 只允许 `pnpm-lock.yaml` 变更时更新浏览器缓存 key；缓存失效时回退安装。
 - 并发使用 `concurrency` 取消同一 ref 的旧运行，避免重复占资源。
-- 发布前额外执行 `pnpm build && E2E_SERVER=preview pnpm test:e2e`（或 `pnpm test:e2e:preview`）。
+- 发布前额外执行 `pnpm build && E2E_SERVER=preview pnpm test:e2e`（或 `pnpm test:e2e:preview`）；推送版本 Tag 时 `deploy-pages.yml` 已调用本工作流作为发布前置门禁。
 - 非 GitHub CI 可复用同一组命令；关键是“安装 Chromium + build + preview + 上传产物”四步。
 
 ## 7. 维护方案
 
 ### 7.1 归属与完成定义
 
-- E2E 套件由功能 owner 共同维护；改动 UI/流程的 PR 必须同时更新受影响的用例。
+- E2E 套件随功能改动同步维护；改动 UI/流程的 PR 必须同时更新受影响的用例。
 - 合并前最低要求：`pnpm build`、`pnpm typecheck:e2e`、`pnpm test:e2e:critical` 全部通过。
 - 涉及历史、存储、请求契约的改动：加上对应 `@business` / `@regression` 全量。
 
@@ -247,7 +247,7 @@ Chromium → `pnpm typecheck:e2e` → `pnpm build` → 按事件运行套件 →
 | 修改 OpenAI / Anthropic / Qwen / Kimi 请求 | 更新 `ProviderMock`、`FLOW-11`～`FLOW-14` 契约断言 |
 | 修改断点/布局 | 更新 `mobile.spec.ts` 或新增视口用例 |
 | 修改错误映射 | 更新 `REG-30～REG-39` 表格 |
-| 新增外部请求 | 先向 owner 申请；更新网络守卫、Mock 与隐私说明 |
+| 新增外部请求 | 先确认符合产品安全边界，并同步更新网络守卫、Mock 与隐私说明 |
 
 ### 7.3 Flaky 处理
 
@@ -259,6 +259,8 @@ Chromium → `pnpm typecheck:e2e` → `pnpm build` → 按事件运行套件 →
 6. 目标：flake 率 < 2%；单条用例连续 3 次误报必须进入修复队列。
 
 ### 7.4 度量与回顾
+
+下表是维护目标，不是当前实测结果；实际数据以 Actions 运行记录为准。
 
 | 指标 | 目标 | 数据来源 |
 | --- | --- | --- |

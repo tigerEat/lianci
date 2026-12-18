@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>小炉子 — Wireframe · 僵尸绿 / 东方幽冥</title>
+<title>小炉子 — 历史线框图（已归档）· 僵尸绿 / 东方幽冥</title>
 <script>
   (() => {
     try {
@@ -13,9 +13,10 @@
 </script>
 <style>
 /* ---------------------------------------------------------------------------
-   Wireframe chrome — mirrors the current zombie-green / 东方幽冥 system.
+   Archived wireframe chrome — preserved snapshot of the pre-2026-12-14
+   zombie-green / 东方幽冥 visual direction, not the current product UI.
    Annotations stay blue on purpose: they are the review layer, not the product.
-   The app artboards use the same semantic tokens as DESIGN.md.
+   The app artboards preserve the semantic tokens of that archived draft.
 --------------------------------------------------------------------------- */
 :root {
   --wf-bar: #0A0D0A;
@@ -136,6 +137,15 @@ svg.mark { width: 16px; height: 16px; display: block; }
 
 /* top bar */
 .wf-top { position: sticky; top: 0; z-index: 200; background: var(--wf-bar); color: var(--wf-bar-ink); border-bottom: 1px solid var(--wf-bar-line); }
+.wf-archive {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  padding: 7px 20px; background: var(--wf-bar-ink); color: var(--wf-bar);
+  font-size: 12px; line-height: 1.5;
+}
+.wf-archive b {
+  font: 600 11px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: .08em; white-space: nowrap;
+}
 .wf-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 20px 8px; flex-wrap: wrap; }
 .wf-brand { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 .wf-brand .mark { color: var(--wf-bar-ink); }
@@ -187,9 +197,9 @@ svg.mark { width: 16px; height: 16px; display: block; }
 
 /* notes rail */
 .wf-notes {
-  position: sticky; top: 104px; align-self: start;
+  position: sticky; top: 138px; align-self: start;
   border: 1px solid var(--wf-line); border-radius: 8px; background: var(--wf-panel);
-  padding: 16px; max-height: calc(100vh - 128px); display: flex; flex-direction: column;
+  padding: 16px; max-height: calc(100vh - 162px); display: flex; flex-direction: column;
 }
 .notes-head {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
@@ -688,6 +698,10 @@ details.prompt-preview pre {
 </svg>
 
 <header class="wf-top">
+  <div class="wf-archive" role="note">
+    <b>历史稿 · 已归档 / ARCHIVED</b>
+    <span data-zh="本页记录 2026-12-14 之前的旧视觉（僵尸绿 / 东方幽冥），不代表当前界面。当前视觉规范以仓库根目录 DESIGN.md 为准。" data-en="This page preserves the pre-2026-12-14 visual direction (zombie green / Eastern supernatural). It is not the current UI; see DESIGN.md at the repository root for the current visual system.">本页记录 2026-12-14 之前的旧视觉（僵尸绿 / 东方幽冥），不代表当前界面。当前视觉规范以仓库根目录 DESIGN.md 为准。</span>
+  </div>
   <div class="wf-row">
     <div class="wf-brand">
       <svg class="mark" aria-hidden="true"><use href="#i-seal"/></svg>
@@ -1099,7 +1113,7 @@ details.prompt-preview pre {
           <div class="tk-head">
             <div>
               <h1>Design tokens — 小炉子</h1>
-              <p>僵尸绿 / 东方幽冥 · 暗色签名 / 尸白日间变体 · 与 DESIGN.md 同步 · 2026-12-03</p>
+              <p>僵尸绿 / 东方幽冥 · 暗色签名 / 尸白日间变体 · 当时设计稿快照 · 2026-12-03</p>
             </div>
             <div class="tk-badge">ZOMBIE / BONE</div>
           </div>
@@ -1213,7 +1227,7 @@ details.prompt-preview pre {
       <div class="notes-screen" id="notesScreen">01 空态</div>
     </div>
     <ol class="notes-list" id="notesList"></ol>
-    <div class="notes-foot" data-zh="线框图按僵尸绿 / 东方幽冥的当前系统绘制；08 令牌与 DESIGN.md 同步，结构示意而非像素级实现。" data-en="The wireframe now follows the current zombie-green / Eastern supernatural system. The 08 tokens track DESIGN.md; this is still structure, not pixel-level implementation.">线框图按僵尸绿 / 东方幽冥的当前系统绘制；08 令牌与 DESIGN.md 同步，结构示意而非像素级实现。</div>
+    <div class="notes-foot" data-zh="历史稿：线框图记录 2026-12-14 之前的僵尸绿 / 东方幽冥视觉；08 令牌仅对应当时的设计稿，不代表当前 DESIGN.md。" data-en="Archived draft: this wireframe records the zombie-green / Eastern supernatural visual direction used before 2026-12-14. Screen 08 reflects that draft, not the current DESIGN.md.">历史稿：线框图记录 2026-12-14 之前的僵尸绿 / 东方幽冥视觉；08 令牌仅对应当时的设计稿，不代表当前 DESIGN.md。</div>
   </aside>
 </main>
 
@@ -1431,7 +1445,7 @@ details.prompt-preview pre {
 
   function updatePageTitle() {
     const s = current();
-    document.title = (state.locale === 'zh' ? s.labelZh : s.labelEn) + ' — 小炉子 — Wireframe';
+    document.title = (state.locale === 'zh' ? s.labelZh : s.labelEn) + (state.locale === 'zh' ? ' — 小炉子 — 历史线框图（已归档）' : ' — 小炉子 — Archived wireframe');
   }
 
   function updateNotesHeader() {

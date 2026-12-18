@@ -2,7 +2,7 @@
 
 - 方案与规范：[e2e-strategy.md](e2e-strategy.md)
 - 代码：[tests/e2e](../../tests/e2e/README.md)
-- 最近本地结果：49/49 通过（2026-12-16，Chromium headless，桌面 46 + 移动 3）。本轮新增 FLOW-11～FLOW-14（OpenAI / Anthropic / Qwen / Kimi 配置、请求契约与刷新持久化）。
+- 运行状态以 [GitHub Actions](https://github.com/tigerEat/tiny-prompt-stove/actions) 为准；本表只维护用例清单，不记录单次运行结果。
 - 维护方式：用例增删改必须同步本表；ID 不复用。
 
 ## 统计
@@ -123,7 +123,7 @@
 
 ## 未覆盖与人工项
 
-- 真实 DeepSeek 调用与模型质量：当前不覆盖；仓库没有模型质量验收套件。
+- 真实 DeepSeek 调用与模型质量：当前不覆盖；仓库没有模型质量评测套件。
 - 真实 OpenAI / Anthropic / Qwen / Kimi 调用、浏览器 CORS 与模型输出质量：当前不覆盖，E2E 只验证请求契约。
 - 视觉品牌、动画、对比度、键盘逐项走查：人工验收；自动 a11y/视觉回归列入下一阶段。
 - Firefox/WebKit、真实网络错误、限流真实行为：当前不覆盖。

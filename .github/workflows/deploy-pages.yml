@@ -2,7 +2,7 @@ name: Deploy GitHub Pages
 
 on:
   push:
-    branches: [master]
+    tags: ['v*.*.*']
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Only version tags are releasable. Manual runs must also target a tag.
+  # Publishing is gated on the full E2E suite; build runs in parallel.
+  e2e:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    uses: ./.github/workflows/e2e.yml
+
   build:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -51,7 +58,8 @@ jobs:
           path: dist
 
   deploy:
-    needs: build
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    needs: [e2e, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

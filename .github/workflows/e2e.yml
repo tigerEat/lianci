@@ -1,14 +1,16 @@
 name: E2E
 
 on:
-  pull_request:
-    branches: [master]
   push:
+    branches: [master]
+  pull_request:
     branches: [master]
   schedule:
     # 02:00 Asia/Shanghai (18:00 UTC)
     - cron: '0 18 * * *'
   workflow_dispatch:
+  # Release tags run this workflow through deploy-pages.yml, which gates deployment on it.
+  workflow_call:
 
 permissions:
   contents: read
@@ -66,7 +68,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: pnpm test:e2e:critical
 
-      - name: Full suite (master, nightly, manual)
+      - name: Full suite (master push, release tag, nightly, manual)
         if: github.event_name != 'pull_request'
         run: pnpm exec playwright test
 
